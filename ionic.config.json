@@ -1,0 +1,7 @@
+{
+  "name": "amanecer-culinario",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
