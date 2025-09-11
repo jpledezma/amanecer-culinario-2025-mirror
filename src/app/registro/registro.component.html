@@ -1,0 +1,71 @@
+<ion-content fullscreen class="auth-content">
+  <div class="center-wrapper">
+    <div class="auth-container">
+      <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
+
+      <h1>Formulario de Registro</h1>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" placeholder="Nombre" required />
+        </div>
+        <div class="form-group">
+          <label for="apellido">Apellido</label>
+          <input type="text" id="apellido" placeholder="Apellido" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edad">Edad</label>
+          <input type="number" id="edad" placeholder="Edad" required />
+        </div>
+        <div class="form-group">
+          <label for="dni">DNI</label>
+          <input type="number" id="dni" placeholder="DNI" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="perfil">Perfil</label>
+        <select id="perfil" required>
+          <option value="" disabled selected>Selecciona un perfil</option>
+          <option value="dueño">Dueño</option>
+          <option value="supervisor">Supervisor</option>
+          <optgroup label="Empleados">
+            <option value="maitre">Maître</option>
+            <option value="mozo">Mozo</option>
+            <option value="cocinero">Cocinero</option>
+            <option value="bartender">Bartender</option>
+          </optgroup>
+          <option value="cliente_registrado">Cliente Registrado</option>
+          <option value="cliente_anonimo">Cliente Anónimo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" placeholder="Correo electrónico" required />
+      </div>
+      <div class="form-group">
+        <label for="contraseña">Contraseña</label>
+        <input type="password" id="contraseña" placeholder="Contraseña" required />
+      </div>
+      <div class="form-group">
+        <label for="confirmarContraseña">Confirmar contraseña</label>
+        <input type="password" id="confirmarContraseña" placeholder="Confirmar contraseña" required />
+      </div>
+
+      <a href="/login" class="link">¿Ya tienes cuenta? Logueate!</a>
+
+      <button type="button" (click)="registrarUsuario()">Registrarse</button>
+
+      <!-- Mensaje dinámico de éxito o error -->
+      <div class="mensaje">
+        <p [ngStyle]="{'color': colorMensaje}">{{ mensaje }}</p>
+      </div>
+
+      <a href="/inicio" class="link">Salir</a>
+    </div>
+  </div>
+</ion-content>

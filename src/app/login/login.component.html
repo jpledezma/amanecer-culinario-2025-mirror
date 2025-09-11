@@ -1,0 +1,32 @@
+<ion-content fullscreen class="auth-content">
+  <div class="center-wrapper">
+    <div class="auth-container">
+      <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
+      
+      <h1>Inicio de sesión</h1>
+
+      <div class="form-group">
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" placeholder="Correo electrónico" required />
+      </div>
+
+      <div class="form-group">
+        <label for="contraseña">Contraseña</label>
+        <input type="password" id="contraseña" placeholder="Contraseña" required />
+      </div>
+
+      <a href="/registro" class="link">¿No tienes cuenta? ¡Regístrate!</a>
+
+      <button type="button" (click)="login()">Iniciar Sesión</button>
+      <button type="button">Inicio Invitado 1</button>
+      <button type="button">Inicio Invitado 2</button>
+      <button type="button">Inicio Invitado 3</button>
+
+      <div class="mensaje">
+        <p [ngStyle]="{'color': colorMensaje}">{{ mensaje }}</p>
+      </div>
+
+      <a href="/inicio" class="link">Salir</a>
+    </div>
+  </div>
+</ion-content>
