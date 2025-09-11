@@ -1,4 +1,10 @@
-import { Component, inject, NgZone, ChangeDetectorRef, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  NgZone,
+  ChangeDetectorRef,
+  OnInit,
+} from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../services/auth';
@@ -12,9 +18,9 @@ import { Router } from '@angular/router';
   imports: [IonicModule, CommonModule],
 })
 export class HomePage {
-  auth= inject(AuthService)
+  auth = inject(AuthService);
 
   cerrarSesion() {
-    this.auth.cerrarSesion(); 
+    this.auth.cerrarSesion();
   }
 }
