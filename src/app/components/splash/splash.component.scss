@@ -1,0 +1,131 @@
+ion-content {
+  --bg-color: #72bde0;
+  animation: fadeOut 0.5s linear 3s forwards;
+}
+
+.container {
+  position: relative;
+  height: 100vh;
+  background-color: var(--bg-color);
+  animation: melt 1.2s ease-in forwards;
+}
+
+.logo {
+  width: calc(60% * 0.68);
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  animation: sunrise 3s ease-out forwards;
+}
+
+.logo > img {
+  max-height: 100%;
+  border-radius: 50%;
+}
+
+.logo:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background-color: #fae89c;
+  padding: 20px;
+  filter: blur(10px);
+  opacity: 0.5;
+  z-index: -1;
+}
+
+.cloud {
+  --offset-top: 40%;
+  position: absolute;
+  top: var(--offset-top);
+}
+
+.cloud,
+.cloud > * {
+  animation: fadeIn 1s linear forwards;
+}
+
+.cloud-bottom {
+  top: calc(var(--offset-top) + 13%);
+  animation: slideRight 2.2s linear forwards;
+}
+
+.cloud-top {
+  animation: slideLeft 2.2s linear forwards;
+}
+
+.cloud-top img {
+  transform: rotateY(180deg);
+}
+
+.cloud h2 {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  translate: -50% 0;
+  font-family: serif;
+  text-transform: uppercase;
+  color: #4d2705;
+  z-index: 1;
+  text-wrap: nowrap;
+}
+
+@keyframes melt {
+  from {
+    background-color: #222222;
+  }
+  to {
+    background-color: var(--bg-color);
+  }
+}
+
+@keyframes sunrise {
+  from {
+    transform: translateY(calc(50vh - 50%)) rotate(0deg);
+  }
+  to {
+    transform: translateY(15vh) rotate(150deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+// Hay un bug al usar % en lugar de vw (a veces no hace la animacion)
+@keyframes slideLeft {
+  from {
+    transform: translateX(50vw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideRight {
+  from {
+    transform: translateX(-50vw);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
