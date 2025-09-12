@@ -5,12 +5,12 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-inicio',
-  standalone: true, // importante
-  templateUrl: './inicio.component.html',
-  styleUrls: ['./inicio.component.scss'],
+  standalone: true,
+  templateUrl: './inicio.page.html',
+  styleUrls: ['./inicio.page.scss'],
   imports: [CommonModule, IonicModule],
 })
-export class InicioComponent implements OnInit {
+export class InicioPage implements OnInit {
   constructor() {}
 
   ngOnInit() {}

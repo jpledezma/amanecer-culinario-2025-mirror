@@ -1,13 +1,7 @@
-import {
-  Component,
-  inject,
-  NgZone,
-  ChangeDetectorRef,
-  OnInit,
-} from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../services/auth';
+import { AuthService } from '../../services/auth';
 import { Router } from '@angular/router';
 
 @Component({

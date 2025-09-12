@@ -1,13 +1,25 @@
-import { HomePage } from '../app/home/home.page';
-import { InicioComponent } from './inicio/inicio.component';
-import { LoginComponent } from './login/login.component';
-import { RegistroComponent } from './registro/registro.component';
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', component: InicioComponent, pathMatch: 'full' },
-  { path: 'home', component: HomePage },
-  { path: 'login', component: LoginComponent },
-  { path: 'inicio', component: InicioComponent },
-  { path: 'registro', component: RegistroComponent },
+  { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+  {
+    path: 'home',
+    loadComponent: () =>
+      import('./pages/home/home.page').then((m) => m.HomePage),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./pages/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'registro',
+    loadComponent: () =>
+      import('./pages/registro/registro.page').then((m) => m.RegistroPage),
+  },
+  {
+    path: 'inicio',
+    loadComponent: () =>
+      import('./pages/inicio/inicio.page').then((m) => m.InicioPage),
+  },
 ];

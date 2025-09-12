@@ -1,5 +1,5 @@
 import { Component, inject, ElementRef, ViewChild } from '@angular/core';
-import { AuthService } from '../services/auth';
+import { AuthService } from '../../services/auth';
 import { Router } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
@@ -7,12 +7,12 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-registro',
-  templateUrl: './registro.component.html',
-  styleUrls: ['./registro.component.scss'],
+  templateUrl: './registro.page.html',
+  styleUrls: ['./registro.page.scss'],
   encapsulation: ViewEncapsulation.None,
   imports: [CommonModule, IonicModule],
 })
-export class RegistroComponent {
+export class RegistroPage {
   auth = inject(AuthService);
   @ViewChild('modalContainer', { static: true }) modalContainer!: ElementRef;
   registrando = false;
