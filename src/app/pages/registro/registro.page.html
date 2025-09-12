@@ -56,7 +56,7 @@
         <input type="password" id="confirmarContraseña" placeholder="Confirmar contraseña" required />
       </div>
 
-      <a href="/login" class="link">¿Ya tienes cuenta? Logueate!</a>
+      <a routerLink="/login" class="link">¿Ya tienes cuenta? Logueate!</a>
 
       <button type="button" (click)="registrarUsuario()">Registrarse</button>
 
@@ -65,7 +65,7 @@
         <p [ngStyle]="{'color': colorMensaje}">{{ mensaje }}</p>
       </div>
 
-      <a href="/inicio" class="link">Salir</a>
+      <a routerLink="/inicio" class="link">Salir</a>
     </div>
   </div>
 </ion-content>

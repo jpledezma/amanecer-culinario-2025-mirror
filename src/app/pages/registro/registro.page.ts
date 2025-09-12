@@ -1,6 +1,6 @@
 import { Component, inject, ElementRef, ViewChild } from '@angular/core';
 import { AuthService } from '../../services/auth';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './registro.page.html',
   styleUrls: ['./registro.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, RouterLink],
 })
 export class RegistroPage {
   auth = inject(AuthService);
