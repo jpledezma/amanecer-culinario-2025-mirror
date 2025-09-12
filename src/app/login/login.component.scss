@@ -22,7 +22,7 @@
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 2px solid #7B1B1B;
+  border: 2px solid #7b1b1b;
   box-shadow: 0 8px 25px rgba(123, 27, 27, 0.3);
   display: flex;
   flex-direction: column;
@@ -46,10 +46,10 @@
 /* Título */
 .auth-container h1 {
   font-size: 26px;
-  color: #F8C548;
+  color: #f8c548;
   margin-bottom: 20px;
   font-weight: 700;
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
 }
 
 /* Grupos de inputs con margen */
@@ -63,9 +63,9 @@ label {
   display: block;
   font-weight: 500;
   margin-bottom: 6px;
-  color: #D7352A;
+  color: #d7352a;
   text-align: left;
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
 }
 
 /* Inputs alineados a la izquierda y más padding */
@@ -77,14 +77,14 @@ input {
   border-radius: 12px;
   outline: none;
   background-color: rgba(255, 255, 255, 0.2);
-  color: #FFF8E7;
+  color: #fff8e7;
   transition: all 0.3s ease;
   text-align: left;
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
 }
 
 input:focus {
-  border-color: #F8C548;
+  border-color: #f8c548;
   box-shadow: 0 0 8px rgba(248, 197, 72, 0.6);
   background-color: rgba(255, 255, 255, 0.3);
 }
@@ -94,35 +94,35 @@ input:focus {
   display: block;
   margin: 15px 0;
   text-align: center;
-  color: #F8C548;
+  color: #f8c548;
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: "Inter", "Arial", sans-serif;
   transition: color 0.6s ease;
 }
 
 .link:hover {
-  color: #D7352A;
+  color: #d7352a;
 }
 /* Botones */
 button {
   width: 100%;
   padding: 14px;
   margin-top: 15px;
-  background: linear-gradient(90deg, #7B1B1B, #D7352A);
-  color: #FFF8E7;
+  background: linear-gradient(90deg, #7b1b1b, #d7352a);
+  color: #fff8e7;
   border: none;
   border-radius: 50px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: "Inter", "Arial", sans-serif;
   transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
 }
 
 button:hover {
-  background: linear-gradient(90deg, #D7352A, #F8C548);
+  background: linear-gradient(90deg, #d7352a, #f8c548);
   box-shadow: 0 6px 15px rgba(123, 27, 27, 0.4);
   transform: translateY(-2px);
 }

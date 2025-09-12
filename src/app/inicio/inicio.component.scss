@@ -19,7 +19,7 @@
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 2px solid #7B1B1B;
+  border: 2px solid #7b1b1b;
   box-shadow: 0 10px 30px rgba(123, 27, 27, 0.3);
   text-align: center;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -32,14 +32,14 @@
 /* Títulos */
 #welcome-container h1 {
   font-size: 28px;
-  color: #F8C548;
+  color: #f8c548;
   margin-bottom: 25px;
   font-weight: 700;
 }
 
 #welcome-container h4 {
   font-size: 18px;
-  color: #D7352A;
+  color: #d7352a;
   margin: 15px 0 10px 0;
 }
 
@@ -48,19 +48,19 @@ button {
   width: 100%;
   padding: 14px;
   margin-top: 15px;
-  background: linear-gradient(90deg, #7B1B1B, #D7352A);
-  color: #FFF8E7;
+  background: linear-gradient(90deg, #7b1b1b, #d7352a);
+  color: #fff8e7;
   border: none;
   border-radius: 50px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'Inter', 'Arial', sans-serif;
+  font-family: "Inter", "Arial", sans-serif;
   transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
 }
 
 button:hover {
-  background: linear-gradient(90deg, #D7352A, #F8C548);
+  background: linear-gradient(90deg, #d7352a, #f8c548);
   box-shadow: 0 6px 15px rgba(123, 27, 27, 0.4);
   transform: translateY(-2px);
 }
@@ -69,13 +69,13 @@ button:active {
   transform: translateY(0);
 }
 
-#icon{
-    border-radius: 50%;
-    width: 50%;
+#icon {
+  border-radius: 50%;
+  width: 50%;
 }
 
 #welcome-container button:hover {
-  background: linear-gradient(90deg, #D7352A, #F8C548);
+  background: linear-gradient(90deg, #d7352a, #f8c548);
   box-shadow: 0 5px 15px rgba(123, 27, 27, 0.5);
 }
 
@@ -88,5 +88,5 @@ button:active {
 }
 
 #welcome-container button a:hover {
-  color: #FFF8E7;
+  color: #fff8e7;
 }
