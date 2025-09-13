@@ -1,5 +1,6 @@
 ion-content {
   --bg-color: #72bde0;
+  --text-color: #4d2705;
   animation: fadeOut 0.5s linear 3s forwards;
 }
 
@@ -8,6 +9,18 @@ ion-content {
   height: 100vh;
   background-color: var(--bg-color);
   animation: melt 1.2s ease-in forwards;
+}
+
+.title {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--text-color);
+  text-transform: uppercase;
+  font-family: serif;
+  position: absolute;
+  top: 4%;
 }
 
 .logo {
@@ -70,9 +83,27 @@ ion-content {
   translate: -50% 0;
   font-family: serif;
   text-transform: uppercase;
-  color: #4d2705;
+  color: var(--text-color);
   z-index: 1;
   text-wrap: nowrap;
+}
+
+.names {
+  width: 100%;
+  position: absolute;
+  bottom: 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-color);
+}
+
+.names h3 {
+  font-size: 28px;
+  padding: 0;
+  margin: 0;
 }
 
 @keyframes melt {
