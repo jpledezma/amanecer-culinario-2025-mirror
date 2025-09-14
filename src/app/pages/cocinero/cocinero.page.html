@@ -1,0 +1,46 @@
+<ion-menu side="end" contentId="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Menú principal</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-button fill="clear" color="danger">
+          <ion-icon name="close-outline" size="large" color="danger"></ion-icon>
+        </ion-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content>
+    <div class="menu-buttons">
+      <ion-menu-toggle>
+        <ion-button expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+      </ion-menu-toggle>
+      <ion-menu-toggle>
+        <ion-button (click)="abrirFormPlato()" expand="block" shape="round" fill="solid">
+          Agregar un plato</ion-button>
+      </ion-menu-toggle>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<ion-content [fullscreen]="true" id="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Cocinero</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-menu-button></ion-menu-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-button expand="block" fill="outline" shape="round" (click)="abrirFormPlato()">
+    Agregar plato <br>
+    (Reemplazar <br>
+    esto <br>
+    por una <br>
+    imagen)
+  </ion-button>
+  @if (this.mostrarFormPlato) {
+  <app-agregar-plato (cerrarForm)="this.cerrarFormPlato()"></app-agregar-plato>
+  }
+</ion-content>

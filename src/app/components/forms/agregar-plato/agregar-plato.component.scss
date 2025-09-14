@@ -1,0 +1,17 @@
+.form-container {
+  padding: 20px;
+}
+
+form > * {
+  margin: 16px auto;
+}
+
+.form-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-title h2 {
+  color: var(--ion-text-color);
+}
