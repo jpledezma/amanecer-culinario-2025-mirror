@@ -16,7 +16,8 @@
     <ion-input formControlName="tiempoElaboracion" label="Tiempo de elaboración" fill="outline" type="number" required
       helperText="Ingrese el número en minutos" errorText="Ingrese el número en minutos"></ion-input>
 
-    <ion-input formControlName="precio" labelPlacement="floating" label="Precio:" fill="outline" required></ion-input>
+    <ion-input formControlName="precio" labelPlacement="floating" label="Precio:" fill="outline" type="number"
+      required></ion-input>
 
     <div class="fotos-container">
       @for (foto of this.fotosPlato; track $index) {

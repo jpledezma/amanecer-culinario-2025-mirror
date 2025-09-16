@@ -128,7 +128,7 @@ export class AgregarPlatoComponent {
         blob,
         `${this.nombre}-${i}`,
         foto.formato!,
-        'prueba' // cambiar el bucket
+        'productos/platos'
       );
       if (error) return error;
     }
