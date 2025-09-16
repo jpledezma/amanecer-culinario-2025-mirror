@@ -12,6 +12,7 @@ import {
   IonCard,
   IonTextarea,
   IonIcon,
+  ActionSheetController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline, cameraOutline } from 'ionicons/icons';
@@ -43,6 +44,7 @@ export class AgregarPlatoComponent {
   fotosPlato: Foto[];
 
   storageService = inject(StorageService);
+  actionSheetCtrl = inject(ActionSheetController);
 
   constructor() {
     addIcons({ closeOutline, cameraOutline });
@@ -86,13 +88,35 @@ export class AgregarPlatoComponent {
     return Number(this.form.get('precio')?.value);
   }
 
-  todasFotosTomadas(): boolean {
+  get todasFotosTomadas(): boolean {
     for (const foto of this.fotosPlato) {
       if (!foto.urlFoto) {
         return false;
       }
     }
     return true;
+  }
+
+  async mostrarActionSheet(index: number) {
+    const actionSheet = this.actionSheetCtrl.create({
+      header: 'Seleccionar origen',
+      buttons: [
+        {
+          text: 'Cámara',
+          handler: async () => {
+            await this.tomarFoto(index, CameraSource.Camera);
+          },
+        },
+        {
+          text: 'Álbum de fotos',
+          handler: async () => {
+            await this.tomarFoto(index, CameraSource.Photos);
+          },
+        },
+      ],
+    });
+
+    (await actionSheet).present();
   }
 
   cancelar() {
@@ -107,12 +131,12 @@ export class AgregarPlatoComponent {
     this.cerrarForm.emit();
   }
 
-  async tomarFoto(index: number) {
+  async tomarFoto(index: number, origen: CameraSource) {
     const image = await Camera.getPhoto({
       quality: 90,
       allowEditing: true,
       resultType: CameraResultType.Uri,
-      source: CameraSource.Camera,
+      source: origen,
     });
 
     this.fotosPlato[index].urlFoto = image.webPath;

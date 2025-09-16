@@ -21,7 +21,9 @@
 
     <div class="fotos-container">
       @for (foto of this.fotosPlato; track $index) {
-      <div class="foto" (click)="tomarFoto($index)" [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'">
+      <div class="foto" (click)="mostrarActionSheet($index)"
+        [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'">
+
         @if (!foto.urlFoto) {
         <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
         }
@@ -32,7 +34,7 @@
       }
     </div>
 
-    <ion-button type="button" (click)="agregarPlato()" [disabled]="!this.form.valid || !this.todasFotosTomadas()"
+    <ion-button type="button" (click)="agregarPlato()" [disabled]="!this.form.valid || !this.todasFotosTomadas"
       expand="block" fill="solid" shape="round" color="secondary">
       Agregar el plato
     </ion-button>
