@@ -10,6 +10,7 @@
     </ion-toolbar>
   </ion-header>
 
+  <!-- Menú hamburguesa -->
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
@@ -23,6 +24,7 @@
   </ion-content>
 </ion-menu>
 
+<!-- Contenido principal -->
 <ion-content [fullscreen]="true" id="main-content">
   <ion-header>
     <ion-toolbar>
@@ -40,7 +42,24 @@
     por una <br>
     imagen)
   </ion-button>
-  @if (this.mostrarFormPlato) {
-  <app-agregar-plato (cerrarForm)="this.cerrarFormPlato()"></app-agregar-plato>
-  }
 </ion-content>
+
+<!-- Formulario agregar plato -->
+<ion-modal [isOpen]="this.mostrarFormPlato">
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Agregar plato</ion-title>
+        <ion-button (click)="cerrarFormPlato()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-agregar-plato (cerrarForm)="this.cerrarFormPlato()"></app-agregar-plato>
+      </div>
+    </ion-content>
+
+  </ng-template>
+</ion-modal>

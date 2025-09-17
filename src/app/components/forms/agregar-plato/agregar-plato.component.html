@@ -1,14 +1,11 @@
 <ion-card class="form-container">
   <div class="form-title">
-    <h2>Agregar un plato</h2>
-    <ion-button (click)="this.cancelar()" fill="clear" color="danger">
-      <ion-icon name="close-outline" size="large" color="danger" slot="icon-only"></ion-icon>
-    </ion-button>
+    <ion-icon name="restaurant-outline" size="large" color="primary"></ion-icon>
+    <ion-icon name="add" size="large" color="primary"></ion-icon>
   </div>
 
   <form [formGroup]="this.form">
-    <ion-input formControlName="nombre" labelPlacement="floating" label="Nombre:" fill="outline" required
-      errorText="Solo letras"></ion-input>
+    <ion-input formControlName="nombre" labelPlacement="floating" label="Nombre:" fill="outline" required></ion-input>
 
     <ion-textarea formControlName="descripcion" labelPlacement="floating" label="Descripción:" fill="outline"
       required></ion-textarea>
@@ -35,7 +32,7 @@
     </div>
 
     <ion-button type="button" (click)="agregarPlato()" [disabled]="!this.form.valid || !this.todasFotosTomadas"
-      expand="block" fill="solid" shape="round" color="secondary">
+      expand="block" fill="solid" shape="round" color="primary">
       Agregar el plato
     </ion-button>
   </form>

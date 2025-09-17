@@ -11,6 +11,7 @@ import {
   IonMenuButton,
   IonMenuToggle,
   IonIcon,
+  IonModal,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
@@ -31,6 +32,7 @@ import { AgregarPlatoComponent } from '../../components/forms/agregar-plato/agre
     IonHeader,
     IonTitle,
     IonToolbar,
+    IonModal,
     CommonModule,
     FormsModule,
     AgregarPlatoComponent,

@@ -16,7 +16,7 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeOutline, cameraOutline } from 'ionicons/icons';
+import { cameraOutline, restaurantOutline, add } from 'ionicons/icons';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
@@ -48,7 +48,7 @@ export class AgregarPlatoComponent {
   dbService = inject(DbService);
 
   constructor() {
-    addIcons({ closeOutline, cameraOutline });
+    addIcons({ cameraOutline, restaurantOutline, add });
 
     this.fotosPlato = [
       { urlFoto: undefined },
@@ -57,10 +57,7 @@ export class AgregarPlatoComponent {
     ];
 
     this.form = new FormGroup({
-      nombre: new FormControl('', [
-        Validators.required,
-        Validators.pattern('^[a-zA-Z][a-zA-Z ]*$'),
-      ]),
+      nombre: new FormControl('', [Validators.required]),
       descripcion: new FormControl('', [Validators.required]),
       tiempoElaboracion: new FormControl('', [
         Validators.required,
@@ -98,6 +95,7 @@ export class AgregarPlatoComponent {
     return true;
   }
 
+  // Controladores de componentes
   async mostrarActionSheet(index: number) {
     const actionSheet = this.actionSheetCtrl.create({
       header: 'Seleccionar origen',
@@ -132,14 +130,7 @@ export class AgregarPlatoComponent {
     await toast.present();
   }
 
-  cancelar() {
-    this.cerrarForm.emit();
-  }
-
-  buscar() {
-    this.dbService.buscarPlatoPorNombre(this.nombre);
-  }
-
+  // Métodos
   async tomarFoto(index: number, origen: CameraSource) {
     const image = await Camera.getPhoto({
       quality: 90,
