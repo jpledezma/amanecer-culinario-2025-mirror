@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject, OnDestroy, output } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -131,6 +131,10 @@ export class AgregarPlatoComponent {
   }
 
   // Métodos
+  ngOnDestroy(): void {
+    this.cerrarForm.emit();
+  }
+
   async tomarFoto(index: number, origen: CameraSource) {
     const image = await Camera.getPhoto({
       quality: 90,
