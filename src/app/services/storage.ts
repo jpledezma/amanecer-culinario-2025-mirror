@@ -18,11 +18,16 @@ export class StorageService {
     nombre: string,
     extension: string,
     bucket: string
-  ) {
+  ): Promise<{ error?: any; url?: string }> {
     const { data, error } = await this.supabase.storage
       .from(bucket)
       .upload(nombre, img, { contentType: `image/${extension}` });
 
-    return error;
+    let url;
+    if (data) {
+      url = this.supabase.storage.from(bucket).getPublicUrl(data.path);
+    }
+
+    return { error: error, url: url?.data.publicUrl };
   }
 }

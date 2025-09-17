@@ -13,16 +13,15 @@ import {
   IonTextarea,
   IonIcon,
   ActionSheetController,
+  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline, cameraOutline } from 'ionicons/icons';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { StorageService } from 'src/app/services/storage';
-
-interface Foto {
-  urlFoto?: string;
-  formato?: string;
-}
+import { DbService } from 'src/app/services/db';
+import { Plato } from 'src/app/interfaces/plato';
+import { Foto } from 'src/app/interfaces/foto';
 
 @Component({
   selector: 'app-agregar-plato',
@@ -45,6 +44,8 @@ export class AgregarPlatoComponent {
 
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
+  toastCtrl = inject(ToastController);
+  dbService = inject(DbService);
 
   constructor() {
     addIcons({ closeOutline, cameraOutline });
@@ -80,8 +81,8 @@ export class AgregarPlatoComponent {
     return this.form.get('descripcion')?.value.trim();
   }
 
-  get tiempoElaboracion(): string {
-    return this.form.get('tiempoElaboracion')?.value.trim();
+  get tiempoElaboracion(): number {
+    return Number(this.form.get('tiempoElaboracion')?.value);
   }
 
   get precio(): number {
@@ -119,16 +120,24 @@ export class AgregarPlatoComponent {
     (await actionSheet).present();
   }
 
+  async mostrarToast(mensaje: string, tipo?: string) {
+    const toast = await this.toastCtrl.create({
+      message: mensaje,
+      duration: 5000,
+      position: 'top',
+      swipeGesture: 'vertical',
+      cssClass: tipo === 'error' ? '' : '',
+    });
+
+    await toast.present();
+  }
+
   cancelar() {
     this.cerrarForm.emit();
   }
 
-  async agregarPlato() {
-    const error = await this.subirFotos();
-    if (error) {
-      // mostrar un mensaje
-    }
-    this.cerrarForm.emit();
+  buscar() {
+    this.dbService.buscarPlatoPorNombre(this.nombre);
   }
 
   async tomarFoto(index: number, origen: CameraSource) {
@@ -143,20 +152,65 @@ export class AgregarPlatoComponent {
     this.fotosPlato[index].formato = image.format;
   }
 
-  async subirFotos() {
+  async subirFotos(): Promise<{ error?: any; urls?: string[] }> {
+    const urls: string[] = [];
     for (let i = 0; i < this.fotosPlato.length; i++) {
       const foto = this.fotosPlato[i];
       const res = await fetch(foto.urlFoto!);
       const blob = await res.blob();
-      const error = await this.storageService.guardarImagen(
+      const { error, url } = await this.storageService.guardarImagen(
         blob,
         `${this.nombre}-${i}`,
         foto.formato!,
         'productos/platos'
       );
-      if (error) return error;
+
+      if (error) {
+        return { error: error };
+      }
+      urls.push(url!);
     }
 
-    return null;
+    return { urls: urls };
+  }
+
+  async agregarPlato() {
+    const { data, error: errorBusqueda } =
+      await this.dbService.buscarPlatoPorNombre(this.nombre);
+
+    if (errorBusqueda) {
+      this.mostrarToast('Ocurrió un error inesperado', 'error');
+      return;
+    }
+
+    if (data?.length > 0) {
+      this.mostrarToast('El plato ya está registrado', 'error');
+      return;
+    }
+
+    const { error: errorStorage, urls } = await this.subirFotos();
+    if (errorStorage) {
+      this.mostrarToast('No se pudieron subir las fotos', 'error');
+      return;
+    }
+
+    const plato: Plato = {
+      nombre: this.nombre,
+      descripcion: this.descripcion,
+      tiempo_elaboracion: this.tiempoElaboracion,
+      precio: this.precio,
+      url_fotos: JSON.stringify(urls),
+    };
+
+    const errorDb = await this.dbService.agregarPlato(plato);
+
+    if (errorDb) {
+      this.mostrarToast('No se pudo cargar el plato', 'error');
+      return;
+    }
+
+    this.mostrarToast('El plato se agregó correctamente');
+
+    this.cerrarForm.emit();
   }
 }
