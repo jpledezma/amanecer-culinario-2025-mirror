@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh; /* asegura que siempre esté centrado verticalmente */
+  height: 100vh;
   width: 100%;
   padding: 15px;
   box-sizing: border-box;
@@ -16,7 +16,7 @@
 /* Contenedor principal */
 .auth-container {
   width: 100%;
-  max-width: 380px; /* tamaño más contenido */
+  max-width: 380px;
   padding: 35px 25px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.15);
@@ -52,7 +52,7 @@
   font-family: "Arial", sans-serif;
 }
 
-/* Grupos de inputs con margen */
+/* Form groups */
 .form-group {
   margin-bottom: 18px;
   text-align: left;
@@ -68,15 +68,15 @@ label {
   font-family: "Arial", sans-serif;
 }
 
-/* Inputs alineados a la izquierda y más padding */
+/* Inputs */
 input {
-  width: 90%;
+  width: 100%;
   padding: 12px 15px;
   font-size: 15px;
   border: 1px solid rgba(215, 53, 42, 0.5);
   border-radius: 12px;
   outline: none;
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(26, 26, 26, 0.85); /* 👈 fondo oscuro */
   color: #fff8e7;
   transition: all 0.3s ease;
   text-align: left;
@@ -86,7 +86,39 @@ input {
 input:focus {
   border-color: #f8c548;
   box-shadow: 0 0 8px rgba(248, 197, 72, 0.6);
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(40, 40, 40, 0.95);
+}
+
+/* Select oscuro */
+.select-group select {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 15px;
+  border: 1px solid rgba(215, 53, 42, 0.5);
+  border-radius: 12px;
+  outline: none;
+  background-color: rgba(26, 26, 26, 0.85); /* 👈 fondo oscuro */
+  color: #f8c548; /* 👈 texto dorado */
+  transition: all 0.3s ease;
+  font-family: "Arial", sans-serif;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%23f8c548' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+.select-group select:focus {
+  border-color: #f8c548;
+  box-shadow: 0 0 8px rgba(248, 197, 72, 0.6);
+  background-color: rgba(40, 40, 40, 0.95);
+}
+
+.select-group option {
+  background-color: #1a1a1a; /* 👈 desplegable oscuro */
+  color: #fff8e7;            /* 👈 texto claro */
+  padding: 10px;
+  font-family: "Arial", sans-serif;
 }
 
 /* Links */
@@ -105,6 +137,7 @@ input:focus {
 .link:hover {
   color: #d7352a;
 }
+
 /* Botones */
 button {
   width: 100%;
@@ -142,7 +175,7 @@ button:active {
 /* Responsivo */
 @media (max-width: 480px) {
   .auth-container {
-    max-width: 90%; /* se adapta a móviles */
+    max-width: 90%;
     padding: 25px 15px;
   }
 
