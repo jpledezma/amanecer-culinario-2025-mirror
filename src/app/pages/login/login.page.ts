@@ -29,31 +29,49 @@ export class LoginPage {
     cliente: { email: 'lucas@email.com', password: 'lucas123' },
   };
 
-  async login() {
-    const email = (document.getElementById('correo') as HTMLInputElement).value;
-    const password = (document.getElementById('contraseña') as HTMLInputElement).value;
+ async login() {
+  const email = (document.getElementById('correo') as HTMLInputElement).value;
+  const password = (document.getElementById('contraseña') as HTMLInputElement).value;
 
-    try {
-      const { data, error } = await this.auth.iniciarSesion(email, password);
-      if (error || !data.user) {
-        this.mensaje = 'Datos inválidos. Intente de nuevo';
-        this.colorMensaje = 'red';
-        return;
-      }
-
-      this.mensaje = 'Inicio de sesión exitoso.';
-      this.colorMensaje = 'green';
-
-      setTimeout(() => this.router.navigate(['/home']), 2000);
-    } catch (e: any) {
-      console.error(e);
-      this.mensaje = 'Error inesperado al iniciar sesión';
+  try {
+    const { data, error } = await this.auth.iniciarSesion(email, password);
+    if (error || !data.user) {
+      this.mensaje = 'Datos inválidos. Intente de nuevo';
       this.colorMensaje = 'red';
+      return;
     }
 
-    (document.getElementById('correo') as HTMLInputElement).value = '';
-    (document.getElementById('contraseña') as HTMLInputElement).value = '';
+    this.mensaje = 'Inicio de sesión exitoso.';
+    this.colorMensaje = 'green';
+
+    setTimeout(() => {
+      const userDB = this.auth.userDB(); 
+      const perfil = userDB?.perfil;
+
+      const rutasPorPerfil: { [key: string]: string } = {
+        dueño: '/duenio',
+        supervisor: '/duenio',
+        cocinero: '/cocinero',
+        bartender: '/bartender',
+        mozo: '/mozo',
+        maitre: '/maitre',
+        clienteR: '/cliente',
+      };
+      const ruta = rutasPorPerfil[perfil] || '/home';
+      this.router.navigate([ruta]);
+    }, 1000); 
+
+  } catch (e: any) {
+    console.error(e);
+    this.mensaje = 'Error inesperado al iniciar sesión';
+    this.colorMensaje = 'red';
   }
+
+  (document.getElementById('correo') as HTMLInputElement).value = '';
+  (document.getElementById('contraseña') as HTMLInputElement).value = '';
+}
+
+
 
   inicioRapido() {
     if (!this.rolSeleccionado) return;
