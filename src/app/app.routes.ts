@@ -22,4 +22,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/inicio/inicio.page').then((m) => m.InicioPage),
   },
+  {
+    path: 'BarTender',
+    loadComponent: () =>
+      import('./pages/bar-tender/bar-tender.component').then((m) => m.BarTenderComponent),
+  },
+  {
+    path: 'Maitre',
+    loadComponent: () =>
+      import('./pages/maitre/maitre.component').then((m) => m.MaitreComponent),
+  }
 ];

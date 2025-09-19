@@ -1,0 +1,85 @@
+<ion-content fullscreen class="auth-content">
+  <div class="center-wrapper">
+    <div class="auth-container">
+      <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
+    <ion-button expand="block" (click)="mostrarForm('ocupadas')">
+    Mesas Ocupadas
+    </ion-button>
+
+    <ion-button expand="block" color="success" (click)="mostrarForm('libres')">
+      Mesas Libres
+    </ion-button>
+    <ion-button expand="block" color="success" (click)="mostrarForm('cliente')">
+      Agregar Cliente
+    </ion-button>
+      <!-- FORMULARIO MESAS OCUPADAS -->
+      <div *ngIf="formSelected === 'ocupadas'">
+      <h2>Mesas Ocupadas</h2>
+          <div class="form-group">
+            <label for="numeroMesa">Número de Mesa</label>
+            <input type="number" id="nombre" placeholder="Cafe" required />
+          </div>
+
+          <div class="form-group">
+            <label for="personas">Cantidad de Personas</label>
+            <input type="number" id="descripcion" placeholder="3" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mozo">Mozo Asignado</label>
+            <input type="text" id="tiempo" placeholder="" required />
+          </div>
+
+          <button type="button" (click)="registerbusy()">Agregar Mesa Ocupada</button>
+      </div>
+      <!-- FORMULARIO Agregar Clientes -->
+      <div *ngIf="formSelected === 'cliente'">
+        <h2>Agregar Cliente</h2>
+        <div  class="form-group">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" placeholder="Cafe" required />
+        </div>
+         <div  class="form-group">
+          <label for="numeroMesa">Apellido</label>
+          <input type="text" id="nombre" placeholder="Cafe" required />
+        </div>
+        <div class="form-group">
+          <label for="mozo">Direccion correo electronico</label>
+          <input type="text" id="tiempo" placeholder="" required />
+        </div>
+        <div class="form-group">
+          <label for="mozo">Dni</label>
+          <input type="text" id="tiempo" placeholder="" required />
+        </div>
+        <div class="form-group">
+          <label for="mozo">Cotraseña</label>
+          <input type="text" id="tiempo" placeholder="" required />
+        </div>
+          <button type="button" (click)="registerFree()">Agregar clientes</button>
+      </div>
+
+
+      <!-- FORMULARIO MESAS LIBRES -->
+       <div *ngIf="formSelected === 'libres'">
+        <h2>Agregar Mesas Libre</h2>
+        <div  class="form-group">
+          <label for="numeroMesa">Número de Mesa</label>
+          <input type="number" id="nombre" placeholder="Cafe" required />
+        </div>
+
+        <div class="form-group">
+          <label for="personas">Ubicación</label>
+          <input type="text" id="ubicacion" placeholder="3" required />
+        </div>
+        <div class="form-group">
+          <label for="mozo">Mozo Asignado</label>
+          <input type="text" id="tiempo" placeholder="" required />
+        </div>
+          <button type="button" (click)="registerClient()">Agregar mesa</button>
+      </div>
+      
+      <a routerLink="/inicio" class="link">Salir</a>
+    </div>
+    
+  </div>
+</ion-content>
