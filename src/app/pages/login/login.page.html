@@ -1,45 +1,67 @@
-<ion-content fullscreen class="auth-content">
-  <div class="center-wrapper">
-    <div class="auth-container">
-      <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
+<ion-content [fullscreen]="true">
 
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Bienvenido</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-card>
+    <div class="titulo">
+      <img src="../../assets/logo.png" class="auth-icon" alt="Logo Amanecer Culinario">
       <h1>Inicio de sesión</h1>
-
-      <div class="form-group">
-        <label for="correo">Correo</label>
-        <input type="email" id="correo" placeholder="Correo electrónico" required />
-      </div>
-
-      <div class="form-group">
-        <label for="contraseña">Contraseña</label>
-        <input type="password" id="contraseña" placeholder="Contraseña" required />
-      </div>
-
-      <a routerLink="/registro" class="link">¿No tienes cuenta? ¡Regístrate!</a>
-
-      <button type="button" (click)="login()">Iniciar Sesión</button>
-
-      <div class="form-group select-group">
-        <label for="rol">Acceso rápido</label>
-        <select id="rol" [(ngModel)]="rolSeleccionado">
-          <option value="">Seleccionar rol...</option>
-          <option value="duenio">Dueño</option>
-          <option value="supervisor">Supervisor</option>
-          <option value="cocinero">Cocinero</option>
-          <option value="bartender">Bartender</option>
-          <option value="mozo">Mozo</option>
-          <option value="maitre">Maitre</option>
-          <option value="cliente">Cliente</option>
-        </select>
-      </div>
-      <button type="button" (click)="inicioRapido()">Completar Datos</button>
-
-
-      <div class="mensaje">
-        <p [ngStyle]="{'color': colorMensaje}">{{ mensaje }}</p>
-      </div>
-
-      <a routerLink="/inicio" class="link">Salir</a>
     </div>
-  </div>
+
+    <div class="form-wrapper">
+      <form [formGroup]="this.form">
+        <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" required></ion-input>
+        <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
+          required>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+        @if(this.loginInvalido){
+        <ion-text color="danger">
+          <p>Las credenciales ingresadas son incorrectas</p>
+        </ion-text>
+        }
+        <ion-button (click)="login()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
+          Iniciar sesión
+        </ion-button>
+        <a class="link" routerLink="/registro">¿No tienes cuenta? ¡Regístrate!</a>
+      </form>
+    </div>
+
+    <hr>
+
+    <div class="acceso-rapido">
+      <ion-text>
+        <h2>Acceso rápido</h2>
+      </ion-text>
+
+      <ion-accordion-group>
+        <ion-accordion value="first">
+          <ion-item slot="header" class="selector-header">
+            <ion-label>Seleccionar un rol</ion-label>
+          </ion-item>
+
+          <div slot="content">
+            <ion-list>
+              <ion-radio-group (ionChange)="seleccionarRol($event)">
+                @for (rol of this.accesosRapidos; track $index) {
+                <ion-item>
+                  <ion-radio [value]="$index">{{rol.nombre}}</ion-radio>
+                </ion-item>
+                }
+              </ion-radio-group>
+            </ion-list>
+          </div>
+        </ion-accordion>
+      </ion-accordion-group>
+
+      <ion-button (click)="cargarInicioRapido()" expand="block" fill="solid" shape="round" color="primary">
+        Completar Datos
+      </ion-button>
+    </div>
+
+  </ion-card>
 </ion-content>

@@ -3,70 +3,101 @@ import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
-  imports: [CommonModule, IonicModule, RouterLink, FormsModule],
+  imports: [
+    CommonModule,
+    IonicModule,
+    RouterLink,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
 })
 export class LoginPage {
-  auth = inject(AuthService);
+  authService = inject(AuthService);
   router = inject(Router);
 
-  mensaje = '';
-  colorMensaje = 'red';
-  rolSeleccionado = '';
+  rolSeleccionado: number | null = null;
+  loginInvalido = false;
 
-  accesosRapidos: { [key: string]: { email: string; password: string } } = {
-    duenio: { email: 'juan@email.com', password: 'juan123' },
-    supervisor: { email: 'lourdes@email.com', password: 'lula123' },
-    cocinero: { email: 'diego@email.com', password: 'diego123' },
-    bartender: { email: 'joaquin@email.com', password: 'joaquin123' },
-    mozo: { email: 'cristian@email.com', password: 'cristian123' },
-    maitre: { email: 'pedro@email.com', password: 'pedro123' },
-    cliente: { email: 'lucas@email.com', password: 'lucas123' },
-  };
+  form: FormGroup;
 
-  async login() {
-    const email = (document.getElementById('correo') as HTMLInputElement).value;
-    const password = (document.getElementById('contraseña') as HTMLInputElement)
-      .value;
+  accesosRapidos = [
+    { nombre: 'Dueño', correo: 'juan@email.com', contraseña: 'juan123' },
+    {
+      nombre: 'Supervisor',
+      correo: 'lourdes@email.com',
+      contraseña: 'lula123',
+    },
+    { nombre: 'Cocinero', correo: 'diego@email.com', contraseña: 'diego123' },
+    {
+      nombre: 'Bartender',
+      correo: 'joaquin@email.com',
+      contraseña: 'joaquin123',
+    },
+    { nombre: 'Mozo', correo: 'cristian@email.com', contraseña: 'cristian123' },
+    { nombre: 'Maítre', correo: 'pedro@email.com', contraseña: 'pedro123' },
+    { nombre: 'Cliente', correo: 'lucas@email.com', contraseña: 'lucas123' },
+  ];
 
-    const { data, error } = await this.auth.iniciarSesion(email, password);
-
-    this.mensaje = 'Inicio de sesión exitoso.';
-    this.colorMensaje = 'green';
-
-    const userDB = this.auth.userDB();
-    const perfil = userDB?.perfil;
-
-    const rutasPorPerfil: { [key: string]: string } = {
-      dueño: '/duenio',
-      supervisor: '/duenio',
-      cocinero: '/cocinero',
-      bartender: '/BarTender',
-      mozo: '/mozo',
-      maitre: '/maitre',
-      clienteR: '/cliente',
-    };
-    const ruta = rutasPorPerfil[perfil] || '/home';
-    this.router.navigate([ruta]);
-
-    (document.getElementById('correo') as HTMLInputElement).value = '';
-    (document.getElementById('contraseña') as HTMLInputElement).value = '';
+  constructor() {
+    this.form = new FormGroup({
+      correo: new FormControl('', [Validators.required]),
+      contraseña: new FormControl('', [Validators.required]),
+    });
   }
 
-  inicioRapido() {
-    if (!this.rolSeleccionado) return;
+  get correo() {
+    return this.form.get('correo')?.value.trim();
+  }
+  set correo(nuevoCorreo: string) {
+    this.form.controls['correo'].setValue(nuevoCorreo);
+  }
 
-    const cred = this.accesosRapidos[this.rolSeleccionado];
-    if (cred) {
-      (document.getElementById('correo') as HTMLInputElement).value =
-        cred.email;
-      (document.getElementById('contraseña') as HTMLInputElement).value =
-        cred.password;
+  get contraseña() {
+    return this.form.get('contraseña')?.value.trim();
+  }
+  set contraseña(nuevaContraseña: string) {
+    this.form.controls['contraseña'].setValue(nuevaContraseña);
+  }
+
+  async login() {
+    this.loginInvalido = false;
+
+    const { error } = await this.authService.iniciarSesion(
+      this.correo,
+      this.contraseña
+    );
+
+    if (error) {
+      this.loginInvalido = true;
+      return;
     }
+
+    this.router.navigateByUrl('/');
+    this.form.reset();
+  }
+
+  cargarInicioRapido() {
+    if (this.rolSeleccionado === null) return;
+    const datos = this.accesosRapidos[this.rolSeleccionado];
+    this.correo = datos.correo;
+    this.contraseña = datos.contraseña;
+  }
+
+  seleccionarRol(event: Event) {
+    const target = event.target as HTMLInputElement;
+    const valor = target.value;
+    this.rolSeleccionado = Number(valor);
   }
 }
