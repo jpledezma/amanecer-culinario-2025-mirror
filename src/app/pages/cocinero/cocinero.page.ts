@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -17,6 +17,7 @@ import {
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { AgregarPlatoComponent } from '../../components/forms/agregar-plato/agregar-plato.component';
+import { AuthService } from 'src/app/services/auth';
 
 @Component({
   selector: 'app-cocinero',
@@ -41,6 +42,8 @@ import { AgregarPlatoComponent } from '../../components/forms/agregar-plato/agre
   ],
 })
 export class CocineroPage {
+  authService = inject(AuthService);
+  router = inject(Router);
   mostrarFormPlato = false;
   constructor() {
     addIcons({ closeOutline });
@@ -52,5 +55,10 @@ export class CocineroPage {
 
   cerrarFormPlato() {
     this.mostrarFormPlato = false;
+  }
+
+  cerrarSesion() {
+    this.authService.cerrarSesion();
+    this.router.navigateByUrl('inicio');
   }
 }
