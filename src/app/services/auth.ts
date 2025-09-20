@@ -19,27 +19,6 @@ export class AuthService {
     );
 
     this.tablausuarios = this.supabase.from('usuarios');
-
-    this.supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        this.user.set(session.user);
-
-        // Evitamos select con '*', listamos los campos explícitamente
-        this.tablausuarios
-          .select('id,nombre,apellido,edad,email,dni,perfil')
-          .eq('id', session.user.id)
-          .single()
-          .then((res: any) => {
-            this.userDB.set(res.data);
-          })
-          .catch((err: Error) => {
-            console.error(err.message);
-          });
-      } else {
-        this.user.set(null);
-        this.userDB.set(null);
-      }
-    });
   }
 
   async crearCuenta(
@@ -109,12 +88,28 @@ export class AuthService {
   }
 
   async iniciarSesion(email: string, password: string) {
-    return await this.supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await this.supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    const session = await this.supabase.auth.getSession();
+
+    const res = await this.supabase
+      .from('usuarios')
+      .select()
+      .eq('id', session.data.session!.user.id)
+      .single();
+
+    this.userDB.set(res.data);
+
+    return { data, error };
   }
 
   async cerrarSesion() {
-    const { error } = await this.supabase.auth.signOut();
-    if (error) console.error(error.message);
-    else this.router.navigate(['/inicio']);
+    await this.supabase.auth.signOut();
+    this.user.set(null);
+    this.userDB.set(null);
+    this.router.navigate(['/inicio']);
   }
 }
