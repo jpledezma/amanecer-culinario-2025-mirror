@@ -1,0 +1,78 @@
+<ion-menu side="end" contentId="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Menú principal</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-button fill="clear" color="danger">
+          <ion-icon name="close-outline" size="large" color="danger"></ion-icon>
+        </ion-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Menú hamburguesa -->
+  <ion-content>
+    <div class="menu-buttons">
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="abrirFormEmpleado()" expand="block" shape="round" fill="solid">
+          Agregar un empleado</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
+          sesión</ion-button>
+      </ion-menu-toggle>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<!-- Contenido principal -->
+<ion-content [fullscreen]="true" id="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Administración</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-menu-button></ion-menu-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="items">
+    <button routerLink="/" class="item-contenido" id="ver-perfil">
+      <h2>Mi perfil</h2>
+    </button>
+
+    <button (click)="abrirFormEmpleado()" class="item-contenido" id="agregar-plato">
+      <h2>Agregar un nuevo empleado</h2>
+    </button>
+
+  </div>
+</ion-content>
+
+<!-- Formulario agregar empleado -->
+<ion-modal [isOpen]="this.mostrarFormEmpleado">
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Agregar empleado</ion-title>
+        <ion-button (click)="cerrarFormEmpleado()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-agregar-empleado (cerrarForm)="this.cerrarFormEmpleado()"></app-agregar-empleado>
+      </div>
+    </ion-content>
+
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,43 @@
+<ion-card class="form-container">
+  <div class="form-title">
+    <ion-icon name="person-add" size="large" color="primary"></ion-icon>
+  </div>
+
+  <form [formGroup]="this.form">
+
+    <ion-input formControlName="nombre" label="Nombre:" fill="outline" required></ion-input>
+    <ion-input formControlName="apellido" label="Apellido:" fill="outline" required></ion-input>
+    <ion-input formControlName="edad" label="Edad:" fill="outline" type="number" required></ion-input>
+    <ion-input formControlName="dni" label="DNI:" fill="outline" type="number" required></ion-input>
+    <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" labelPlacement="floating"
+      required></ion-input>
+    <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
+      required>
+      <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+    </ion-input>
+
+    <ion-accordion-group>
+      <ion-accordion value="first">
+        <ion-item slot="header" class="selector-header">
+          <ion-label>Seleccionar cargo</ion-label>
+        </ion-item>
+        <div slot="content">
+          <ion-list>
+            <ion-radio-group (ionChange)="seleccionarCargo($event)">
+              @for (cargo of this.cargos; track $index) {
+              <ion-item>
+                <ion-radio [value]="cargo.perfil">{{cargo.nombre}}</ion-radio>
+              </ion-item>
+              }
+            </ion-radio-group>
+          </ion-list>
+        </div>
+      </ion-accordion>
+    </ion-accordion-group>
+
+    <ion-button type="button" (click)="registrarEmpleado()" expand="block" fill="solid" shape="round" color="primary"
+      [disabled]="!this.form.valid || this.cargoSeleccionado == ''">
+      Registrar empleado
+    </ion-button>
+  </form>
+</ion-card>

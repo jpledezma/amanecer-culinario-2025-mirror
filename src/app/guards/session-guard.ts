@@ -7,7 +7,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);
 
   const routes: Record<string, string> = {
-    dueño: 'duenio',
+    dueño: 'admin',
     bartender: 'bartender',
     maitre: 'maitre',
     cocinero: 'cocinero',

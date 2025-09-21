@@ -1,0 +1,20 @@
+.form-container {
+  padding: 20px;
+  border-radius: 15px;
+}
+
+form > * {
+  margin: 16px auto;
+}
+
+.form-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.selector-header {
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 10px;
+}

@@ -20,9 +20,9 @@ export const routes: Routes = [
       import('./pages/registro/registro.page').then((m) => m.RegistroPage),
   },
   {
-    path: 'duenio',
+    path: 'admin',
     loadComponent: () =>
-      import('./pages/duenio/duenio.page').then((m) => m.DuenioPage),
+      import('./pages/admin/admin.page').then((m) => m.AdminPage),
   },
   {
     path: 'cliente',
