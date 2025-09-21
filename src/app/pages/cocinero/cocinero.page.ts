@@ -59,6 +59,5 @@ export class CocineroPage {
 
   cerrarSesion() {
     this.authService.cerrarSesion();
-    this.router.navigateByUrl('inicio');
   }
 }

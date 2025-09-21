@@ -7,7 +7,6 @@ import { Router } from '@angular/router';
 })
 export class AuthService {
   supabase: SupabaseClient;
-  user = signal<User | null>(null);
   userDB = signal<any | null>(null);
   router = inject(Router);
   tablausuarios: any;
@@ -17,8 +16,30 @@ export class AuthService {
       'https://bbpsclylfbwqvyigcpja.supabase.co',
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJicHNjbHlsZmJ3cXZ5aWdjcGphIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1MDM0OTUsImV4cCI6MjA3MjA3OTQ5NX0.4DQOalKHU6vyuK43pZUPDbfUHAqZxl2jAs5uwEJpZms'
     );
-
     this.tablausuarios = this.supabase.from('usuarios');
+  }
+
+  private async setUserDb(session: any) {
+    if (!session) {
+      this.userDB.set(null);
+      return;
+    }
+
+    const res = await this.supabase
+      .from('usuarios')
+      .select()
+      .eq('id', session.user.id)
+      .single();
+
+    this.userDB.set(res.data);
+  }
+
+  async checkSession() {
+    const sessionInfo = await this.supabase.auth.getSession();
+    const session = sessionInfo.data.session;
+    await this.setUserDb(session);
+
+    return session;
   }
 
   async crearCuenta(
@@ -71,7 +92,7 @@ export class AuthService {
     perfil: string
   ) {
     // Lista explícita de campos y valores
-    const { data, error } = await this.tablausuarios.insert([
+    const { data, error } = await this.supabase.from('usuarios').insert([
       {
         id: uid,
         nombre,
@@ -93,23 +114,13 @@ export class AuthService {
       password,
     });
 
-    const session = await this.supabase.auth.getSession();
-
-    const res = await this.supabase
-      .from('usuarios')
-      .select()
-      .eq('id', session.data.session!.user.id)
-      .single();
-
-    this.userDB.set(res.data);
-
+    await this.setUserDb(data.session);
     return { data, error };
   }
 
   async cerrarSesion() {
     await this.supabase.auth.signOut();
-    this.user.set(null);
     this.userDB.set(null);
-    this.router.navigate(['/inicio']);
+    this.router.navigateByUrl('/');
   }
 }

@@ -1,8 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -11,10 +9,4 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [IonicModule, CommonModule],
 })
-export class HomePage {
-  auth = inject(AuthService);
-
-  cerrarSesion() {
-    this.auth.cerrarSesion();
-  }
-}
+export class HomePage {}

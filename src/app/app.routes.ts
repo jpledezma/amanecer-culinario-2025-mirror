@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
+import { sessionGuard } from './guards/session-guard';
+import { HomePage } from './pages/home/home.page';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'home',
-    loadComponent: () =>
-      import('./pages/home/home.page').then((m) => m.HomePage),
+    canActivate: [sessionGuard],
+    component: HomePage,
   },
   {
     path: 'login',
