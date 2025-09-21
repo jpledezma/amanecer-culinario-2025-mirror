@@ -1,5 +1,22 @@
 import { Component, inject } from '@angular/core';
-import { IonicModule } from '@ionic/angular';
+import {
+  IonAccordion,
+  IonAccordionGroup,
+  IonItem,
+  IonCard,
+  IonHeader,
+  IonToolbar,
+  IonInput,
+  IonInputPasswordToggle,
+  IonContent,
+  IonText,
+  IonTitle,
+  IonButton,
+  IonList,
+  IonRadio,
+  IonRadioGroup,
+  IonLabel,
+} from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { Router, RouterLink } from '@angular/router';
@@ -15,9 +32,26 @@ import {
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
+  // ionic module no funciona para el accordion,
+  // hay que importar cada componente individual
   imports: [
+    IonContent,
     CommonModule,
-    IonicModule,
+    IonAccordion,
+    IonAccordionGroup,
+    IonItem,
+    IonCard,
+    IonHeader,
+    IonToolbar,
+    IonInput,
+    IonInputPasswordToggle,
+    IonText,
+    IonTitle,
+    IonList,
+    IonLabel,
+    IonRadio,
+    IonRadioGroup,
+    IonButton,
     RouterLink,
     FormsModule,
     ReactiveFormsModule,
