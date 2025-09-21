@@ -1,17 +1,93 @@
-<ion-content fullscreen class="auth-content">
-  <div class="center-wrapper">
-    <div class="auth-container">
+<ion-menu side="end" contentId="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Menú principal</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-button fill="clear" color="danger">
+          <ion-icon name="close-outline" size="large" color="danger"></ion-icon>
+        </ion-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
 
-        <img src="../../../assets/closePage.png" (click)="cerrarSesion()" id="logout">
-        <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
-        <h1>Bienvenido</h1>
-        <button>Menu</button>
-        <button>Chat con mi mozo asignado</button>
-        <button>Estado de mi pedido</button>
-        <button>Juegos</button>
-        <button>Encuestas</button>
+  <!-- Menú hamburguesa -->
+  <ion-content>
+    <div class="menu-buttons">
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+      </ion-menu-toggle>
 
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+      </ion-menu-toggle>
 
+      <ion-menu-toggle>
+        <ion-button expand="block" shape="round" fill="solid">
+          Ver el menú</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi pedido</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Chat con mi mozo</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Juegos</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Encuestas</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
+          sesión</ion-button>
+      </ion-menu-toggle>
     </div>
+  </ion-content>
+</ion-menu>
+
+<!-- Contenido principal -->
+<ion-content [fullscreen]="true" id="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Cliente</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-menu-button></ion-menu-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="items">
+    <button routerLink="/" class="item" id="ver-perfil">
+      <h2>Mi perfil</h2>
+    </button>
+
+    <button class="item" id="ver-menu">
+      <h2>Ver el menú</h2>
+    </button>
+
+    <button routerLink="/" class="item" id="ver-pedido">
+      <h2>Ver el estado de mi pedido</h2>
+    </button>
+
+    <button routerLink="/" class="item" id="ver-chat">
+      <h2>Chat con mi mozo asignado</h2>
+    </button>
+
+    <button routerLink="/" class="item" id="ver-juegos">
+      <h2>Ir a los juegos</h2>
+    </button>
+
+    <button routerLink="/" class="item" id="ver-encuestas">
+      <h2>Ver las encuestas</h2>
+    </button>
   </div>
 </ion-content>
+
+<ion-footer>
+  <ion-toolbar></ion-toolbar>
+</ion-footer>
