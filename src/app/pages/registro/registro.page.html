@@ -1,71 +1,46 @@
 <ion-content fullscreen class="auth-content">
-  <div class="center-wrapper">
-    <div class="auth-container">
-      <img src="../../assets/AmanecerCulinario2.png" class="auth-icon" alt="Logo Amanecer Culinario">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Registro</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-      <h1>Formulario de Registro</h1>
+  <ion-card>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="nombre">Nombre</label>
-          <input type="text" id="nombre" placeholder="Nombre" required />
-        </div>
-        <div class="form-group">
-          <label for="apellido">Apellido</label>
-          <input type="text" id="apellido" placeholder="Apellido" required />
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="edad">Edad</label>
-          <input type="number" id="edad" placeholder="Edad" required />
-        </div>
-        <div class="form-group">
-          <label for="dni">DNI</label>
-          <input type="number" id="dni" placeholder="DNI" required />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="perfil">Perfil</label>
-        <select id="perfil" required>
-          <option value="" disabled selected>Selecciona un perfil</option>
-          <option value="dueño">Dueño</option>
-          <option value="supervisor">Supervisor</option>
-          <optgroup label="Empleados">
-            <option value="maitre">Maître</option>
-            <option value="mozo">Mozo</option>
-            <option value="cocinero">Cocinero</option>
-            <option value="bartender">Bartender</option>
-          </optgroup>
-          <option value="cliente_registrado">Cliente Registrado</option>
-          <option value="cliente_anonimo">Cliente Anónimo</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="correo">Correo</label>
-        <input type="email" id="correo" placeholder="Correo electrónico" required />
-      </div>
-      <div class="form-group">
-        <label for="contraseña">Contraseña</label>
-        <input type="password" id="contraseña" placeholder="Contraseña" required />
-      </div>
-      <div class="form-group">
-        <label for="confirmarContraseña">Confirmar contraseña</label>
-        <input type="password" id="confirmarContraseña" placeholder="Confirmar contraseña" required />
-      </div>
-
-      <a routerLink="/login" class="link">¿Ya tienes cuenta? Logueate!</a>
-
-      <button type="button" (click)="registrarUsuario()">Registrarse</button>
-
-      <!-- Mensaje dinámico de éxito o error -->
-      <div class="mensaje">
-        <p [ngStyle]="{'color': colorMensaje}">{{ mensaje }}</p>
-      </div>
-
-      <a routerLink="/inicio" class="link">Salir</a>
+    <div class="titulo">
+      <img src="../../assets/logo.png" class="auth-icon" alt="Logo Amanecer Culinario">
+      <h1>Crear cuenta</h1>
     </div>
-  </div>
+
+    <div class="form-wrapper">
+      <form [formGroup]="this.form">
+        <ion-input formControlName="nombre" label="Nombre:" fill="outline" required></ion-input>
+        <ion-input formControlName="apellido" label="Apellido:" fill="outline" required></ion-input>
+        <ion-input formControlName="edad" label="Edad:" fill="outline" type="number" required></ion-input>
+        <ion-input formControlName="dni" label="DNI:" fill="outline" type="number" required></ion-input>
+        <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" labelPlacement="floating"
+          required></ion-input>
+        <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
+          helperText="Al menos 8 caracteres" errorText="Al menos 8 caracteres" required>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+        <ion-input formControlName="confirmarContraseña" label="Confirmar contraseña:" fill="outline" type="password"
+          errorText="Las contraseñas no coinciden" [clearOnEdit]="false" required>
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+
+        @if(this.registroFallido){
+        <ion-text color="danger">
+          <p>{{this.msjRegistroFallido}}</p>
+        </ion-text>
+        }
+
+        <ion-button (click)="registrarUsuario()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
+          Registrarse
+        </ion-button>
+        <a class="link" routerLink="/registro">¿Ya tienes una cuenta? Inicia sesión!</a>
+      </form>
+    </div>
+
+  </ion-card>
 </ion-content>

@@ -126,6 +126,7 @@ export class DuenioPage {
       return;
     }
 
+    /*
     try {
       const { data: usuariosExistentes, error } = await this.auth.tablausuarios
         .select('email')
@@ -175,6 +176,7 @@ export class DuenioPage {
     } finally {
       this.registrando = false;
     }
+    */
   }
 
   mostrarMensaje(mensaje: string, tipo: 'danger' | 'success') {

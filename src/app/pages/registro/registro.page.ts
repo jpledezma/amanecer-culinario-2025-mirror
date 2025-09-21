@@ -4,170 +4,136 @@ import { Router, RouterLink } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 
 @Component({
   selector: 'app-registro',
   templateUrl: './registro.page.html',
   styleUrls: ['./registro.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, IonicModule, RouterLink],
+  imports: [
+    CommonModule,
+    IonicModule,
+    RouterLink,
+    FormsModule,
+    ReactiveFormsModule,
+  ],
 })
 export class RegistroPage {
-  auth = inject(AuthService);
-  @ViewChild('modalContainer', { static: true }) modalContainer!: ElementRef;
-  registrando = false;
-  mensaje = '';
-  colorMensaje = 'red';
+  authService = inject(AuthService);
+  router = inject(Router);
 
-  constructor(private router: Router) {}
+  registroFallido = false;
+  msjRegistroFallido = '';
 
-  async registrarUsuario() {
-    if (this.registrando) return;
-    this.registrando = true;
+  form: FormGroup;
 
-    const nombre = (
-      document.getElementById('nombre') as HTMLInputElement
-    ).value.trim();
-    const apellido = (
-      document.getElementById('apellido') as HTMLInputElement
-    ).value.trim();
-    const perfil = (
-      document.getElementById('perfil') as HTMLInputElement
-    ).value.trim();
-    const edadStr = (
-      document.getElementById('edad') as HTMLInputElement
-    ).value.trim();
-    const edad = Number(edadStr);
-    const dniStr = (
-      document.getElementById('dni') as HTMLInputElement
-    ).value.trim();
-    const dniNum = Number(dniStr);
-    const correo = (
-      document.getElementById('correo') as HTMLInputElement
-    ).value.trim();
-    const contraseña = (
-      document.getElementById('contraseña') as HTMLInputElement
-    ).value;
-    const contraseña2 = (
-      document.getElementById('confirmarContraseña') as HTMLInputElement
-    ).value;
-
-    if (
-      !nombre ||
-      !apellido ||
-      !edadStr ||
-      !correo ||
-      !contraseña ||
-      !contraseña2 ||
-      !dniStr ||
-      !perfil
-    ) {
-      this.registrando = false;
-      this.mensaje = 'Completa todos los campos';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    const nombreApellidoRegex = /^[a-zA-Z\s]+$/;
-    if (
-      !nombreApellidoRegex.test(nombre) ||
-      !nombreApellidoRegex.test(apellido)
-    ) {
-      this.registrando = false;
-      this.mensaje =
-        'Los campos de nombre y apellido solo deben contener letras';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    if (isNaN(edad) || edad < 4 || edad > 99) {
-      this.registrando = false;
-      this.mensaje = 'La edad debe ser un número entre 4 y 99';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    if (dniStr.length < 8) {
-      this.registrando = false;
-      this.mensaje = ' DNI inválido';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(correo)) {
-      this.registrando = false;
-      this.mensaje = ' Correo inválido';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    if (contraseña.length < 6) {
-      this.registrando = false;
-      this.mensaje = ' La contraseña debe tener como mínimo 6 caracteres';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    if (contraseña !== contraseña2) {
-      this.registrando = false;
-      this.mensaje = 'Las contraseñas ingresadas no son iguales';
-      this.colorMensaje = 'red';
-      return;
-    }
-
-    try {
-      const { data: usuariosExistentes, error } = await this.auth.tablausuarios
-        .select('email')
-        .eq('email', correo)
-        .limit(1);
-
-      if (error) throw error;
-      if (usuariosExistentes && usuariosExistentes.length > 0) {
-        this.mensaje = ' Correo ya registrado';
-        this.colorMensaje = 'red';
-        this.registrando = false;
-        return;
-      }
-
-      const res = await this.auth.crearCuenta(
-        correo,
-        contraseña,
-        nombre,
-        apellido,
-        edad,
-        dniNum,
-        perfil
-      );
-
-      if (res.error) {
-        this.mostrarMensaje(
-          'Error al crear la cuenta: ' + res.error.message,
-          'danger'
-        );
-        this.registrando = false;
-        return;
-      }
-
-      if (!res.data?.user) {
-        this.mostrarMensaje('Error al crear la cuenta', 'danger');
-        this.registrando = false;
-        return;
-      }
-
-      await this.auth.iniciarSesion(correo, contraseña);
-      this.mensaje = 'Registro exitoso.';
-      this.colorMensaje = 'green';
-      setTimeout(() => this.router.navigate(['/home']), 2000);
-    } catch (e: any) {
-      console.error('Error inesperado:', e);
-      this.mostrarMensaje('Error al crear la cuenta.', 'danger');
-    } finally {
-      this.registrando = false;
-    }
+  constructor() {
+    const controlContraseña = new FormControl('', [
+      Validators.required,
+      Validators.minLength(8),
+    ]);
+    this.form = new FormGroup({
+      nombre: new FormControl('', [
+        Validators.required,
+        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+      ]),
+      apellido: new FormControl('', [
+        Validators.required,
+        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+      ]),
+      edad: new FormControl('', [
+        Validators.required,
+        Validators.min(18),
+        Validators.max(99),
+      ]),
+      dni: new FormControl('', [
+        Validators.required,
+        Validators.min(1_000_000),
+        Validators.max(99_999_999),
+      ]),
+      correo: new FormControl('', [Validators.required, Validators.email]),
+      contraseña: controlContraseña,
+      confirmarContraseña: new FormControl('', [
+        Validators.required,
+        this.validarCoincidenciaContraseña(controlContraseña),
+      ]),
+    });
   }
 
-  mostrarMensaje(mensaje: string, tipo: 'danger' | 'success') {
-    this.modalContainer.nativeElement.innerHTML = `<p class="text-center text-${tipo} mt-4">${mensaje}</p>`;
+  get nombre(): string {
+    return this.form.get('nombre')?.value.trim();
+  }
+
+  get apellido(): string {
+    return this.form.get('apellido')?.value.trim();
+  }
+
+  get correo(): string {
+    return this.form.get('correo')?.value.trim();
+  }
+
+  get edad(): number {
+    return Number(this.form.get('edad')?.value);
+  }
+
+  get dni(): number {
+    return Number(this.form.get('dni')?.value);
+  }
+
+  get contraseña(): string {
+    return this.form.get('contraseña')?.value;
+  }
+
+  get confirmarContraseña(): string {
+    return this.form.get('confirmarContraseña')?.value;
+  }
+
+  async registrarUsuario() {
+    this.registroFallido = false;
+    const error = await this.authService.crearCuenta(
+      this.correo,
+      this.contraseña,
+      this.nombre,
+      this.apellido,
+      this.edad,
+      this.dni
+    );
+
+    if (error) {
+      this.registroFallido = true;
+      if (error.code === 'user_already_exists') {
+        this.msjRegistroFallido = 'El usuario ya existe';
+      } else {
+        this.msjRegistroFallido =
+          'No se pudo registrar. Ocurrió un error inesperado';
+      }
+
+      // mostrar toast
+      return;
+    }
+
+    this.form.reset();
+    this.router.navigateByUrl('/');
+  }
+
+  validarCoincidenciaContraseña(passwordControl: FormControl): ValidatorFn {
+    return function (control: AbstractControl): ValidationErrors | null {
+      const passwordsMatch = control.value === passwordControl.value;
+      if (passwordsMatch) {
+        return null;
+      } else {
+        return { passwordsDoNotMatch: true };
+      }
+    };
   }
 }
