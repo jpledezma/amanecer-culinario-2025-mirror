@@ -20,11 +20,6 @@ export const routes: Routes = [
       import('./pages/registro/registro.page').then((m) => m.RegistroPage),
   },
   {
-    path: 'inicio',
-    loadComponent: () =>
-      import('./pages/inicio/inicio.page').then((m) => m.InicioPage),
-  },
-  {
     path: 'duenio',
     loadComponent: () =>
       import('./pages/duenio/duenio.page').then((m) => m.DuenioPage),
