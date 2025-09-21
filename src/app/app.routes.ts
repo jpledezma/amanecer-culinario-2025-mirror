@@ -31,11 +31,9 @@ export const routes: Routes = [
   },
 
   {
-    path: 'BarTender',
+    path: 'bartender',
     loadComponent: () =>
-      import('./pages/bar-tender/bar-tender.component').then(
-        (m) => m.BarTenderComponent
-      ),
+      import('./pages/bartender/bartender.page').then((m) => m.BartenderPage),
   },
   {
     path: 'Maitre',
