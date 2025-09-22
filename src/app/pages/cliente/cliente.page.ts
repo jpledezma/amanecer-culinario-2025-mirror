@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
@@ -34,7 +33,6 @@ import {
     IonMenu,
     IonMenuToggle,
     IonMenuButton,
-    FormsModule,
   ],
 })
 export class ClientePage {

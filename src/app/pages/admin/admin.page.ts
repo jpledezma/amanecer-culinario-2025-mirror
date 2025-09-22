@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AgregarEmpleadoComponent } from 'src/app/components/forms/agregar-empleado/agregar-empleado.component';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
@@ -14,14 +13,7 @@ import { closeOutline } from 'ionicons/icons';
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [
-    CommonModule,
-    IonicModule,
-    RouterLink,
-    FormsModule,
-    ReactiveFormsModule,
-    AgregarEmpleadoComponent,
-  ],
+  imports: [CommonModule, IonicModule, RouterLink, AgregarEmpleadoComponent],
 })
 export class AdminPage {
   auth = inject(AuthService);

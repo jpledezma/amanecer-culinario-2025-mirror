@@ -12,7 +12,7 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { cameraOutline, restaurantOutline, add } from 'ionicons/icons';
+import { cameraOutline, wineOutline, add } from 'ionicons/icons';
 import { DbService } from 'src/app/services/db';
 import { StorageService } from 'src/app/services/storage';
 import { Foto } from 'src/app/interfaces/foto';
@@ -36,7 +36,7 @@ export class AgregarBebidaComponent implements OnDestroy {
   dbService = inject(DbService);
 
   constructor() {
-    addIcons({ cameraOutline, restaurantOutline, add });
+    addIcons({ cameraOutline, wineOutline, add });
 
     this.fotosBebida = [
       { urlFoto: undefined },

@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
 import {
   IonContent,
   IonHeader,
@@ -36,7 +35,6 @@ import { AuthService } from 'src/app/services/auth';
     IonToolbar,
     IonModal,
     CommonModule,
-    FormsModule,
     AgregarPlatoComponent,
     RouterLink,
   ],

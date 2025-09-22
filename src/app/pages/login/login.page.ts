@@ -80,7 +80,7 @@ export class LoginPage {
       contraseña: 'joaquin123',
     },
     { nombre: 'Mozo', correo: 'cristian@email.com', contraseña: 'cristian123' },
-    { nombre: 'Maítre', correo: 'pedro@email.com', contraseña: 'pedro123' },
+    { nombre: 'Maître', correo: 'pedro@email.com', contraseña: 'pedro123' },
     { nombre: 'Cliente', correo: 'lucas@email.com', contraseña: 'lucas123' },
   ];
 
