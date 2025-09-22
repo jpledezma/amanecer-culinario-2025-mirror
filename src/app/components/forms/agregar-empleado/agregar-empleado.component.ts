@@ -25,6 +25,7 @@ import { addIcons } from 'ionicons';
 import { personAdd } from 'ionicons/icons';
 import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
+import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-agregar-empleado',
@@ -45,6 +46,7 @@ import { DbService } from 'src/app/services/db';
     IonIcon,
     FormsModule,
     ReactiveFormsModule,
+    SpinnerComponent,
   ],
 })
 export class AgregarEmpleadoComponent {
@@ -55,6 +57,7 @@ export class AgregarEmpleadoComponent {
   toastCtrl = inject(ToastController);
   dbService = inject(DbService);
 
+  mostrarSpinner = false;
   cargoSeleccionado = '';
   cargos = [
     { nombre: 'Bartender', perfil: 'bartender' },
@@ -123,6 +126,11 @@ export class AgregarEmpleadoComponent {
   }
 
   registrarEmpleado() {
+    this.mostrarSpinner = true;
+
+    // logica acá
+
+    this.mostrarSpinner = false;
     this.cerrarForm.emit();
   }
 }

@@ -22,6 +22,7 @@ import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
 import { Plato } from 'src/app/interfaces/plato';
 import { Foto } from 'src/app/interfaces/foto';
+import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-agregar-plato',
@@ -35,6 +36,7 @@ import { Foto } from 'src/app/interfaces/foto';
     IonIcon,
     FormsModule,
     ReactiveFormsModule,
+    SpinnerComponent,
   ],
 })
 export class AgregarPlatoComponent {
@@ -46,6 +48,8 @@ export class AgregarPlatoComponent {
   actionSheetCtrl = inject(ActionSheetController);
   toastCtrl = inject(ToastController);
   dbService = inject(DbService);
+
+  mostrarSpinner = false;
 
   constructor() {
     addIcons({ cameraOutline, restaurantOutline, add });
@@ -170,22 +174,27 @@ export class AgregarPlatoComponent {
   }
 
   async agregarPlato() {
+    this.mostrarSpinner = true;
+
     const { data, error: errorBusqueda } =
       await this.dbService.buscarPlatoPorNombre(this.nombre);
 
     if (errorBusqueda) {
       this.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
     if (data?.length > 0) {
       this.mostrarToast('El plato ya está registrado', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
     const { error: errorStorage, urls } = await this.subirFotos();
     if (errorStorage) {
       this.mostrarToast('No se pudieron subir las fotos', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
@@ -198,6 +207,8 @@ export class AgregarPlatoComponent {
     };
 
     const errorDb = await this.dbService.agregarPlato(plato);
+
+    this.mostrarSpinner = false;
 
     if (errorDb) {
       this.mostrarToast('No se pudo cargar el plato', 'error');

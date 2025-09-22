@@ -18,17 +18,19 @@ import { StorageService } from 'src/app/services/storage';
 import { Foto } from 'src/app/interfaces/foto';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Bebida } from 'src/app/interfaces/bebida';
+import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-agregar-bebida',
   templateUrl: './agregar-bebida.component.html',
   styleUrls: ['./agregar-bebida.component.scss'],
-  imports: [IonicModule, FormsModule, ReactiveFormsModule],
+  imports: [IonicModule, FormsModule, ReactiveFormsModule, SpinnerComponent],
 })
 export class AgregarBebidaComponent implements OnDestroy {
   form: FormGroup;
   cerrarForm = output<void>();
   fotosBebida: Foto[];
+  mostrarSpinner = false;
 
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
@@ -158,22 +160,27 @@ export class AgregarBebidaComponent implements OnDestroy {
   }
 
   async agregarBebida() {
+    this.mostrarSpinner = true;
+
     const { data, error: errorBusqueda } =
       await this.dbService.buscarBebidaPorNombre(this.nombre);
 
     if (errorBusqueda) {
       this.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
     if (data?.length > 0) {
       this.mostrarToast('La bebida ya está registrado', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
     const { error: errorStorage, urls } = await this.subirFotos();
     if (errorStorage) {
       this.mostrarToast('No se pudieron subir las fotos', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
@@ -186,6 +193,8 @@ export class AgregarBebidaComponent implements OnDestroy {
     };
 
     const errorDb = await this.dbService.agregarBebida(bebida);
+
+    this.mostrarSpinner = false;
 
     if (errorDb) {
       this.mostrarToast('No se pudo cargar la bebida', 'error');

@@ -27,6 +27,7 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-login',
@@ -55,6 +56,7 @@ import {
     RouterLink,
     FormsModule,
     ReactiveFormsModule,
+    SpinnerComponent,
   ],
 })
 export class LoginPage {
@@ -63,6 +65,7 @@ export class LoginPage {
 
   rolSeleccionado: number | null = null;
   loginInvalido = false;
+  mostrarSpinner = false;
 
   form: FormGroup;
 
@@ -108,10 +111,13 @@ export class LoginPage {
   async login() {
     this.loginInvalido = false;
 
+    this.mostrarSpinner = true;
     const { error } = await this.authService.iniciarSesion(
       this.correo,
       this.contraseña
     );
+
+    this.mostrarSpinner = false;
 
     if (error) {
       this.loginInvalido = true;

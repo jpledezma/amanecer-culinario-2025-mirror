@@ -14,6 +14,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-registro',
@@ -26,6 +27,7 @@ import {
     RouterLink,
     FormsModule,
     ReactiveFormsModule,
+    SpinnerComponent,
   ],
 })
 export class RegistroPage {
@@ -34,6 +36,7 @@ export class RegistroPage {
 
   registroFallido = false;
   msjRegistroFallido = '';
+  mostrarSpinner = false;
 
   form: FormGroup;
 
@@ -100,6 +103,7 @@ export class RegistroPage {
 
   async registrarUsuario() {
     this.registroFallido = false;
+    this.mostrarSpinner = true;
     const error = await this.authService.crearCuenta(
       this.correo,
       this.contraseña,
@@ -108,6 +112,8 @@ export class RegistroPage {
       this.edad,
       this.dni
     );
+
+    this.mostrarSpinner = false;
 
     if (error) {
       this.registroFallido = true;
