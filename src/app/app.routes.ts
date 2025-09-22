@@ -36,9 +36,9 @@ export const routes: Routes = [
       import('./pages/bartender/bartender.page').then((m) => m.BartenderPage),
   },
   {
-    path: 'Maitre',
+    path: 'maitre',
     loadComponent: () =>
-      import('./pages/maitre/maitre.component').then((m) => m.MaitreComponent),
+      import('./pages/maitre/maitre.page').then((m) => m.MaitrePage),
   },
   {
     path: 'cocinero',

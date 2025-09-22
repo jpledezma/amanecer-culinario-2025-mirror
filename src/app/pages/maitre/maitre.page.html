@@ -1,0 +1,93 @@
+<ion-menu side="end" contentId="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Menú principal</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-button fill="clear" color="danger">
+          <ion-icon name="close-outline" size="large" color="danger"></ion-icon>
+        </ion-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Menú hamburguesa -->
+  <ion-content>
+    <div class="menu-buttons">
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="abrirFormCliente()" expand="block" shape="round" fill="solid">
+          Agregar un cliente</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mesas</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver lista de espera</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
+          sesión</ion-button>
+      </ion-menu-toggle>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<!-- Contenido principal -->
+<ion-content [fullscreen]="true" id="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Maître</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-menu-button></ion-menu-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="items">
+    <button routerLink="/" class="item-contenido" id="ver-perfil">
+      <h2>Mi perfil</h2>
+    </button>
+
+    <button (click)="abrirFormCliente()" class="item-contenido" id="agregar-cliente">
+      <h2>Agregar un nuevo cliente</h2>
+    </button>
+
+    <button routerLink="/" class="item-contenido" id="ver-mesas">
+      <h2>Ver mesas</h2>
+    </button>
+
+    <button routerLink="/" class="item-contenido" id="ver-lista-espera">
+      <h2>Ver lista de espera</h2>
+    </button>
+  </div>
+</ion-content>
+
+<!-- Formulario agregar cliente -->
+<ion-modal [isOpen]="this.mostrarFormCliente">
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Agregar cliente</ion-title>
+        <ion-button (click)="cerrarFormCliente()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-agregar-cliente (cerrarForm)="this.cerrarFormCliente()"></app-agregar-cliente>
+      </div>
+    </ion-content>
+
+  </ng-template>
+</ion-modal>
