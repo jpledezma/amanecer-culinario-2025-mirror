@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -12,11 +12,13 @@ import {
   IonMenuToggle,
   IonIcon,
   IonModal,
+  IonRouterOutlet,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { AgregarPlatoComponent } from '../../components/forms/agregar-plato/agregar-plato.component';
 import { AuthService } from 'src/app/services/auth';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-cocinero',
@@ -34,25 +36,26 @@ import { AuthService } from 'src/app/services/auth';
     IonTitle,
     IonToolbar,
     IonModal,
+    IonRouterOutlet,
     CommonModule,
     AgregarPlatoComponent,
-    RouterLink,
   ],
 })
 export class CocineroPage {
   authService = inject(AuthService);
   router = inject(Router);
-  mostrarFormPlato = false;
+  comunicacionService = inject(ComunicacionComponentesService);
+
   constructor() {
     addIcons({ closeOutline });
   }
 
   abrirFormPlato() {
-    this.mostrarFormPlato = true;
+    this.comunicacionService.setFormPlatoAbierto(true);
   }
 
   cerrarFormPlato() {
-    this.mostrarFormPlato = false;
+    this.comunicacionService.setFormPlatoAbierto(false);
   }
 
   cerrarSesion() {

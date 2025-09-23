@@ -7,7 +7,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
 @Component({
   selector: 'app-inicio-admin',
   templateUrl: './inicio.page.html',
-  styleUrls: ['./inicio.page.scss'],
+  styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
   imports: [CommonModule, IonicModule],
 })

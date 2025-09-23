@@ -49,23 +49,11 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="items">
-    <button routerLink="/" class="item-contenido" id="ver-perfil">
-      <h2>Mi perfil</h2>
-    </button>
-
-    <button (click)="abrirFormPlato()" class="item-contenido" id="agregar-plato">
-      <h2>Agregar un nuevo plato</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="pedidos-pendientes">
-      <h2>Pedidos pendientes</h2>
-    </button>
-  </div>
+  <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
 <!-- Formulario agregar plato -->
-<ion-modal [isOpen]="this.mostrarFormPlato">
+<ion-modal [isOpen]="this.comunicacionService.getFormPlatoAbierto()">
   <ng-template>
 
     <ion-header>

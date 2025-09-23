@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -31,7 +31,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
 @Component({
   selector: 'app-agregar-empleado',
   templateUrl: './agregar-empleado.component.html',
-  styleUrls: ['./agregar-empleado.component.scss'],
+  styleUrls: ['./agregar-empleado.component.scss', '../formularios.scss'],
   imports: [
     IonAccordion,
     IonAccordionGroup,
@@ -50,7 +50,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
     SpinnerComponent,
   ],
 })
-export class AgregarEmpleadoComponent {
+export class AgregarEmpleadoComponent implements OnDestroy {
   form: FormGroup;
 
   comunicacionService = inject(ComunicacionComponentesService);
@@ -124,6 +124,10 @@ export class AgregarEmpleadoComponent {
     const target = event.target as HTMLInputElement;
     const valor = target.value;
     this.cargoSeleccionado = valor;
+  }
+
+  ngOnDestroy(): void {
+    this.comunicacionService.setFormEmpleadoAbierto(false);
   }
 
   registrarEmpleado() {

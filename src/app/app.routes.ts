@@ -35,24 +35,63 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'cliente',
-    loadComponent: () =>
-      import('./pages/cliente/cliente.page').then((m) => m.ClientePage),
-  },
-
-  {
     path: 'bartender',
     loadComponent: () =>
       import('./pages/bartender/bartender.page').then((m) => m.BartenderPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/bartender/inicio/inicio.page').then(
+            (m) => m.InicioBartenderPage
+          ),
+      },
+    ],
   },
   {
-    path: 'maitre',
+    path: 'cliente',
     loadComponent: () =>
-      import('./pages/maitre/maitre.page').then((m) => m.MaitrePage),
+      import('./pages/cliente/cliente.page').then((m) => m.ClientePage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/cliente/inicio/inicio.page').then(
+            (m) => m.InicioClientePage
+          ),
+      },
+    ],
   },
   {
     path: 'cocinero',
     loadComponent: () =>
       import('./pages/cocinero/cocinero.page').then((m) => m.CocineroPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/cocinero/inicio/inicio.page').then(
+            (m) => m.InicioCocineroPage
+          ),
+      },
+    ],
+  },
+  {
+    path: 'maitre',
+    loadComponent: () =>
+      import('./pages/maitre/maitre.page').then((m) => m.MaitrePage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/maitre/inicio/inicio.page').then(
+            (m) => m.InicioMaitrePage
+          ),
+      },
+    ],
   },
 ];

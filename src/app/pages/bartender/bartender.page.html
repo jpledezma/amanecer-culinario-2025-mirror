@@ -49,23 +49,11 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="items">
-    <button routerLink="/" class="item-contenido" id="ver-perfil">
-      <h2>Mi perfil</h2>
-    </button>
-
-    <button (click)="abrirFormBebida()" class="item-contenido" id="agregar-bebida">
-      <h2>Agregar una nueva bebida</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="pedidos-pendientes">
-      <h2>Pedidos pendientes</h2>
-    </button>
-  </div>
+  <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
 <!-- Formulario agregar bebida -->
-<ion-modal [isOpen]="this.mostrarFormBebida">
+<ion-modal [isOpen]="this.comunicacionService.getFormBebidaAbierto()">
   <ng-template>
 
     <ion-header>

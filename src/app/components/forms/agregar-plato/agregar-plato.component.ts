@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, output } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -23,11 +23,12 @@ import { DbService } from 'src/app/services/db';
 import { Plato } from 'src/app/interfaces/plato';
 import { Foto } from 'src/app/interfaces/foto';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-agregar-plato',
   templateUrl: './agregar-plato.component.html',
-  styleUrls: ['./agregar-plato.component.scss'],
+  styleUrls: ['./agregar-plato.component.scss', '../formularios.scss'],
   imports: [
     IonButton,
     IonInput,
@@ -39,11 +40,11 @@ import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
     SpinnerComponent,
   ],
 })
-export class AgregarPlatoComponent {
+export class AgregarPlatoComponent implements OnDestroy {
   form: FormGroup;
-  cerrarForm = output<void>();
   fotosPlato: Foto[];
 
+  comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
   toastCtrl = inject(ToastController);
@@ -136,7 +137,7 @@ export class AgregarPlatoComponent {
 
   // Métodos
   ngOnDestroy(): void {
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormPlatoAbierto(false);
   }
 
   async tomarFoto(index: number, origen: CameraSource) {
@@ -217,6 +218,6 @@ export class AgregarPlatoComponent {
 
     this.mostrarToast('El plato se agregó correctamente');
 
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormPlatoAbierto(false);
   }
 }

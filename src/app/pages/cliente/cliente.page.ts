@@ -14,6 +14,7 @@ import {
   IonMenuButton,
   IonIcon,
   IonFooter,
+  IonRouterOutlet,
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -33,6 +34,7 @@ import {
     IonMenu,
     IonMenuToggle,
     IonMenuButton,
+    IonRouterOutlet,
   ],
 })
 export class ClientePage {

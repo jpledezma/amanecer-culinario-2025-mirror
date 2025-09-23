@@ -1,0 +1,14 @@
+.ver-perfil::before {
+  background-image: url(../../../../assets/images/perfil.png);
+  background-size: auto 100%;
+  background-position: 95% 0;
+  filter: brightness(0.6);
+}
+
+.ver-menu::before {
+  background-image: url(../../../../assets/images/menu.webp);
+}
+
+.ver-pedido::before {
+  background-image: url(../../../../assets/images/platos.webp);
+}

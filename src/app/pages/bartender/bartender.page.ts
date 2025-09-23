@@ -6,6 +6,7 @@ import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { AuthService } from 'src/app/services/auth';
 import { AgregarBebidaComponent } from 'src/app/components/forms/agregar-bebida/agregar-bebida.component';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-bartender',
@@ -16,18 +17,18 @@ import { AgregarBebidaComponent } from 'src/app/components/forms/agregar-bebida/
 export class BartenderPage {
   authService = inject(AuthService);
   router = inject(Router);
-  mostrarFormBebida = false;
+  comunicacionService = inject(ComunicacionComponentesService);
 
   constructor() {
     addIcons({ closeOutline });
   }
 
   abrirFormBebida() {
-    this.mostrarFormBebida = true;
+    this.comunicacionService.setFormBebidaAbierto(true);
   }
 
   cerrarFormBebida() {
-    this.mostrarFormBebida = false;
+    this.comunicacionService.setFormBebidaAbierto(false);
   }
 
   cerrarSesion() {
