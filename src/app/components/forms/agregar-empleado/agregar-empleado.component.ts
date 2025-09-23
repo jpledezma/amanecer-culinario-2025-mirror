@@ -1,4 +1,4 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -26,6 +26,7 @@ import { personAdd } from 'ionicons/icons';
 import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-agregar-empleado',
@@ -51,8 +52,8 @@ import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 })
 export class AgregarEmpleadoComponent {
   form: FormGroup;
-  cerrarForm = output<void>();
 
+  comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
   toastCtrl = inject(ToastController);
   dbService = inject(DbService);
@@ -131,6 +132,6 @@ export class AgregarEmpleadoComponent {
     // logica acá
 
     this.mostrarSpinner = false;
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormEmpleadoAbierto(false);
   }
 }

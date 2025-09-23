@@ -23,6 +23,16 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () =>
       import('./pages/admin/admin.page').then((m) => m.AdminPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/admin/inicio/inicio.page').then(
+            (m) => m.InicioAdminPage
+          ),
+      },
+    ],
   },
   {
     path: 'cliente',

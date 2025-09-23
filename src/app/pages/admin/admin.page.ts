@@ -7,6 +7,7 @@ import { CommonModule } from '@angular/common';
 import { AgregarEmpleadoComponent } from 'src/app/components/forms/agregar-empleado/agregar-empleado.component';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-admin',
@@ -18,18 +19,18 @@ import { closeOutline } from 'ionicons/icons';
 export class AdminPage {
   auth = inject(AuthService);
   router = inject(Router);
-  mostrarFormEmpleado = false;
+  comunicacionService = inject(ComunicacionComponentesService);
 
   constructor() {
     addIcons({ closeOutline });
   }
 
   abrirFormEmpleado() {
-    this.mostrarFormEmpleado = true;
+    this.comunicacionService.setFormEmpleadoAbierto(true);
   }
 
   cerrarFormEmpleado() {
-    this.mostrarFormEmpleado = false;
+    this.comunicacionService.setFormEmpleadoAbierto(false);
   }
 
   cerrarSesion() {

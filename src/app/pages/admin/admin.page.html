@@ -18,7 +18,7 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+        <ion-button routerLink="inicio" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -45,20 +45,11 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="items">
-    <button routerLink="/" class="item-contenido" id="ver-perfil">
-      <h2>Mi perfil</h2>
-    </button>
-
-    <button (click)="abrirFormEmpleado()" class="item-contenido" id="agregar-plato">
-      <h2>Agregar un nuevo empleado</h2>
-    </button>
-
-  </div>
+  <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
 <!-- Formulario agregar empleado -->
-<ion-modal [isOpen]="this.mostrarFormEmpleado">
+<ion-modal [isOpen]="this.comunicacionService.getFormEmpleadoAbierto()">
   <ng-template>
 
     <ion-header>
@@ -70,7 +61,7 @@
 
     <ion-content class="ion-padding">
       <div class="form-wrapper">
-        <app-agregar-empleado (cerrarForm)="this.cerrarFormEmpleado()"></app-agregar-empleado>
+        <app-agregar-empleado></app-agregar-empleado>
       </div>
     </ion-content>
 
