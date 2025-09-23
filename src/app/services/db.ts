@@ -3,6 +3,7 @@ import { AuthService } from './auth';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { Plato } from '../interfaces/plato';
 import { Bebida } from '../interfaces/bebida';
+import { Opinion } from '../interfaces/opinion';
 
 @Injectable({
   providedIn: 'root',
@@ -38,4 +39,24 @@ export class DbService {
     const { error } = await this.supabase.from('bebidas').insert([bebida]);
     return error;
   }
+
+   async obtenerOpiniones(): Promise<Opinion[]> {
+  const { data, error } = await this.supabase
+    .from('opiniones')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return [];
+  }
+
+  return data as Opinion[];
+}
+
+async agregarOpinion(opinion: Opinion): Promise<{ error: any }> {
+  const { error } = await this.supabase.from('opiniones').insert([opinion]);
+  return { error };
+}
+
+
 }

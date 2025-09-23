@@ -66,4 +66,24 @@
   background-image: url(../../../assets/images/platos.webp);
 }
 
-// agregar las demas imagenes
+#ver-encuestas::before {
+  background-image: url(../../../assets/images/encuestas.webp);
+  filter: brightness(0.6);
+}
+
+#ver-chat::before {
+  background-image: url(../../../assets/images/chat.webp);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 70% 60%;
+}
+
+#ver-juegos::before {
+  background-image: url(../../../assets/images/juegos.jpg);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 50% 10%;
+}
+
+
+

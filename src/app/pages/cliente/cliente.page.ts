@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
+import { Router } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -37,12 +38,15 @@ import {
 })
 export class ClientePage {
   auth = inject(AuthService);
-
+  router = inject(Router);
   constructor() {
     addIcons({ closeOutline });
   }
 
   cerrarSesion() {
     this.auth.cerrarSesion();
+  }
+  verOpiniones(){
+    this.router.navigate(['/opiniones']);
   }
 }

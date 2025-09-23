@@ -1,0 +1,50 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cliente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Opiniones</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="opiniones">
+    <div *ngFor="let op of opinionesPaginadas()" class="opinion-card">
+      <div class="opinion-header">
+        <h1>{{ op.nombre }} {{ op.apellido }}</h1>
+        <span class="opinion-estrellas">
+          {{ '★'.repeat(op.estrellas) }}{{ '☆'.repeat(5 - op.estrellas) }}
+        </span>
+      </div>
+      <p class="opinion-texto">{{ op.opinion }}</p>
+      <small class="opinion-fecha">{{ op.created_at | date:'short' }}</small>
+    </div>
+  </div>
+
+  <div class="paginacion">
+  <ion-button *ngIf="paginaActual > 1" (click)="paginaAnterior()"><img src="../../../../assets/images/antes.png" width="20px"></ion-button>
+  <ion-button *ngIf="paginaActual < totalPaginas()" (click)="siguientePagina()"><img src="../../../../assets/images/siguiente.png" width="20px"></ion-button>
+</div>
+
+
+  <ion-button (click)="abrirFormOpinion()" expand="block" color="primary" class="btn-agregar">
+    <ion-icon name="add-circle-outline"></ion-icon> Agregar opinión
+  </ion-button>
+
+  <ion-modal [isOpen]="mostrarFormOpinion">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Agregar Opinión</ion-title>
+          <ion-button (click)="cerrarFormOpinion()" fill="clear" color="danger" slot="end">
+            Cerrar
+          </ion-button>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <app-agregar-opinion (cerrarForm)="cerrarFormOpinion()"></app-agregar-opinion>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

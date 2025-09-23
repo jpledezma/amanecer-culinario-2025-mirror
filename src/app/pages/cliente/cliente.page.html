@@ -39,7 +39,7 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Encuestas</ion-button>
+        <ion-button (click)="verOpiniones()" expand="block" shape="round" fill="solid">Encuestas</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -82,7 +82,7 @@
       <h2>Ir a los juegos</h2>
     </button>
 
-    <button routerLink="/" class="item-contenido" id="ver-encuestas">
+    <button (click)="verOpiniones()" class="item-contenido" id="ver-encuestas">
       <h2>Ver las encuestas</h2>
     </button>
   </div>
