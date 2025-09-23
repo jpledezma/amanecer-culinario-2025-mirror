@@ -50,6 +50,10 @@ export class CocineroPage {
     addIcons({ closeOutline });
   }
 
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
+  }
+
   abrirFormPlato() {
     this.comunicacionService.setFormPlatoAbierto(true);
   }

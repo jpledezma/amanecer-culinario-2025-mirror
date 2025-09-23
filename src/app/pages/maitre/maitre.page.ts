@@ -1,8 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { AuthService } from '../../services/auth';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
@@ -12,7 +12,7 @@ import { AgregarClienteComponent } from 'src/app/components/forms/agregar-client
   selector: 'app-maitre',
   templateUrl: './maitre.page.html',
   styleUrls: ['./maitre.page.scss'],
-  imports: [CommonModule, IonicModule, RouterLink, AgregarClienteComponent],
+  imports: [CommonModule, IonicModule, AgregarClienteComponent],
 })
 export class MaitrePage {
   authService = inject(AuthService);
@@ -21,6 +21,10 @@ export class MaitrePage {
 
   constructor() {
     addIcons({ closeOutline });
+  }
+
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
   }
 
   abrirFormCliente() {

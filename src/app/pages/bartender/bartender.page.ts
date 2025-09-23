@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { AuthService } from 'src/app/services/auth';
@@ -12,7 +12,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
   selector: 'app-bartender',
   templateUrl: './bartender.page.html',
   styleUrls: ['./bartender.page.scss'],
-  imports: [CommonModule, IonicModule, RouterLink, AgregarBebidaComponent],
+  imports: [CommonModule, IonicModule, AgregarBebidaComponent],
 })
 export class BartenderPage {
   authService = inject(AuthService);
@@ -21,6 +21,10 @@ export class BartenderPage {
 
   constructor() {
     addIcons({ closeOutline });
+  }
+
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
   }
 
   abrirFormBebida() {

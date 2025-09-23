@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../services/auth';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
@@ -14,7 +14,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, IonicModule, RouterLink, AgregarEmpleadoComponent],
+  imports: [CommonModule, IonicModule, AgregarEmpleadoComponent],
 })
 export class AdminPage {
   auth = inject(AuthService);
@@ -23,6 +23,10 @@ export class AdminPage {
 
   constructor() {
     addIcons({ closeOutline });
+  }
+
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
   }
 
   abrirFormEmpleado() {
