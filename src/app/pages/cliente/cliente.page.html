@@ -14,11 +14,11 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -27,19 +27,20 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi pedido</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi pedido</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Chat con mi mozo</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Chat con mi mozo</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Juegos</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Juegos</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Encuestas</ion-button>
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round"
+          fill="solid">Opiniones</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>

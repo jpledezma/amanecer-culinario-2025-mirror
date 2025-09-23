@@ -1,14 +1,30 @@
-.ver-perfil::before {
-  background-image: url(../../../../assets/images/perfil.png);
-  background-size: auto 100%;
-  background-position: 95% 0;
-  filter: brightness(0.6);
-}
-
 .ver-menu::before {
   background-image: url(../../../../assets/images/menu.webp);
 }
 
 .ver-pedido::before {
   background-image: url(../../../../assets/images/platos.webp);
+}
+
+.ver-menu::before {
+  background-image: url(../../../../assets/images/menu.webp);
+}
+
+.ver-opiniones::before {
+  background-image: url(../../../../assets/images/encuestas.webp);
+  filter: brightness(0.6);
+}
+
+.ver-chat::before {
+  background-image: url(../../../../assets/images/chat.webp);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 70% 60%;
+}
+
+.ver-juegos::before {
+  background-image: url(../../../../assets/images/juegos.jpg);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 50% 10%;
 }

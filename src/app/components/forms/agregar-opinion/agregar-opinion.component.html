@@ -1,0 +1,24 @@
+<ion-card class="form-container">
+  <div class="form-title">
+    <ion-icon name="person-add" size="large" color="primary"></ion-icon>
+  </div>
+
+  <form [formGroup]="form">
+    <ion-input formControlName="opinion" label="Opinión:" fill="outline" required></ion-input>
+    <ion-input formControlName="estrellas" label="Estrellas:" fill="outline" type="number" min="1" max="5" required>
+    </ion-input>
+
+    <ion-button type="button" (click)="registrarOpinion()" expand="block" fill="solid" shape="round" color="primary"
+      [disabled]="form.invalid || mostrarSpinner" class="btn-registrar">
+      @if (!mostrarSpinner) {
+      <ng-container>Registrar opinión</ng-container>
+      }
+      @else {
+      <ng-container>
+        <ion-spinner name="crescent" color="light"></ion-spinner>
+        Registrando...
+      </ng-container>
+      }
+    </ion-button>
+  </form>
+</ion-card>

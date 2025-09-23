@@ -16,6 +16,7 @@ import {
   IonFooter,
   IonRouterOutlet,
 } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-cliente',
@@ -39,9 +40,14 @@ import {
 })
 export class ClientePage {
   auth = inject(AuthService);
+  router = inject(Router);
 
   constructor() {
     addIcons({ closeOutline });
+  }
+
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
   }
 
   cerrarSesion() {

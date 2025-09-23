@@ -62,6 +62,20 @@ export const routes: Routes = [
             (m) => m.InicioClientePage
           ),
       },
+      {
+        path: 'opiniones',
+        loadComponent: () =>
+          import('./pages/cliente/opiniones/opiniones.page').then(
+            (m) => m.OpinionesPage
+          ),
+      },
+      {
+        path: 'juegos',
+        loadComponent: () =>
+          import('./pages/cliente/juegos/juegos.page').then(
+            (m) => m.JuegosPage
+          ),
+      },
     ],
   },
   {
