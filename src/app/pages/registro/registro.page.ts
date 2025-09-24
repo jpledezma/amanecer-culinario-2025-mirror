@@ -60,11 +60,11 @@ export class RegistroPage {
     this.form = new FormGroup({
       nombre: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-Zá-źÁŹñÑ][a-zA-Zá-źÁŹñÑ ]*'),
       ]),
       apellido: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-Zá-źÁŹñÑ][a-zA-Zá-źÁŹñÑ ]*'),
       ]),
       edad: new FormControl('', [
         Validators.required,
