@@ -28,6 +28,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-login',
@@ -62,6 +63,7 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 export class LoginPage {
   authService = inject(AuthService);
   router = inject(Router);
+  uiService = inject(UiService);
 
   rolSeleccionado: number | null = null;
   loginInvalido = false;
@@ -110,8 +112,32 @@ export class LoginPage {
 
   async login() {
     this.loginInvalido = false;
-
     this.mostrarSpinner = true;
+
+    const { usuario, error: errorDB } =
+      await this.authService.comprobarEstadoCliente(this.correo);
+
+    if (errorDB) {
+      this.uiService.mostrarToast('Ocurrió un error inesperado.', 'error');
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    if (usuario?.perfil === 'clienteR') {
+      if (usuario.aprobado === null) {
+        this.uiService.mostrarToast('El usuario está pendiente de aprobación');
+        this.mostrarSpinner = false;
+        return;
+      } else if (usuario.aprobado === false) {
+        this.uiService.mostrarToast(
+          'El usuario fue rechazado. No puede acceder',
+          'error'
+        );
+        this.mostrarSpinner = false;
+        return;
+      }
+    }
+
     const { error } = await this.authService.iniciarSesion(
       this.correo,
       this.contraseña
@@ -121,6 +147,7 @@ export class LoginPage {
 
     if (error) {
       this.loginInvalido = true;
+      this.uiService.mostrarToast('Correo o contraseña incorrectos', 'error');
       return;
     }
 

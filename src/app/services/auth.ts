@@ -40,6 +40,28 @@ export class AuthService {
     return session;
   }
 
+  async comprobarExistencia(email: string, dni: number = 0) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('*')
+      .or(`email.eq."${email}",dni.eq.${dni}`);
+
+    return { coincidencias: data?.length, error };
+  }
+
+  async comprobarEstadoCliente(email: string) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('aprobado, perfil')
+      .eq('email', email);
+
+    return {
+      usuario: data ? data[0] : null,
+      error: error,
+    };
+  }
+
+  // TODO: manejar la creacion de usuarios desde otro perfil (admin, maitre)
   async crearCuenta(
     correo: string,
     contraseña: string,
@@ -47,8 +69,14 @@ export class AuthService {
     apellido: string,
     edad: number,
     dni: number,
+    urlFoto: string,
+    desdeCliente: boolean = true,
     perfil: string = 'clienteR'
   ) {
+    if (!desdeCliente) {
+      // guardar la sesion actual
+    }
+
     const { data, error: errorAuth } = await this.supabase.auth.signUp({
       email: correo,
       password: contraseña,
@@ -65,10 +93,21 @@ export class AuthService {
       edad,
       email: correo,
       dni,
+      url_foto: urlFoto,
       perfil,
     });
 
-    return errorDB;
+    if (errorDB) {
+      return errorDB;
+    }
+
+    if (desdeCliente) {
+      await this.cerrarSesion();
+    } else {
+      // volver a setear la sesion del admin / maitre
+    }
+
+    return null;
   }
 
   async iniciarSesion(email: string, password: string) {

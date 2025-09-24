@@ -1,10 +1,4 @@
 <ion-content fullscreen>
-  <ion-header>
-    <ion-toolbar>
-      <ion-title slot="start">Registro</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
   <ion-card>
 
     <div class="titulo">
@@ -35,7 +29,17 @@
         </ion-text>
         }
 
-        <ion-button (click)="registrarUsuario()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
+        <ion-button (click)="tomarFoto()" expand="block" fill="outline" shape="round">
+          <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+          <span style="margin-left: 8px;">Tomar foto</span>
+        </ion-button>
+
+        @if(this.foto.urlFoto){
+        <p class="foto-cargada">Se cargó la foto</p>
+        }
+
+        <ion-button (click)="registrarUsuario()" [disabled]="!form.valid || !this.foto.urlFoto" expand="block"
+          fill="solid" shape="round">
           Registrarse
         </ion-button>
         <a class="link" routerLink="/login">¿Ya tienes una cuenta? Inicia sesión!</a>
