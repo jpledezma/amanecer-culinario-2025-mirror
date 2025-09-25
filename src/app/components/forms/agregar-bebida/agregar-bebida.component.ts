@@ -7,10 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
-import {
-  ActionSheetController,
-  ToastController,
-} from '@ionic/angular/standalone';
+import { ActionSheetController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cameraOutline, wineOutline, add } from 'ionicons/icons';
 import { DbService } from 'src/app/services/db';
@@ -20,6 +17,7 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Bebida } from 'src/app/interfaces/bebida';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-agregar-bebida',
@@ -35,8 +33,8 @@ export class AgregarBebidaComponent implements OnDestroy {
   comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
-  toastCtrl = inject(ToastController);
   dbService = inject(DbService);
+  uiService = inject(UiService);
 
   constructor() {
     addIcons({ cameraOutline, wineOutline, add });
@@ -109,18 +107,6 @@ export class AgregarBebidaComponent implements OnDestroy {
     (await actionSheet).present();
   }
 
-  async mostrarToast(mensaje: string, tipo?: string) {
-    const toast = await this.toastCtrl.create({
-      message: mensaje,
-      duration: 5000,
-      position: 'top',
-      swipeGesture: 'vertical',
-      cssClass: tipo === 'error' ? '' : '',
-    });
-
-    await toast.present();
-  }
-
   // Métodos
   ngOnDestroy(): void {
     this.comunicacionService.setFormBebidaAbierto(false);
@@ -167,20 +153,20 @@ export class AgregarBebidaComponent implements OnDestroy {
       await this.dbService.buscarBebidaPorNombre(this.nombre);
 
     if (errorBusqueda) {
-      this.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.uiService.mostrarToast('Ocurrió un error inesperado', 'error');
       this.mostrarSpinner = false;
       return;
     }
 
     if (data?.length > 0) {
-      this.mostrarToast('La bebida ya está registrado', 'error');
+      this.uiService.mostrarToast('La bebida ya está registrado', 'error');
       this.mostrarSpinner = false;
       return;
     }
 
     const { error: errorStorage, urls } = await this.subirFotos();
     if (errorStorage) {
-      this.mostrarToast('No se pudieron subir las fotos', 'error');
+      this.uiService.mostrarToast('No se pudieron subir las fotos', 'error');
       this.mostrarSpinner = false;
       return;
     }
@@ -198,11 +184,11 @@ export class AgregarBebidaComponent implements OnDestroy {
     this.mostrarSpinner = false;
 
     if (errorDb) {
-      this.mostrarToast('No se pudo cargar la bebida', 'error');
+      this.uiService.mostrarToast('No se pudo cargar la bebida', 'error');
       return;
     }
 
-    this.mostrarToast('La bebida se agregó correctamente');
+    this.uiService.mostrarToast('La bebida se agregó correctamente');
 
     this.comunicacionService.setFormBebidaAbierto(false);
   }

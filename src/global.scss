@@ -35,3 +35,26 @@
 @import "@ionic/angular/css/palettes/dark.always.css";
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 /* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+ion-toast.error {
+  --background: #ff9292;
+  --color: #360000;
+  --border-radius: 10px;
+}
+
+ion-toast.info {
+  --background: #ffe395;
+  --color: #2c1c01;
+  --border-radius: 10px;
+}
+
+ion-toast.exito {
+  --background: #b6e9ab;
+  --color: #0e2e00;
+  --border-radius: 10px;
+}
+
+ion-toast::part(message) {
+  font-weight: 600;
+  font-size: 15px;
+}

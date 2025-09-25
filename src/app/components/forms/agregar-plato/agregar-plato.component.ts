@@ -13,7 +13,6 @@ import {
   IonTextarea,
   IonIcon,
   ActionSheetController,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cameraOutline, restaurantOutline, add } from 'ionicons/icons';
@@ -24,6 +23,7 @@ import { Plato } from 'src/app/interfaces/plato';
 import { Foto } from 'src/app/interfaces/foto';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-agregar-plato',
@@ -47,8 +47,8 @@ export class AgregarPlatoComponent implements OnDestroy {
   comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
-  toastCtrl = inject(ToastController);
   dbService = inject(DbService);
+  uiService = inject(UiService);
 
   mostrarSpinner = false;
 
@@ -123,18 +123,6 @@ export class AgregarPlatoComponent implements OnDestroy {
     (await actionSheet).present();
   }
 
-  async mostrarToast(mensaje: string, tipo?: string) {
-    const toast = await this.toastCtrl.create({
-      message: mensaje,
-      duration: 5000,
-      position: 'top',
-      swipeGesture: 'vertical',
-      cssClass: tipo === 'error' ? '' : '',
-    });
-
-    await toast.present();
-  }
-
   // Métodos
   ngOnDestroy(): void {
     this.comunicacionService.setFormPlatoAbierto(false);
@@ -181,20 +169,20 @@ export class AgregarPlatoComponent implements OnDestroy {
       await this.dbService.buscarPlatoPorNombre(this.nombre);
 
     if (errorBusqueda) {
-      this.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.uiService.mostrarToast('Ocurrió un error inesperado', 'error');
       this.mostrarSpinner = false;
       return;
     }
 
     if (data?.length > 0) {
-      this.mostrarToast('El plato ya está registrado', 'error');
+      this.uiService.mostrarToast('El plato ya está registrado', 'error');
       this.mostrarSpinner = false;
       return;
     }
 
     const { error: errorStorage, urls } = await this.subirFotos();
     if (errorStorage) {
-      this.mostrarToast('No se pudieron subir las fotos', 'error');
+      this.uiService.mostrarToast('No se pudieron subir las fotos', 'error');
       this.mostrarSpinner = false;
       return;
     }
@@ -212,11 +200,11 @@ export class AgregarPlatoComponent implements OnDestroy {
     this.mostrarSpinner = false;
 
     if (errorDb) {
-      this.mostrarToast('No se pudo cargar el plato', 'error');
+      this.uiService.mostrarToast('No se pudo cargar el plato', 'error');
       return;
     }
 
-    this.mostrarToast('El plato se agregó correctamente');
+    this.uiService.mostrarToast('El plato se agregó correctamente');
 
     this.comunicacionService.setFormPlatoAbierto(false);
   }

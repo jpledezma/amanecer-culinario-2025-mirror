@@ -1,8 +1,6 @@
 <ion-content fullscreen>
   <ion-header>
-    <ion-toolbar>
-      <ion-title slot="start">Registro</ion-title>
-    </ion-toolbar>
+    <p>&nbsp;</p>
   </ion-header>
 
   <ion-card>
@@ -40,15 +38,30 @@
         <ion-button (click)="registrarUsuario()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
           Registrarse
         </ion-button>
+
+        <ion-button (click)="tomarFoto()" expand="block" fill="outline" shape="round">
+          <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+          <span style="margin-left: 8px;">Tomar foto</span>
+        </ion-button>
+
+        @if(this.foto.urlFoto){
+        <p class="foto-cargada">Se cargó la foto</p>
+        }
+
+        <ion-button (click)="registrarUsuario()" [disabled]="!form.valid || !this.foto.urlFoto" expand="block"
+          fill="solid" shape="round">
+          Registrarse
+        </ion-button>
         <a class="link" routerLink="/login">¿Ya tienes una cuenta? Inicia sesión!</a>
+
       </form>
     </div>
 
   </ion-card>
 </ion-content>
 
-<ion-footer>
-  <ion-toolbar></ion-toolbar>
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
 </ion-footer>
 
 @if (this.mostrarSpinner) {

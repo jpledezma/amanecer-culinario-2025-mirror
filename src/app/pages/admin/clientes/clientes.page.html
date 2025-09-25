@@ -1,0 +1,42 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <h1>Pendientes de aprobación</h1>
+  <div class="clientes">
+    @for (cliente of this.clientes; track cliente.email) {
+    <div class="cliente">
+      <div class="foto" [style.background-image]="`url(${cliente.url_foto})`"></div>
+
+      <div class="datos">
+        <p class="nombre">{{cliente.nombre}} {{cliente.apellido}}</p>
+        <p class="email">{{cliente.email}}</p>
+        <p class="dni">DNI: {{cliente.dni}}</p>
+      </div>
+
+      <div class="acciones">
+        <ion-button (click)="rechazarCliente(cliente)" fill="outline" shape="round" color="danger">
+          <ion-icon size="large" slot="icon-only" name="close"></ion-icon>
+        </ion-button>
+        <ion-button (click)="aprobarCliente(cliente)" fill="outline" shape="round" color="success">
+          <ion-icon size="large" slot="icon-only" name="checkmark"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+    }
+    @empty {
+    <p class="vacio">No hay clientes pendientes de aprobación</p>
+    }
+  </div>
+</ion-content>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

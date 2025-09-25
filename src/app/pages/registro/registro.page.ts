@@ -15,6 +15,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { addIcons } from 'ionicons';
+import { cameraOutline } from 'ionicons/icons';
+import { Foto } from 'src/app/interfaces/foto';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { StorageService } from 'src/app/services/storage';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-registro',
@@ -32,27 +38,33 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 })
 export class RegistroPage {
   authService = inject(AuthService);
+  storageService = inject(StorageService);
   router = inject(Router);
+  uiService = inject(UiService);
 
   registroFallido = false;
   msjRegistroFallido = '';
   mostrarSpinner = false;
+  foto: Foto = {};
 
   form: FormGroup;
 
   constructor() {
+    addIcons({ cameraOutline });
+
     const controlContraseña = new FormControl('', [
       Validators.required,
       Validators.minLength(8),
     ]);
+
     this.form = new FormGroup({
       nombre: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-Zá-źÁŹñÑ][a-zA-Zá-źÁŹñÑ ]*'),
       ]),
       apellido: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-Zá-źÁŹñÑ][a-zA-Zá-źÁŹñÑ ]*'),
       ]),
       edad: new FormControl('', [
         Validators.required,
@@ -101,32 +113,93 @@ export class RegistroPage {
     return this.form.get('confirmarContraseña')?.value;
   }
 
+  async tomarFoto() {
+    const image = await Camera.getPhoto({
+      quality: 90,
+      allowEditing: true,
+      resultType: CameraResultType.Uri,
+      source: CameraSource.Camera,
+    });
+
+    this.foto.urlFoto = image.webPath;
+    this.foto.formato = image.format;
+  }
+
+  async subirFoto() {
+    if (!this.foto.urlFoto) {
+      return { error: 'no hay foto' };
+    }
+
+    const res = await fetch(this.foto.urlFoto);
+    const blob = await res.blob();
+    const { error, url } = await this.storageService.guardarImagen(
+      blob,
+      `${this.correo}`,
+      this.foto.formato!,
+      'fotos_usuarios'
+    );
+
+    return { error, url };
+  }
+
   async registrarUsuario() {
     this.registroFallido = false;
     this.mostrarSpinner = true;
-    const error = await this.authService.crearCuenta(
+
+    const { coincidencias, error: errorDB } =
+      await this.authService.comprobarExistencia(this.correo, this.dni);
+
+    if (errorDB) {
+      this.registroFallido = true;
+      this.msjRegistroFallido = 'Ocurrió un error inesperado';
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast(this.msjRegistroFallido, 'error');
+      return;
+    }
+
+    if (coincidencias !== 0) {
+      this.registroFallido = true;
+      this.msjRegistroFallido = 'El usuario ya existe';
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast(this.msjRegistroFallido, 'error');
+      return;
+    }
+
+    const { url } = await this.subirFoto();
+
+    if (!url) {
+      this.registroFallido = true;
+      this.msjRegistroFallido = 'No se pudo subir la foto';
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast(this.msjRegistroFallido, 'error');
+      return;
+    }
+
+    const errorAuth = await this.authService.crearCuenta(
       this.correo,
       this.contraseña,
       this.nombre,
       this.apellido,
       this.edad,
-      this.dni
+      this.dni,
+      url
     );
 
     this.mostrarSpinner = false;
 
-    if (error) {
+    if (errorAuth) {
       this.registroFallido = true;
-      if (error.code === 'user_already_exists') {
-        this.msjRegistroFallido = 'El usuario ya existe';
-      } else {
-        this.msjRegistroFallido =
-          'No se pudo registrar. Ocurrió un error inesperado';
-      }
 
-      // mostrar toast
+      this.msjRegistroFallido =
+        'No se pudo registrar. Ocurrió un error inesperado';
+
+      this.uiService.mostrarToast(this.msjRegistroFallido, 'error');
       return;
     }
+
+    this.uiService.mostrarToast(
+      'Se registró correctamente. En espera de ser aprobado'
+    );
 
     this.form.reset();
     this.router.navigateByUrl('/');

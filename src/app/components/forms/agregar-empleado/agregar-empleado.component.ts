@@ -19,7 +19,6 @@ import {
   IonLabel,
   IonIcon,
   IonInputPasswordToggle,
-  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { personAdd } from 'ionicons/icons';
@@ -28,6 +27,7 @@ import { DbService } from 'src/app/services/db';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 import { AuthService } from 'src/app/services/auth';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-agregar-empleado',
@@ -57,9 +57,9 @@ export class AgregarEmpleadoComponent implements OnDestroy {
 
   comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
-  toastCtrl = inject(ToastController);
   dbService = inject(DbService);
   auth = inject(AuthService);
+  uiService = inject(UiService);
 
   mostrarSpinner = false;
   cargoSeleccionado = '';

@@ -1,0 +1,70 @@
+h1 {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.vacio {
+  font-size: 18px;
+  color: var(--ion-color-secondary);
+}
+
+.clientes {
+  width: 100vw;
+  padding: 16px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.cliente {
+  padding: 10px;
+  width: 100%;
+  border: 1px solid var(--ion-color-secondary);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 16px;
+}
+
+.cliente .foto {
+  width: 100px;
+  aspect-ratio: 1 / 1;
+  border-radius: 35%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  border: 1px solid var(--ion-color-medium);
+}
+
+.cliente .datos {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  gap: 10px;
+  & > * {
+    padding: 0;
+    margin: 0;
+  }
+  .nombre {
+    font-size: 18px;
+  }
+  .email,
+  .dni {
+    font-size: 12px;
+  }
+}
+
+.cliente .acciones {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  & > * {
+    & > * {
+      padding: 6px;
+    }
+  }
+}
