@@ -1,0 +1,33 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="items">
+    <button (click)="navegar('/')" class="item-contenido ver-perfil">
+      <h2>Mi perfil</h2>
+    </button>
+
+    <button class="item-contenido ver-menu">
+      <h2>Ver el menú</h2>
+    </button>
+
+    <button (click)="navegar('/')" class="item-contenido ver-pedido">
+      <h2>Ver el estado de mi pedido</h2>
+    </button>
+
+    <button (click)="navegar('/')" class="item-contenido ver-chat">
+      <h2>Chat con mi mozo asignado</h2>
+    </button>
+
+    <button (click)="navegar('/cliente/juegos')" class="item-contenido ver-juegos">
+      <h2>Ir a los juegos</h2>
+    </button>
+
+    <button (click)="navegar('/cliente/opiniones')" class="item-contenido ver-opiniones">
+      <h2>Ver las opiniones</h2>
+    </button>
+  </div>
+</ion-content>

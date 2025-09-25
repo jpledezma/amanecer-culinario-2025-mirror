@@ -14,37 +14,80 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button (click)="this.verSitio('perfil')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+        <ion-button
+          (click)="navegar('/perfil')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Ver mi perfil</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+        <ion-button
+          (click)="navegar('/')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Ir a inicio</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
         <ion-button expand="block" shape="round" fill="solid">
-          Ver el menú</ion-button>
+          Ver el menú</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi pedido</ion-button>
+        <ion-button
+          (click)="navegar('/')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Ver mi pedido</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Chat con mi mozo</ion-button>
+        <ion-button
+          (click)="navegar('/')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Chat con mi mozo</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="this.verSitio('juegos')" expand="block" shape="round" fill="solid">Juegos</ion-button>
+        <ion-button
+          (click)="navegar('/cliente/juegos')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Juegos</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="this.verSitio('opiniones')" expand="block" shape="round" fill="solid">Encuestas</ion-button>
+        <ion-button
+          (click)="navegar('cliente/opiniones')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Opiniones</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
-          sesión</ion-button>
+        <ion-button
+          (click)="cerrarSesion()"
+          expand="block"
+          shape="round"
+          fill="outline"
+          color="danger"
+          >Cerrar sesión</ion-button
+        >
       </ion-menu-toggle>
     </div>
   </ion-content>
@@ -61,31 +104,7 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="items">
-    <button (click)="this.verSitio('perfil')" class="item-contenido" id="ver-perfil">
-      <h2>Mi perfil</h2>
-    </button>
-
-    <button class="item-contenido" id="ver-menu">
-      <h2>Ver el menú</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="ver-pedido">
-      <h2>Ver el estado de mi pedido</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="ver-chat">
-      <h2>Chat con mi mozo asignado</h2>
-    </button>
-
-    <button (click)="this.verSitio('juegos')" class="item-contenido" id="ver-juegos">
-      <h2>Ir a los juegos</h2>
-    </button>
-
-    <button (click)="this.verSitio('opiniones')" class="item-contenido" id="ver-encuestas">
-      <h2>Ver las encuestas</h2>
-    </button>
-  </div>
+  <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
 <ion-footer>

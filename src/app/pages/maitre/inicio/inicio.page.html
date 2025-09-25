@@ -1,0 +1,25 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="items">
+    <button (click)="navegar('/')" class="item-contenido ver-perfil">
+      <h2>Mi perfil</h2>
+    </button>
+
+    <button (click)="abrirFormCliente()" class="item-contenido agregar-cliente">
+      <h2>Agregar un nuevo cliente</h2>
+    </button>
+
+    <button (click)="navegar('/')" class="item-contenido ver-mesas">
+      <h2>Ver mesas</h2>
+    </button>
+
+    <button (click)="navegar('/')" class="item-contenido ver-lista-espera">
+      <h2>Ver lista de espera</h2>
+    </button>
+  </div>
+</ion-content>

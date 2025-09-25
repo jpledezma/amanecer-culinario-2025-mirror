@@ -23,56 +23,124 @@ export const routes: Routes = [
     path: 'admin',
     loadComponent: () =>
       import('./pages/admin/admin.page').then((m) => m.AdminPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/admin/inicio/inicio.page').then(
+            (m) => m.InicioAdminPage
+          ),
+      },
+    ],
+  },
+  {
+    path: 'bartender',
+    loadComponent: () =>
+      import('./pages/bartender/bartender.page').then((m) => m.BartenderPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/bartender/inicio/inicio.page').then(
+            (m) => m.InicioBartenderPage
+          ),
+      },
+    ],
   },
   {
     path: 'cliente',
     loadComponent: () =>
       import('./pages/cliente/cliente.page').then((m) => m.ClientePage),
-  },
-
-  {
-    path: 'bartender',
-    loadComponent: () =>
-      import('./pages/bartender/bartender.page').then((m) => m.BartenderPage),
-  },
-  {
-    path: 'maitre',
-    loadComponent: () =>
-      import('./pages/maitre/maitre.page').then((m) => m.MaitrePage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/cliente/inicio/inicio.page').then(
+            (m) => m.InicioClientePage
+          ),
+      },
+      {
+        path: 'opiniones',
+        loadComponent: () =>
+          import('./pages/cliente/opiniones/opiniones.page').then(
+            (m) => m.OpinionesPage
+          ),
+      },
+      {
+        path: 'juegos',
+        loadComponent: () =>
+          import('./pages/cliente/juegos/juegos.page').then(
+            (m) => m.JuegosPage
+          ),
+      },
+      {
+        path: 'ahorcado',
+        loadComponent: () =>
+          import('./pages/cliente/juegos/ahorcado/ahorcado.page').then(
+            (m) => m.AhorcadoPage
+          ),
+      },
+      {
+        path: 'timer',
+        loadComponent: () =>
+          import('./pages/cliente/juegos/timer/timer.page').then(
+            (m) => m.TimerPage
+          ),
+      },
+      {
+        path: 'mas-menos',
+        loadComponent: () =>
+          import('./pages/cliente/juegos/mas-menos/mas-menos.page').then(
+            (m) => m.MasMenosPage
+          ),
+      },
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('./pages/cliente/perfil/perfil.page').then(
+            (m) => m.PerfilPage
+          ),
+      },
+    ],
   },
   {
     path: 'cocinero',
     loadComponent: () =>
       import('./pages/cocinero/cocinero.page').then((m) => m.CocineroPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/cocinero/inicio/inicio.page').then(
+            (m) => m.InicioCocineroPage
+          ),
+      },
+    ],
   },
   {
-    path: 'opiniones',
-    loadComponent: () => import('./pages/cliente/opiniones/opiniones.page').then( m => m.OpinionesPage)
-  },
-  {
-    path: 'juegos',
-    loadComponent: () => import('./pages/cliente/juegos/juegos.page').then( m => m.JuegosPage)
-  },
-  {
-    path: 'ahorcado',
-    loadComponent: () => import('./pages/cliente/juegos/ahorcado/ahorcado.page').then( m => m.AhorcadoPage)
-  },
-  {
-    path: 'timer',
-    loadComponent: () => import('./pages/cliente/juegos/timer/timer.page').then( m => m.TimerPage)
-  },
-  {
-    path: 'mas-menos',
-    loadComponent: () => import('./pages/cliente/juegos/mas-menos/mas-menos.page').then( m => m.MasMenosPage)
-  },
-  {
-    path: 'perfil',
-    loadComponent: () => import('./pages/cliente/perfil/perfil.page').then( m => m.PerfilPage)
+    path: 'maitre',
+    loadComponent: () =>
+      import('./pages/maitre/maitre.page').then((m) => m.MaitrePage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/maitre/inicio/inicio.page').then(
+            (m) => m.InicioMaitrePage
+          ),
+      },
+    ],
   },
   {
     path: 'cliente-anonimo',
-    loadComponent: () =>  import('./components/forms/cliente-anonimo/cliente-anonimo.component')
-      .then(m => m.ClienteAnonimoComponent)
+    loadComponent: () =>
+      import(
+        './components/forms/cliente-anonimo/cliente-anonimo.component'
+      ).then((m) => m.ClienteAnonimoComponent),
   },
-
 ];

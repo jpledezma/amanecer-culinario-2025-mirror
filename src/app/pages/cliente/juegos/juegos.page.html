@@ -1,4 +1,4 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/cliente"></ion-back-button>
@@ -10,15 +10,27 @@
 <!-- Contenido principal -->
 <ion-content [fullscreen]="true" id="main-content">
   <div class="items">
-    <button (click)="this.verSitio('ahorcado')" class="item-contenido" id="juego-ahorcado">
+    <button
+      (click)="this.verSitio('ahorcado')"
+      class="item-contenido"
+      id="juego-ahorcado"
+    >
       <h2>Ahorcado</h2>
     </button>
 
-    <button (click)="this.verSitio('timer')" class="item-contenido" id="juego-timer">
+    <button
+      (click)="this.verSitio('timer')"
+      class="item-contenido"
+      id="juego-timer"
+    >
       <h2>Timer</h2>
     </button>
 
-    <button (click)="this.verSitio('mas-menos')" class="item-contenido" id="juego-mas-menos">
+    <button
+      (click)="this.verSitio('mas-menos')"
+      class="item-contenido"
+      id="juego-mas-menos"
+    >
       <h2>Mayor o menor</h2>
     </button>
   </div>

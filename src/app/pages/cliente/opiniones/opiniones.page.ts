@@ -10,11 +10,9 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  IonBackButton,
-  IonButtons,
   IonButton,
   IonModal,
-  IonIcon
+  IonIcon,
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -29,13 +27,11 @@ import {
     IonHeader,
     IonTitle,
     IonToolbar,
-    IonButtons,
-    IonBackButton,
     IonButton,
     IonModal,
     IonIcon,
-    AgregarOpinionComponent
-  ]
+    AgregarOpinionComponent,
+  ],
 })
 export class OpinionesPage implements OnInit {
   db = inject(DbService);
@@ -83,9 +79,5 @@ export class OpinionesPage implements OnInit {
     if (this.paginaActual > 1) {
       this.paginaActual--;
     }
-  }
-
-  regresarCliente() {
-    this.router.navigate(['/cliente']);
   }
 }

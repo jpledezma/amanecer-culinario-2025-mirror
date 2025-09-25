@@ -8,11 +8,17 @@
     <ion-input formControlName="estrellas" label="Estrellas:" fill="outline" type="number" min="1" max="5" required>
     </ion-input>
 
-    <ion-button type="button" (click)="registrarOpinion()" expand="block" fill="solid" shape="round" color="primary" [disabled]="form.invalid || mostrarSpinner" class="btn-registrar">
-      <ng-container *ngIf="!mostrarSpinner">Registrar opinión</ng-container>
-      <ng-container *ngIf="mostrarSpinner">
-        <ion-spinner name="crescent" color="light"></ion-spinner> Registrando...
+    <ion-button type="button" (click)="registrarOpinion()" expand="block" fill="solid" shape="round" color="primary"
+      [disabled]="form.invalid || mostrarSpinner" class="btn-registrar">
+      @if (!mostrarSpinner) {
+      <ng-container>Registrar opinión</ng-container>
+      }
+      @else {
+      <ng-container>
+        <ion-spinner name="crescent" color="light"></ion-spinner>
+        Registrando...
       </ng-container>
+      }
     </ion-button>
   </form>
 </ion-card>

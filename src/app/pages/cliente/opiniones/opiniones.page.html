@@ -1,9 +1,6 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/cliente"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Opiniones</ion-title>
+    <ion-title></ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -22,10 +19,17 @@
   </div>
 
   <div class="paginacion">
-  <ion-button *ngIf="paginaActual > 1" (click)="paginaAnterior()"><img src="../../../../assets/images/antes.png" width="20px"></ion-button>
-  <ion-button *ngIf="paginaActual < totalPaginas()" (click)="siguientePagina()"><img src="../../../../assets/images/siguiente.png" width="20px"></ion-button>
-</div>
+    @if (paginaActual > 1) {
+    <ion-button (click)="paginaAnterior()">
+      <img src="../../../../assets/images/antes.png" width="20px">
+    </ion-button>
+    }
 
+    @if (paginaActual < totalPaginas()) { <ion-button (click)="siguientePagina()">
+      <img src="../../../../assets/images/siguiente.png" width="20px">
+      </ion-button>
+      }
+  </div>
 
   <ion-button (click)="abrirFormOpinion()" expand="block" color="primary" class="btn-agregar">
     <ion-icon name="add-circle-outline"></ion-icon> Agregar opinión

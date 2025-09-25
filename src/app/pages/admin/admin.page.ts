@@ -1,35 +1,40 @@
 import { Component, inject } from '@angular/core';
 import { AuthService } from '../../services/auth';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ViewEncapsulation } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
 import { AgregarEmpleadoComponent } from 'src/app/components/forms/agregar-empleado/agregar-empleado.component';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, IonicModule, RouterLink, AgregarEmpleadoComponent],
+  imports: [CommonModule, IonicModule, AgregarEmpleadoComponent],
 })
 export class AdminPage {
   auth = inject(AuthService);
   router = inject(Router);
-  mostrarFormEmpleado = false;
+  comunicacionService = inject(ComunicacionComponentesService);
 
   constructor() {
     addIcons({ closeOutline });
   }
 
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
+  }
+
   abrirFormEmpleado() {
-    this.mostrarFormEmpleado = true;
+    this.comunicacionService.setFormEmpleadoAbierto(true);
   }
 
   cerrarFormEmpleado() {
-    this.mostrarFormEmpleado = false;
+    this.comunicacionService.setFormEmpleadoAbierto(false);
   }
 
   cerrarSesion() {

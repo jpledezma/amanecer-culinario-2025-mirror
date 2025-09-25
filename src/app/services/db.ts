@@ -40,36 +40,32 @@ export class DbService {
     return error;
   }
 
-   async obtenerOpiniones(): Promise<Opinion[]> {
-  const { data, error } = await this.supabase
-    .from('opiniones')
-    .select('*')
-    .order('created_at', { ascending: false });
+  async obtenerOpiniones(): Promise<Opinion[]> {
+    const { data, error } = await this.supabase
+      .from('opiniones')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-  if (error) {
-    return [];
+    if (error) {
+      return [];
+    }
+
+    return data as Opinion[];
   }
 
-  return data as Opinion[];
-}
+  async agregarOpinion(opinion: Opinion): Promise<{ error: any }> {
+    const { error } = await this.supabase.from('opiniones').insert([opinion]);
+    return { error };
+  }
 
-async agregarOpinion(opinion: Opinion): Promise<{ error: any }> {
-  const { error } = await this.supabase.from('opiniones').insert([opinion]);
-  return { error };
-}
-
-async agregarUsuarioAnonimo(usuario: { nombre: string; url_foto: string }) {
-  const { error } = await this.supabase.from('usuarios').insert([
-    {
-      nombre: usuario.nombre,
-      url_foto: usuario.url_foto,
-      perfil: 'ClienteA',
-    },
-  ]);
-  return error;
-}
-
-
-
-
+  async agregarUsuarioAnonimo(usuario: { nombre: string; url_foto: string }) {
+    const { error } = await this.supabase.from('usuarios').insert([
+      {
+        nombre: usuario.nombre,
+        url_foto: usuario.url_foto,
+        perfil: 'ClienteA',
+      },
+    ]);
+    return error;
+  }
 }

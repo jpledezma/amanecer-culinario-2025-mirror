@@ -1,20 +1,3 @@
-.form-container {
-  padding: 20px;
-  border-radius: 20px;
-  background: #222;
-  color: #fff;
-}
-form > * {
-  margin: 16px auto;
-}
-
-.form-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 25px;
-}
-
 ion-input {
   --highlight-height: 2px;
 }
@@ -36,6 +19,7 @@ ion-spinner {
   font-size: 1.5rem;
   cursor: pointer;
 }
+
 ion-icon[name="star"] {
   transition: color 0.2s;
 }

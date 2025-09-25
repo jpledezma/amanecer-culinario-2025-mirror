@@ -14,11 +14,11 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -27,11 +27,11 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mesas</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mesas</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver lista de espera</ion-button>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver lista de espera</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -53,27 +53,11 @@
     </ion-toolbar>
   </ion-header>
 
-  <div class="items">
-    <button routerLink="/" class="item-contenido" id="ver-perfil">
-      <h2>Mi perfil</h2>
-    </button>
-
-    <button (click)="abrirFormCliente()" class="item-contenido" id="agregar-cliente">
-      <h2>Agregar un nuevo cliente</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="ver-mesas">
-      <h2>Ver mesas</h2>
-    </button>
-
-    <button routerLink="/" class="item-contenido" id="ver-lista-espera">
-      <h2>Ver lista de espera</h2>
-    </button>
-  </div>
+  <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
 <!-- Formulario agregar cliente -->
-<ion-modal [isOpen]="this.mostrarFormCliente">
+<ion-modal [isOpen]="this.comunicacionService.getFormClienteAbierto()">
   <ng-template>
 
     <ion-header>

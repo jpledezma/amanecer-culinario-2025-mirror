@@ -4,14 +4,15 @@ import {
   FormControl,
   Validators,
   ReactiveFormsModule,
-  FormsModule
+  FormsModule,
 } from '@angular/forms';
 import {
   IonCard,
   IonInput,
   IonButton,
   IonIcon,
-  IonSpinner, IonItem } from '@ionic/angular/standalone';
+  IonSpinner,
+} from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { addIcons } from 'ionicons';
 import { personAdd } from 'ionicons/icons';
@@ -21,9 +22,9 @@ import { AuthService } from 'src/app/services/auth';
 @Component({
   selector: 'app-agregar-opinion',
   templateUrl: './agregar-opinion.component.html',
-  styleUrls: ['./agregar-opinion.component.scss'],
+  styleUrls: ['./agregar-opinion.component.scss', '../formularios.scss'],
   standalone: true,
-  imports: [ 
+  imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -32,7 +33,7 @@ import { AuthService } from 'src/app/services/auth';
     IonButton,
     IonIcon,
     IonSpinner,
-  ]
+  ],
 })
 export class AgregarOpinionComponent {
   form: FormGroup;
@@ -43,39 +44,29 @@ export class AgregarOpinionComponent {
   db = inject(DbService);
   auth = inject(AuthService);
 
-  usuario: any = null;
-  cargandoUsuario = true;
-
   constructor() {
     addIcons({ personAdd });
     this.form = new FormGroup({
       opinion: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ ]*$'),
+        Validators.pattern('^[a-zA-Zá-źÁ-ŹñÑ ]*$'),
         Validators.minLength(10),
-        Validators.maxLength(40)
+        Validators.maxLength(40),
       ]),
       estrellas: new FormControl('', [
         Validators.required,
         Validators.min(1),
-        Validators.max(5)
-      ])
-    });
-
-    
-    effect(() => {
-      const u = this.auth.userDB();
-      if (u) {
-        this.usuario = u;
-        this.cargandoUsuario = false;
-      }
+        Validators.max(5),
+      ]),
     });
   }
 
   async registrarOpinion() {
     if (this.form.invalid) return;
-    if (!this.usuario) {
-      console.error('Usuario no cargado aún');
+    if (!this.auth.userDB()) {
+      console.error('usuario no cargado aún');
+      console.log(this.auth.userDB());
+
       return;
     }
 
@@ -83,9 +74,9 @@ export class AgregarOpinionComponent {
 
     try {
       const opinionData = {
-        nombre: this.usuario.nombre,
-        apellido: this.usuario.apellido,
-        ...this.form.value // opinión y estrellas
+        nombre: this.auth.userDB().nombre,
+        apellido: this.auth.userDB().apellido,
+        ...this.form.value, // opinión y estrellas
       };
 
       await this.db.agregarOpinion(opinionData);
@@ -97,5 +88,4 @@ export class AgregarOpinionComponent {
       this.cerrarForm.emit();
     }
   }
-
 }

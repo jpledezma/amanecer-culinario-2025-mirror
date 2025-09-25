@@ -36,7 +36,7 @@
     </ion-accordion-group>
 
     <ion-button type="button" (click)="registrarEmpleado()" expand="block" fill="solid" shape="round" color="primary"
-      [disabled]="!this.form.valid || this.cargoSeleccionado == ''">
+      [disabled]="!this.form.valid || this.cargoSeleccionado === ''">
       Registrar empleado
     </ion-button>
   </form>

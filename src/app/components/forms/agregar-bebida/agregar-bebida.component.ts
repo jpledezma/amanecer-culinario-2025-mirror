@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, output } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -19,19 +19,20 @@ import { Foto } from 'src/app/interfaces/foto';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Bebida } from 'src/app/interfaces/bebida';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-agregar-bebida',
   templateUrl: './agregar-bebida.component.html',
-  styleUrls: ['./agregar-bebida.component.scss'],
+  styleUrls: ['./agregar-bebida.component.scss', '../formularios.scss'],
   imports: [IonicModule, FormsModule, ReactiveFormsModule, SpinnerComponent],
 })
 export class AgregarBebidaComponent implements OnDestroy {
   form: FormGroup;
-  cerrarForm = output<void>();
   fotosBebida: Foto[];
   mostrarSpinner = false;
 
+  comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
   actionSheetCtrl = inject(ActionSheetController);
   toastCtrl = inject(ToastController);
@@ -122,7 +123,7 @@ export class AgregarBebidaComponent implements OnDestroy {
 
   // Métodos
   ngOnDestroy(): void {
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormBebidaAbierto(false);
   }
 
   async tomarFoto(index: number, origen: CameraSource) {
@@ -203,6 +204,6 @@ export class AgregarBebidaComponent implements OnDestroy {
 
     this.mostrarToast('La bebida se agregó correctamente');
 
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormBebidaAbierto(false);
   }
 }

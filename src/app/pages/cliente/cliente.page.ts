@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
-import { Router } from '@angular/router';
 import {
   IonContent,
   IonHeader,
@@ -15,7 +14,9 @@ import {
   IonMenuButton,
   IonIcon,
   IonFooter,
+  IonRouterOutlet,
 } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-cliente',
@@ -34,20 +35,22 @@ import {
     IonMenu,
     IonMenuToggle,
     IonMenuButton,
+    IonRouterOutlet,
   ],
 })
 export class ClientePage {
   auth = inject(AuthService);
   router = inject(Router);
+
   constructor() {
     addIcons({ closeOutline });
   }
 
-  cerrarSesion() {
-    this.auth.cerrarSesion();
+  navegar(ruta: string) {
+    this.router.navigateByUrl(ruta);
   }
 
-  verSitio(pagina: string){
-    this.router.navigate([`/${pagina}`]);
+  cerrarSesion() {
+    this.auth.cerrarSesion();
   }
 }

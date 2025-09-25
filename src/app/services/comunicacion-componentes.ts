@@ -1,0 +1,32 @@
+import { computed, Injectable, signal } from '@angular/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ComunicacionComponentesService {
+  private FormEmpleadoAbierto = signal<boolean>(false);
+  private FormBebidaAbierto = signal<boolean>(false);
+  private FormPlatoAbierto = signal<boolean>(false);
+  private FormClienteAbierto = signal<boolean>(false);
+
+  getFormEmpleadoAbierto = computed(() => this.FormEmpleadoAbierto());
+  getFormBebidaAbierto = computed(() => this.FormBebidaAbierto());
+  getFormPlatoAbierto = computed(() => this.FormPlatoAbierto());
+  getFormClienteAbierto = computed(() => this.FormClienteAbierto());
+
+  setFormEmpleadoAbierto(valor: boolean) {
+    this.FormEmpleadoAbierto.set(valor);
+  }
+
+  setFormBebidaAbierto(valor: boolean) {
+    this.FormBebidaAbierto.set(valor);
+  }
+
+  setFormPlatoAbierto(valor: boolean) {
+    this.FormPlatoAbierto.set(valor);
+  }
+
+  setFormClienteAbierto(valor: boolean) {
+    this.FormClienteAbierto.set(valor);
+  }
+}

@@ -2,18 +2,18 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { 
-  IonContent, 
-  IonHeader, 
-  IonTitle, 
-  IonToolbar, 
-  IonIcon, 
-  IonButton, 
-  IonBackButton, 
-  IonButtons, 
-  IonFooter, 
-  IonMenuButton, 
-  IonMenuToggle 
+import {
+  IonContent,
+  IonHeader,
+  IonTitle,
+  IonToolbar,
+  IonIcon,
+  IonButton,
+  IonBackButton,
+  IonButtons,
+  IonFooter,
+  IonMenuButton,
+  IonMenuToggle,
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -33,8 +33,8 @@ import {
     FormsModule,
     IonButton,
     IonMenuButton,
-    IonMenuToggle
-  ]
+    IonMenuToggle,
+  ],
 })
 export class JuegosPage implements OnInit {
   router = inject(Router);
@@ -42,7 +42,7 @@ export class JuegosPage implements OnInit {
 
   ngOnInit() {}
 
-  verSitio(pagina: string){
+  verSitio(pagina: string) {
     this.router.navigate([`/${pagina}`]);
   }
 }
