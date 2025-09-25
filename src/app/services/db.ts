@@ -4,6 +4,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { Plato } from '../interfaces/plato';
 import { Bebida } from '../interfaces/bebida';
 import { Opinion } from '../interfaces/opinion';
+import { Cliente } from '../interfaces/cliente';
 
 @Injectable({
   providedIn: 'root',
@@ -56,5 +57,25 @@ export class DbService {
   async agregarOpinion(opinion: Opinion): Promise<{ error: any }> {
     const { error } = await this.supabase.from('opiniones').insert([opinion]);
     return { error };
+  }
+
+  async traerClientes(): Promise<{ data: Cliente[] | null; error: any }> {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select(
+        'created_at, nombre, apellido, dni, email, edad, aprobado, url_foto'
+      )
+      .eq('perfil', 'clienteR');
+
+    return { data, error };
+  }
+
+  async cambiarEstadoCliente(cliente: Cliente, aceptado: boolean) {
+    const { error } = await this.supabase
+      .from('usuarios')
+      .update({ aprobado: aceptado })
+      .eq('email', cliente.email);
+
+    return error;
   }
 }

@@ -32,6 +32,13 @@ export const routes: Routes = [
             (m) => m.InicioAdminPage
           ),
       },
+      {
+        path: 'clientes',
+        loadComponent: () =>
+          import('./pages/admin/clientes/clientes.page').then(
+            (m) => m.ClientesPage
+          ),
+      },
     ],
   },
   {
