@@ -1,0 +1,29 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/cliente"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="perfil-content">
+  <div class="perfil-box" *ngIf="usuario">
+
+    <!-- Imagen circular -->
+    <div class="perfil-imagen">
+      <img src="../../../../assets/images/perfil.png" alt="Foto de perfil">
+    </div>
+
+    <!-- Nombre y apellido -->
+    <h2 class="perfil-nombre">{{ usuario.nombre }} {{ usuario.apellido }}</h2>
+
+    <!-- Datos restantes -->
+    <div class="perfil-datos">
+      <p><strong>Email:</strong> {{ usuario.email }}</p>
+      <p><strong>Edad:</strong> {{ usuario.edad }}</p>
+      <p><strong>DNI:</strong> {{ usuario.dni }}</p>
+    </div>
+
+  </div>
+</ion-content>

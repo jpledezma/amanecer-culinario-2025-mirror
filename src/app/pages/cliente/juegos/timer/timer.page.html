@@ -1,0 +1,32 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/juegos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Timer</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" id="main-content">
+  <div class="items">
+    <div class="item-contenido" id="timer-game">
+      <div class="cronometro">
+        <h2>{{ formatearTiempo() }}</h2>
+
+        <button *ngIf="buttonIniciarCronometro" (click)="iniciarCronometro()">Iniciar</button>
+        <button *ngIf="buttonDetenerCronometro" (click)="detenerCronometro()">Detener</button>
+        <button *ngIf="buttonReiniciarCronometro" (click)="reiniciarCronometro()">Reiniciar</button>
+
+        <div *ngIf="tiempoObtenido" class="resultado">
+          <h3>Resultado</h3>
+          <p><strong>Tiempo:</strong> {{ tiempoObtenido }}</p>
+          <p><strong>Puntos:</strong> {{ puntuacionObtenida }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar></ion-toolbar>
+</ion-footer>

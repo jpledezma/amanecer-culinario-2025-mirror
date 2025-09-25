@@ -14,7 +14,7 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+        <ion-button (click)="this.verSitio('perfil')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -35,11 +35,11 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button routerLink="/" expand="block" shape="round" fill="solid">Juegos</ion-button>
+        <ion-button (click)="this.verSitio('juegos')" expand="block" shape="round" fill="solid">Juegos</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="verOpiniones()" expand="block" shape="round" fill="solid">Encuestas</ion-button>
+        <ion-button (click)="this.verSitio('opiniones')" expand="block" shape="round" fill="solid">Encuestas</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -62,7 +62,7 @@
   </ion-header>
 
   <div class="items">
-    <button routerLink="/" class="item-contenido" id="ver-perfil">
+    <button (click)="this.verSitio('perfil')" class="item-contenido" id="ver-perfil">
       <h2>Mi perfil</h2>
     </button>
 
@@ -78,11 +78,11 @@
       <h2>Chat con mi mozo asignado</h2>
     </button>
 
-    <button routerLink="/" class="item-contenido" id="ver-juegos">
+    <button (click)="this.verSitio('juegos')" class="item-contenido" id="ver-juegos">
       <h2>Ir a los juegos</h2>
     </button>
 
-    <button (click)="verOpiniones()" class="item-contenido" id="ver-encuestas">
+    <button (click)="this.verSitio('opiniones')" class="item-contenido" id="ver-encuestas">
       <h2>Ver las encuestas</h2>
     </button>
   </div>

@@ -1,0 +1,29 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/juegos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Juego del Ahorcado</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="items">
+    <div class="item-contenido">
+      <p class="palabra">{{ espacioLetras.split('').join(' ') }}</p>
+      <div class="keyboard">
+        <button 
+          *ngFor="let letra of letras"
+          (click)="seleccionarLetra(letra)"
+          [disabled]="letrasSeleccionadas.includes(letra) || gameOver">
+          {{ letra }}
+        </button>
+      </div>
+      <p class="resultado" *ngIf="gameOver">{{ mensaje }}</p>
+      <ion-button expand="block" color="success" *ngIf="gameOver" (click)="reiniciar()">
+        Reiniciar juego
+      </ion-button>
+      <p class="cronometro">Intentos restantes: {{ maximoIntentos - intentos }}</p>
+    </div>
+  </div>
+</ion-content>

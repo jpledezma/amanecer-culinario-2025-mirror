@@ -52,5 +52,21 @@ export const routes: Routes = [
     path: 'juegos',
     loadComponent: () => import('./pages/cliente/juegos/juegos.page').then( m => m.JuegosPage)
   },
+  {
+    path: 'ahorcado',
+    loadComponent: () => import('./pages/cliente/juegos/ahorcado/ahorcado.page').then( m => m.AhorcadoPage)
+  },
+  {
+    path: 'timer',
+    loadComponent: () => import('./pages/cliente/juegos/timer/timer.page').then( m => m.TimerPage)
+  },
+  {
+    path: 'mas-menos',
+    loadComponent: () => import('./pages/cliente/juegos/mas-menos/mas-menos.page').then( m => m.MasMenosPage)
+  },
+  {
+    path: 'perfil',
+    loadComponent: () => import('./pages/cliente/perfil/perfil.page').then( m => m.PerfilPage)
+  },
 
 ];

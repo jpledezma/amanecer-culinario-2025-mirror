@@ -26,6 +26,7 @@ import { personAdd } from 'ionicons/icons';
 import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
+import { AuthService } from 'src/app/services/auth';
 
 @Component({
   selector: 'app-agregar-empleado',
@@ -52,10 +53,10 @@ import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 export class AgregarEmpleadoComponent {
   form: FormGroup;
   cerrarForm = output<void>();
-
   storageService = inject(StorageService);
   toastCtrl = inject(ToastController);
   dbService = inject(DbService);
+  auth= inject(AuthService);
 
   mostrarSpinner = false;
   cargoSeleccionado = '';
@@ -125,12 +126,59 @@ export class AgregarEmpleadoComponent {
     this.cargoSeleccionado = valor;
   }
 
-  registrarEmpleado() {
-    this.mostrarSpinner = true;
+  async registrarEmpleado() {
+  this.mostrarSpinner = true;
 
-    // logica acá
+  try {
+    // 1. Guardar sesión del dueño antes de crear el empleado
+    const { data: sessionData } = await this.auth.supabase.auth.getSession();
+    const sesionDueno = sessionData.session;
 
-    this.mostrarSpinner = false;
-    this.cerrarForm.emit();
+    // 2. Crear la cuenta del empleado
+    const { data, error: errorAuth } = await this.auth.supabase.auth.signUp({
+      email: this.correo,
+      password: this.contraseña,
+    });
+
+    if (errorAuth) {
+      console.error('Error auth al crear empleado:', errorAuth);
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    const { error: errorDB } = await this.auth.supabase.from('usuarios').insert({
+      id: data.user!.id,
+      nombre: this.nombre,
+      apellido: this.apellido,
+      edad: this.edad,
+      email: this.correo,
+      dni: this.dni,
+      perfil: this.cargoSeleccionado,
+    });
+
+    if (errorDB) {
+      console.error('Error DB al crear empleado:', errorDB);
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    // 3. Cerrar sesión del empleado (queda activa después del signUp)
+    await this.auth.supabase.auth.signOut();
+
+    // 4. Restaurar la sesión del dueño con sus tokens
+    if (sesionDueno) {
+      await this.auth.supabase.auth.setSession({
+        access_token: sesionDueno.access_token,
+        refresh_token: sesionDueno.refresh_token,
+      });
+    }
+  } catch (e) {
+    console.error('Error inesperado al registrar empleado:', e);
   }
+
+  this.mostrarSpinner = false;
+  this.cerrarForm.emit();
+}
+
+
 }

@@ -1,20 +1,48 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
+import { 
+  IonContent, 
+  IonHeader, 
+  IonTitle, 
+  IonToolbar, 
+  IonIcon, 
+  IonButton, 
+  IonBackButton, 
+  IonButtons, 
+  IonFooter, 
+  IonMenuButton, 
+  IonMenuToggle 
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-juegos',
   templateUrl: './juegos.page.html',
   styleUrls: ['./juegos.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule]
+  imports: [
+    IonFooter,
+    IonButtons,
+    IonBackButton,
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    CommonModule,
+    FormsModule,
+    IonButton,
+    IonMenuButton,
+    IonMenuToggle
+  ]
 })
 export class JuegosPage implements OnInit {
+  router = inject(Router);
+  constructor() {}
 
-  constructor() { }
+  ngOnInit() {}
 
-  ngOnInit() {
+  verSitio(pagina: string){
+    this.router.navigate([`/${pagina}`]);
   }
-
 }

@@ -1,0 +1,58 @@
+.items {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+}
+
+.item-contenido {
+  position: relative;
+  width: 100%;
+  height: 100px;
+  align-content: center;
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 20px;
+  background: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    border-radius: 20px;
+    z-index: -1;
+    filter: brightness(0.4);
+  }
+}
+
+.item-contenido h2 {
+  width: fit-content;
+  margin: 0 10px;
+  border-radius: 5px;
+  text-shadow: 2px 2px 2px #000;
+}
+
+
+#juego-ahorcado::before {
+  background-image: url(../../../../assets/images/ahorcado.jpg);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 70% 20%;
+}
+
+#juego-timer::before {
+  background-image: url(../../../../assets/images/cronometro.jpeg);
+  filter: brightness(0.6);
+  background-size: cover;
+}
+
+#juego-mas-menos::before {
+  background-image: url(../../../../assets/images/mas-menos.jpg);
+   filter: brightness(0.6);
+  background-size: cover;
+}

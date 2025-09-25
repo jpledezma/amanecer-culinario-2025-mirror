@@ -1,0 +1,89 @@
+.contador-cartas {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #ffd700;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.items {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+}
+
+.item-contenido {
+  position: relative;
+  width: 100%;
+  min-height: 350px;
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 20px;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-size: 20px;
+  color: white;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../../../../../assets/images/mas-menos.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 20px;
+    z-index: -1;
+    filter: brightness(0.35);
+  }
+}
+
+.carta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  z-index: 1;
+}
+
+.carta img {
+  max-width: 150px;
+  height: auto;
+  border-radius: 10px;
+}
+
+button, ion-button {
+  width: 120px;
+  height: 45px;
+  font-size: 1.2rem;
+  border-radius: 10px;
+  border: none;
+  background-color: var(--ion-color-primary);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cartas-restantes {
+  font-size: 1.3rem;
+  font-weight: bold;
+  background-color: rgba(0,0,0,0.6);
+  color: #ffd700;
+  padding: 10px;
+  border-radius: 10px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.reiniciar-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}

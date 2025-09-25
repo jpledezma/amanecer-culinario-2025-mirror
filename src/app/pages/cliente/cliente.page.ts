@@ -46,7 +46,8 @@ export class ClientePage {
   cerrarSesion() {
     this.auth.cerrarSesion();
   }
-  verOpiniones(){
-    this.router.navigate(['/opiniones']);
+
+  verSitio(pagina: string){
+    this.router.navigate([`/${pagina}`]);
   }
 }

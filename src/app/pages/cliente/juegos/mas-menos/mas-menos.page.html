@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/juegos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mayor o Menor</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="items">
+    <div class="item-contenido">
+
+      <!-- Contador de cartas acertadas -->
+      <div class="contador-cartas">
+        Cartas acertadas: {{ cartasAcertadas }} / {{ maximoCartas }}
+      </div>
+
+      <div class="carta">
+        <img [src]="cartaAleatoria" alt="Carta actual">
+        <div>  
+          <ion-button (click)="proximaCartaMas()" [disabled]="juegoTerminado" expand="block">Mayor</ion-button>
+          <ion-button (click)="proximaCartaMenor()" [disabled]="juegoTerminado" expand="block">Menor</ion-button>
+        </div>
+      </div>
+
+      <div class="cartas-restantes">
+        Cartas restantes: {{ maximoCartas - cartasJugadas }}
+      </div>
+
+      <div class="reiniciar-container" *ngIf="juegoTerminado">
+        <ion-button expand="block" (click)="reiniciarJuego()">Reiniciar</ion-button>
+      </div>
+
+    </div>
+  </div>
+</ion-content>
