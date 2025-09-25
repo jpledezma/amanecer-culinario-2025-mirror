@@ -16,6 +16,7 @@ import {
   IonRadio,
   IonRadioGroup,
   IonLabel,
+  IonFooter,
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
@@ -54,6 +55,7 @@ import { UiService } from 'src/app/services/ui';
     IonRadio,
     IonRadioGroup,
     IonButton,
+    IonFooter,
     RouterLink,
     FormsModule,
     ReactiveFormsModule,
