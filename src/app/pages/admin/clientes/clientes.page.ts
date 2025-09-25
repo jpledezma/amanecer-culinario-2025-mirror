@@ -7,6 +7,9 @@ import {
   IonToolbar,
   IonButton,
   IonIcon,
+  IonRefresher,
+  IonRefresherContent,
+  RefresherCustomEvent,
 } from '@ionic/angular/standalone';
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
@@ -29,6 +32,8 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
     IonHeader,
     IonTitle,
     IonButton,
+    IonRefresher,
+    IonRefresherContent,
     SpinnerComponent,
   ],
 })
@@ -47,6 +52,11 @@ export class ClientesPage implements OnInit {
 
   async ngOnInit() {
     await this.cargarClientes();
+  }
+
+  async recargarPagina(event: RefresherCustomEvent) {
+    await this.cargarClientes();
+    event.target.complete();
   }
 
   async cargarClientes() {
@@ -78,7 +88,7 @@ export class ClientesPage implements OnInit {
     }
 
     const { error: errorEmail } = await this.emailService.enviarEmailRechazado(
-      cliente.email
+      cliente
     );
 
     if (errorEmail) {
@@ -104,8 +114,8 @@ export class ClientesPage implements OnInit {
       return;
     }
 
-    const { error: errorEmail } = await this.emailService.enviarEmailAceptado(
-      cliente.email
+    const { error: errorEmail } = await this.emailService.enviarEmailAprobado(
+      cliente
     );
 
     if (errorEmail) {

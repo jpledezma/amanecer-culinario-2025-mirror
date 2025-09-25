@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import {
+  crearPlantillaAprobado,
+  crearPlantillaRechazado,
+} from './email.plantillas';
+import { Cliente } from '../interfaces/cliente';
 
 @Injectable({
   providedIn: 'root',
@@ -10,16 +15,14 @@ export class EmailService {
 
   url = 'https://amanecer-culinario-backend.vercel.app/enviar-email';
 
-  mensajeAceptado =
-    'Su petición para crear una cuenta fue aceptada. Ya puede iniciar sesión';
-
-  mensajeRechazado = 'Su petición para crear una cuenta fue rechazada';
-
-  async enviarEmailRechazado(destino: string): Promise<{ error: boolean }> {
+  async enviarEmailRechazado(cliente: Cliente): Promise<{ error: boolean }> {
+    const mensaje = crearPlantillaRechazado(
+      `${cliente.nombre} ${cliente.apellido}`
+    );
     const peticion = this.http.post(this.url, {
       sujeto: 'Cliente Amanecer Culinario',
-      cuerpo: this.mensajeRechazado,
-      destino: destino,
+      cuerpo: mensaje,
+      destino: cliente.email,
     });
 
     try {
@@ -34,11 +37,14 @@ export class EmailService {
     }
   }
 
-  async enviarEmailAceptado(destino: string): Promise<{ error: boolean }> {
+  async enviarEmailAprobado(cliente: Cliente): Promise<{ error: boolean }> {
+    const mensaje = crearPlantillaAprobado(
+      `${cliente.nombre} ${cliente.apellido}`
+    );
     const peticion = this.http.post(this.url, {
       sujeto: 'Cliente Amanecer Culinario',
-      cuerpo: this.mensajeAceptado,
-      destino: destino,
+      cuerpo: mensaje,
+      destino: cliente.email,
     });
 
     try {

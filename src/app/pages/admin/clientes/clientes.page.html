@@ -5,6 +5,10 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   <h1>Pendientes de aprobación</h1>
   <div class="clientes">
     @for (cliente of this.clientes; track cliente.email) {
