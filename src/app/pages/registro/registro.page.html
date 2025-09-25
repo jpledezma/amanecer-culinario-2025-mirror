@@ -34,7 +34,9 @@
           <p>{{this.msjRegistroFallido}}</p>
         </ion-text>
         }
-
+        <a class="link" routerLink="/cliente-anonimo">
+          ¿Prefieres registrarte como cliente anónimo?
+        </a>
         <ion-button (click)="registrarUsuario()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
           Registrarse
         </ion-button>

@@ -44,7 +44,8 @@ export const routes: Routes = [
     path: 'cocinero',
     loadComponent: () =>
       import('./pages/cocinero/cocinero.page').then((m) => m.CocineroPage),
-  },  {
+  },
+  {
     path: 'opiniones',
     loadComponent: () => import('./pages/cliente/opiniones/opiniones.page').then( m => m.OpinionesPage)
   },
@@ -67,6 +68,11 @@ export const routes: Routes = [
   {
     path: 'perfil',
     loadComponent: () => import('./pages/cliente/perfil/perfil.page').then( m => m.PerfilPage)
+  },
+  {
+    path: 'cliente-anonimo',
+    loadComponent: () =>  import('./components/forms/cliente-anonimo/cliente-anonimo.component')
+      .then(m => m.ClienteAnonimoComponent)
   },
 
 ];

@@ -1,0 +1,47 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="dark">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/juegos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro Anónimo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-card class="form-container">
+  <div class="form-title">
+    <img src="../../assets/logo.png" alt="Logo Amanecer Culinario" id="logo">
+  </div>
+
+  <form [formGroup]="form">
+    <ion-input
+      formControlName="nombre"
+      labelPlacement="floating"
+      label="Nombre del cliente:"
+      fill="outline"
+      required>
+    </ion-input>
+
+    <div class="foto-container" (click)="mostrarActionSheet()"
+      [style.border-width]="!fotoCliente.urlFoto ? '1px' : '0'">
+      <ng-container *ngIf="!fotoCliente.urlFoto; else fotoPreview">
+        <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+      </ng-container>
+      <ng-template #fotoPreview>
+        <img [src]="fotoCliente.urlFoto" alt="Foto del cliente" />
+      </ng-template>
+    </div>
+
+    <ion-button
+      type="button"
+      (click)="agregarCliente()"
+      [disabled]="!form.valid || !fotoCliente.urlFoto"
+      expand="block"
+      fill="solid"
+      shape="round"
+      color="primary">
+      Registrar cliente
+    </ion-button>
+  </form>
+</ion-card>
+
+<app-spinner *ngIf="mostrarSpinner"></app-spinner>
