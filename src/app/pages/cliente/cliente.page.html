@@ -14,80 +14,39 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/perfil')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Ver mi perfil</ion-button
-        >
+        <ion-button (click)="navegar('/cliente/perfil')" expand="block" shape="round" fill="solid">
+          Ver mi perfil</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Ir a inicio</ion-button
-        >
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
         <ion-button expand="block" shape="round" fill="solid">
-          Ver el menú</ion-button
-        >
+          Ver el menú</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Ver mi pedido</ion-button
-        >
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi pedido</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Chat con mi mozo</ion-button
-        >
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Chat con mi mozo</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/cliente/juegos')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Juegos</ion-button
-        >
+        <ion-button (click)="navegar('/cliente/juegos')" expand="block" shape="round" fill="solid">Juegos</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('cliente/opiniones')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Opiniones</ion-button
-        >
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round"
+          fill="solid">Opiniones</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="cerrarSesion()"
-          expand="block"
-          shape="round"
-          fill="outline"
-          color="danger"
-          >Cerrar sesión</ion-button
-        >
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
+          sesión</ion-button>
       </ion-menu-toggle>
     </div>
   </ion-content>

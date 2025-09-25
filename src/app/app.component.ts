@@ -9,7 +9,7 @@ import { SplashComponent } from './components/splash/splash.component';
   imports: [IonApp, IonRouterOutlet, SplashComponent],
 })
 export class AppComponent {
-  showSplashComponent = false;
+  showSplashComponent = true;
 
   constructor() {
     this.configureStatusBar();
