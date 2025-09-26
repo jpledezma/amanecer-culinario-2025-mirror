@@ -54,6 +54,26 @@ export class DbService {
     return data as Opinion[];
   }
 
+  async obtenerPlatos(): Promise<Plato[]> {
+    const { data, error } = await this.supabase.from('platos').select('*');
+
+    if (error) {
+      return [];
+    }
+
+    return data as Plato[];
+  }
+
+  async obtenerBebidas(): Promise<Bebida[]> {
+    const { data, error } = await this.supabase.from('bebidas').select('*');
+
+    if (error) {
+      return [];
+    }
+
+    return data as Bebida[];
+  }
+
   async agregarOpinion(opinion: Opinion): Promise<{ error: any }> {
     const { error } = await this.supabase.from('opiniones').insert([opinion]);
     return { error };
