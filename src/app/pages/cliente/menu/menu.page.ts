@@ -8,7 +8,6 @@ import {
   IonToolbar,
   IonButton,
   IonIcon,
-  IonButtons,
 } from '@ionic/angular/standalone';
 import { DbService } from 'src/app/services/db';
 import { Plato } from 'src/app/interfaces/plato';
@@ -20,7 +19,6 @@ import { Bebida } from 'src/app/interfaces/bebida';
   styleUrls: ['./menu.page.scss'],
   standalone: true,
   imports: [
-    IonButtons,
     IonButton,
     CommonModule,
     IonContent,
