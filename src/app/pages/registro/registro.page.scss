@@ -2,7 +2,7 @@ ion-card {
   padding: 26px 30px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
   margin-bottom: auto;
   border-radius: 10px;
 }
@@ -15,6 +15,7 @@ ion-card {
   h1 {
     font-size: 24px;
     color: var(--ion-color-light);
+    margin: 10px;
   }
   img {
     width: 80px;
@@ -29,7 +30,7 @@ ion-card {
 form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 15px;
 }
 
 .foto-cargada {
@@ -39,4 +40,9 @@ form {
   text-align: center;
   padding: 0;
   margin: 0;
+}
+
+.input-wrapper {
+  display: flex;
+  gap: 10px;
 }
