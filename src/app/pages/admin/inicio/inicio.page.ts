@@ -24,4 +24,8 @@ export class InicioAdminPage {
   abrirFormEmpleado() {
     this.comunicacionService.setFormEmpleadoAbierto(true);
   }
+
+  abrirFormMesa() {
+    this.comunicacionService.setFormMesa(true);
+  }
 }
