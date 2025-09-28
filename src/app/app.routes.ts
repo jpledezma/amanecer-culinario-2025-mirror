@@ -70,6 +70,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'menu',
+        loadComponent: () =>
+          import('./pages/cliente/menu/menu.page').then((m) => m.MenuPage),
+      },
+      {
         path: 'opiniones',
         loadComponent: () =>
           import('./pages/cliente/opiniones/opiniones.page').then(

@@ -8,6 +8,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
 
   const routes: Record<string, string> = {
     dueño: 'admin',
+    supervisor: 'admin',
     bartender: 'bartender',
     maitre: 'maitre',
     cocinero: 'cocinero',
