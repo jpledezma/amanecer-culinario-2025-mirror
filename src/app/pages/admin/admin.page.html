@@ -72,3 +72,21 @@
 
   </ng-template>
 </ion-modal>
+<ion-modal [isOpen]="this.comunicacionService.getFormMesa()">
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Agregar Mesa</ion-title>
+        <ion-button (click)="cerrarForMesa()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-agregar-mesa></app-agregar-mesa>
+      </div>
+    </ion-content>
+
+  </ng-template>
+</ion-modal>

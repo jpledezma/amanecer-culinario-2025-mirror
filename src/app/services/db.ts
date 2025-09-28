@@ -3,6 +3,7 @@ import { AuthService } from './auth';
 import { SupabaseClient } from '@supabase/supabase-js';
 import { Plato } from '../interfaces/plato';
 import { Bebida } from '../interfaces/bebida';
+import { Mesa } from '../interfaces/mesa';
 import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
 
@@ -41,6 +42,11 @@ export class DbService {
     return error;
   }
 
+  async agregarMesa(mesa: Mesa) {
+    const { error } = await this.supabase.from('mesas').insert([mesa]);
+    return error;
+  }
+
   async obtenerOpiniones(): Promise<Opinion[]> {
     const { data, error } = await this.supabase
       .from('opiniones')
@@ -68,6 +74,13 @@ export class DbService {
       },
     ]);
     return error;
+  }
+
+  async buscarMesaPorNombre(NumeroMesa: number) {
+    return await this.supabase
+      .from('mesas')
+      .select('numero')
+      .eq('numero', NumeroMesa);
   }
 
   async traerClientes(): Promise<{ data: Cliente[] | null; error: any }> {

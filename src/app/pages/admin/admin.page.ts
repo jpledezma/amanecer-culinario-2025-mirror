@@ -8,13 +8,19 @@ import { AgregarEmpleadoComponent } from 'src/app/components/forms/agregar-emple
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import { AgregarMesaComponent } from 'src/app/components/forms/agregar-mesa/agregar-mesa.component';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.page.html',
   styleUrls: ['./admin.page.scss'],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, IonicModule, AgregarEmpleadoComponent],
+  imports: [
+    CommonModule,
+    IonicModule,
+    AgregarEmpleadoComponent,
+    AgregarMesaComponent,
+  ],
 })
 export class AdminPage {
   auth = inject(AuthService);
@@ -39,5 +45,11 @@ export class AdminPage {
 
   cerrarSesion() {
     this.auth.cerrarSesion();
+  }
+  abrirFormMesa() {
+    this.comunicacionService.setFormMesa(true);
+  }
+  cerrarForMesa() {
+    this.comunicacionService.setFormMesa(false);
   }
 }

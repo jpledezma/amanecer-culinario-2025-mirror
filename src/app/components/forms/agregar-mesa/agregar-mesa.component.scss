@@ -1,0 +1,60 @@
+.form-container {
+  background-color: #1c1c1c;
+  padding: 20px;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.form-title {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+
+.icono {
+  color: #ff6600; // naranja como en tu captura
+}
+
+ion-input {
+  margin-bottom: 15px;
+  --background: #2a2a2a;
+  --color: white;
+  --placeholder-color: #bbb;
+  --highlight-color-focused: #ff6600;
+  --border-color: #ff6600;
+}
+
+.fotos-container {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px 0;
+}
+
+.foto {
+  width: 30%;
+  height: 80px;
+  border: 1px dashed #ff6600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.btn-agregar {
+  --background: #ff6600;
+  --border-radius: 20px;
+  font-weight: bold;
+}
+.form-container {
+  max-height: 100%;
+  overflow-y: auto;
+}
