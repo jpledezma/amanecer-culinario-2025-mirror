@@ -21,6 +21,8 @@ import { Foto } from 'src/app/interfaces/foto';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { StorageService } from 'src/app/services/storage';
 import { UiService } from 'src/app/services/ui';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
+import { DbService } from 'src/app/services/db';
 
 @Component({
   selector: 'app-registro',
@@ -41,6 +43,8 @@ export class RegistroPage {
   storageService = inject(StorageService);
   router = inject(Router);
   uiService = inject(UiService);
+  dbService = inject(DbService);
+  pushNotifications = inject(PushNotificationsService);
 
   registroFallido = false;
   msjRegistroFallido = '';
@@ -197,6 +201,7 @@ export class RegistroPage {
       return;
     }
 
+    this.enviarNotificaciones();
     this.uiService.mostrarToast(
       'Se registró correctamente. En espera de ser aprobado'
     );
@@ -214,5 +219,23 @@ export class RegistroPage {
         return { passwordsDoNotMatch: true };
       }
     };
+  }
+
+  async enviarNotificaciones() {
+    const { data, error } = await this.dbService.buscarTokensSupervisores();
+    if (error || !data) {
+      return;
+    }
+
+    for (const supervisor of data) {
+      if (supervisor.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: '¡Nuevo cliente registrado!',
+          cuerpo:
+            'Se registró un nuevo cliente. Está en la lista de espera para ser aprobado',
+          tokenDispositivo: supervisor.token_push,
+        });
+      }
+    }
   }
 }
