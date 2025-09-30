@@ -132,7 +132,7 @@ export class AuthService {
     const { error } = await this.supabase
       .from('usuarios')
       .update({ token_push: tokenPush })
-      .eq('email', this.userDB()!.email);
+      .eq('email', this.userDB()?.email);
 
     return error;
   }
@@ -141,7 +141,7 @@ export class AuthService {
     const { error } = await this.supabase
       .from('usuarios')
       .update({ token_push: null })
-      .eq('email', this.userDB()!.email);
+      .eq('email', this.userDB()?.email);
 
     return error;
   }
