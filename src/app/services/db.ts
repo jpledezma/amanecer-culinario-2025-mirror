@@ -122,4 +122,13 @@ export class DbService {
 
     return error;
   }
+
+  async buscarTokensSupervisores() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .or('perfil.eq."dueño",perfil.eq."supervisor"');
+
+    return { data, error };
+  }
 }

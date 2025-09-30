@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashComponent } from './components/splash/splash.component';
+import { PushNotificationsService } from './services/push-notifications';
 
 @Component({
   selector: 'app-root',
@@ -10,11 +11,13 @@ import { SplashComponent } from './components/splash/splash.component';
 })
 export class AppComponent {
   showSplashComponent = true;
+  pushNotificationService = inject(PushNotificationsService);
 
   constructor() {
     this.configureStatusBar();
     setTimeout(() => {
       this.showSplashComponent = false;
+      this.pushNotificationService.registrarNotificaciones();
     }, 4000);
   }
 
