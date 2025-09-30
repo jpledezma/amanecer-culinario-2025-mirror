@@ -30,6 +30,7 @@ import {
 } from '@angular/forms';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { UiService } from 'src/app/services/ui';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
 
 @Component({
   selector: 'app-login',
@@ -66,6 +67,7 @@ export class LoginPage {
   authService = inject(AuthService);
   router = inject(Router);
   uiService = inject(UiService);
+  pushNotifications = inject(PushNotificationsService);
 
   rolSeleccionado: number | null = null;
   loginInvalido = false;
@@ -153,6 +155,7 @@ export class LoginPage {
       return;
     }
 
+    this.authService.registrarTokenPush(this.pushNotifications.token);
     this.router.navigateByUrl('/');
     this.form.reset();
   }

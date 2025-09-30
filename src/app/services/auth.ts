@@ -1,13 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
+import { Usuario } from '../interfaces/usuario';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   supabase: SupabaseClient;
-  userDB = signal<any | null>(null);
+  userDB = signal<Usuario | null>(null);
   router = inject(Router);
 
   constructor() {
@@ -121,8 +122,27 @@ export class AuthService {
   }
 
   async cerrarSesion() {
+    await this.removerTokenPush();
     await this.supabase.auth.signOut();
     this.userDB.set(null);
     this.router.navigateByUrl('/');
+  }
+
+  async registrarTokenPush(tokenPush: string | null) {
+    const { error } = await this.supabase
+      .from('usuarios')
+      .update({ token_push: tokenPush })
+      .eq('email', this.userDB()!.email);
+
+    return error;
+  }
+
+  async removerTokenPush() {
+    const { error } = await this.supabase
+      .from('usuarios')
+      .update({ token_push: null })
+      .eq('email', this.userDB()!.email);
+
+    return error;
   }
 }
