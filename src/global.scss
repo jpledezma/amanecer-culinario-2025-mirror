@@ -58,3 +58,19 @@ ion-toast::part(message) {
   font-weight: 600;
   font-size: 15px;
 }
+
+ion-action-sheet.danger {
+  .action-sheet-title {
+    font-size: 18px;
+    color: var(--ion-color-danger);
+    border-color: var(--ion-color-danger);
+  }
+}
+
+ion-action-sheet.success {
+  .action-sheet-title {
+    font-size: 18px;
+    color: var(--ion-color-success);
+    border-color: var(--ion-color-success);
+  }
+}
