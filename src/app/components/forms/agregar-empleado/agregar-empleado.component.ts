@@ -53,7 +53,6 @@ import { UiService } from 'src/app/services/ui';
 })
 export class AgregarEmpleadoComponent implements OnDestroy {
   form: FormGroup;
-  cerrarForm = output<void>();
 
   comunicacionService = inject(ComunicacionComponentesService);
   storageService = inject(StorageService);
@@ -148,6 +147,7 @@ export class AgregarEmpleadoComponent implements OnDestroy {
       });
 
       if (errorAuth) {
+        this.uiService.mostrarToast('Error al registrar el empleado!', 'error');
         console.error('Error auth al crear empleado:', errorAuth);
         this.mostrarSpinner = false;
         return;
@@ -166,6 +166,7 @@ export class AgregarEmpleadoComponent implements OnDestroy {
         });
 
       if (errorDB) {
+        this.uiService.mostrarToast('Error al registrar el empleado!', 'error');
         console.error('Error DB al crear empleado:', errorDB);
         this.mostrarSpinner = false;
         return;
@@ -182,10 +183,12 @@ export class AgregarEmpleadoComponent implements OnDestroy {
         });
       }
     } catch (e) {
+      this.uiService.mostrarToast('Error al registrar el empleado!', 'error');
       console.error('Error inesperado al registrar empleado:', e);
     }
 
+    this.uiService.mostrarToast('Empleado agregado con éxito!', 'exito');
     this.mostrarSpinner = false;
-    this.cerrarForm.emit();
+    this.comunicacionService.setFormEmpleadoAbierto(false);
   }
 }

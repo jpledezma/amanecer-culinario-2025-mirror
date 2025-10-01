@@ -103,6 +103,22 @@ export class DbService {
       .eq('numero', NumeroMesa);
   }
 
+  async agregarPedido(
+    userId: string,
+    solicitado: { pedido: string[] },
+    total: number
+  ) {
+    const { error } = await this.supabase.from('pedidos').insert([
+      {
+        id: userId,
+        pedido: solicitado.pedido,
+        total: total,
+        estado: 'Pendiente',
+      },
+    ]);
+    return error;
+  }
+
   async traerClientes(): Promise<{ data: Cliente[] | null; error: any }> {
     const { data, error } = await this.supabase
       .from('usuarios')
