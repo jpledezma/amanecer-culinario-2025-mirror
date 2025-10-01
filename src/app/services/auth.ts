@@ -32,6 +32,10 @@ export class AuthService {
     this.userDB.set(res.data);
   }
 
+  get userId(): string | null {
+    return this.userDB()?.id ?? null;
+  }
+
   async checkSession() {
     const sessionInfo = await this.supabase.auth.getSession();
     const session = sessionInfo.data.session;
