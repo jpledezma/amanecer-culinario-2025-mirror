@@ -24,4 +24,8 @@ export class InicioMaitrePage {
   abrirFormCliente() {
     this.comunicacionService.setFormClienteAbierto(true);
   }
+
+  abrirFormVerMesa() {
+    this.comunicacionService.setFormVerMesaAbierto(true);
+  }
 }

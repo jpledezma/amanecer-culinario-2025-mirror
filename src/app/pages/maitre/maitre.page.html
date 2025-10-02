@@ -27,7 +27,7 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mesas</ion-button>
+        <ion-button (click)="abrirFormVerMesa()" expand="block" shape="round" fill="solid">Ver mesas</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -70,6 +70,25 @@
     <ion-content class="ion-padding">
       <div class="form-wrapper">
         <app-agregar-cliente (cerrarForm)="this.cerrarFormCliente()"></app-agregar-cliente>
+      </div>
+    </ion-content>
+
+  </ng-template>
+</ion-modal>
+<!-- Formulario ver mesas -->
+<ion-modal [isOpen]="this.comunicacionService.getFormVerMesaAbierto()">
+  <ng-template>
+
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Ver mesas</ion-title>
+        <ion-button (click)="cerrarFormVerMesa()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-ver-mesas (cerrarForm)="this.cerrarFormVerMesa()"></app-ver-mesas>
       </div>
     </ion-content>
 
