@@ -28,3 +28,8 @@
   background-size: cover;
   background-position: 50% 10%;
 }
+
+.lista-espera::before {
+  background-image: url(../../../../assets/images/lista_espera.jpg);
+  filter: brightness(0.6);
+}

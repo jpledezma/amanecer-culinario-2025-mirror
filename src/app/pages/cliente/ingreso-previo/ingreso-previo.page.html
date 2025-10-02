@@ -1,0 +1,20 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="items">
+    <button class="item-contenido ver-perfil">
+      <h2>Ingresar a la lista de espera</h2>
+    </button>
+
+    <button
+      (click)="navegar('/cliente/opiniones')"
+      class="item-contenido ver-opiniones"
+    >
+      <h2>Ver las opiniones</h2>
+    </button>
+  </div>
+</ion-content>

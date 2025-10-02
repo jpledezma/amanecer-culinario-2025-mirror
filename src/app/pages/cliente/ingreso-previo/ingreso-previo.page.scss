@@ -1,0 +1,12 @@
+
+
+.ver-opiniones::before {
+  background-image: url(../../../../assets/images/encuestas.webp);
+  filter: brightness(0.6);
+}
+.menu-buttons {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}

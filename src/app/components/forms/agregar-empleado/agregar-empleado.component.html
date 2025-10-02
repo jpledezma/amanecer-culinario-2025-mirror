@@ -3,19 +3,72 @@
     <ion-icon name="person-add" size="large" color="primary"></ion-icon>
   </div>
 
-  <form [formGroup]="this.form">
-
-    <ion-input formControlName="nombre" label="Nombre:" fill="outline" required></ion-input>
-    <ion-input formControlName="apellido" label="Apellido:" fill="outline" required></ion-input>
-    <ion-input formControlName="edad" label="Edad:" fill="outline" type="number" required></ion-input>
-    <ion-input formControlName="dni" label="DNI:" fill="outline" type="number" required></ion-input>
-    <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" labelPlacement="floating"
-      required></ion-input>
-    <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
-      required>
+  <form [formGroup]="form">
+    <ion-input
+      formControlName="nombre"
+      label="Nombre:"
+      fill="outline"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="apellido"
+      label="Apellido:"
+      fill="outline"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="edad"
+      label="Edad:"
+      fill="outline"
+      type="number"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="dni"
+      label="DNI:"
+      fill="outline"
+      type="number"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="cuil"
+      label="Cuil:"
+      fill="outline"
+      type="text"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="correo"
+      label="Correo electrónico:"
+      fill="outline"
+      required
+    ></ion-input>
+    <ion-input
+      formControlName="contraseña"
+      label="Contraseña:"
+      fill="outline"
+      type="password"
+      [clearOnEdit]="false"
+      required
+    >
       <ion-input-password-toggle slot="end"></ion-input-password-toggle>
     </ion-input>
 
+    <!-- Foto -->
+    <div
+      class="foto-container"
+      (click)="mostrarActionSheet()"
+      [style.border-width]="!foto.urlFoto ? '1px' : '0'"
+    >
+      <ng-container *ngIf="!foto.urlFoto; else fotoPreview">
+        <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+      </ng-container>
+      <ng-template #fotoPreview>
+        <img [src]="foto.urlFoto" alt="Foto del empleado" />
+      </ng-template>
+    </div>
+
+    <!-- Selector de cargo -->
     <ion-accordion-group>
       <ion-accordion value="first">
         <ion-item slot="header" class="selector-header">
@@ -24,9 +77,9 @@
         <div slot="content">
           <ion-list>
             <ion-radio-group (ionChange)="seleccionarCargo($event)">
-              @for (cargo of this.cargos; track $index) {
+              @for (cargo of cargos; track $index) {
               <ion-item>
-                <ion-radio [value]="cargo.perfil">{{cargo.nombre}}</ion-radio>
+                <ion-radio [value]="cargo.perfil">{{ cargo.nombre }}</ion-radio>
               </ion-item>
               }
             </ion-radio-group>
@@ -35,13 +88,20 @@
       </ion-accordion>
     </ion-accordion-group>
 
-    <ion-button type="button" (click)="registrarEmpleado()" expand="block" fill="solid" shape="round" color="primary"
-      [disabled]="!this.form.valid || this.cargoSeleccionado === ''">
+    <ion-button
+      type="button"
+      (click)="registrarEmpleado()"
+      expand="block"
+      fill="solid"
+      shape="round"
+      color="primary"
+      [disabled]="!form.valid || cargoSeleccionado === '' || !foto.urlFoto"
+    >
       Registrar empleado
     </ion-button>
   </form>
 </ion-card>
 
-@if (this.mostrarSpinner) {
+@if (mostrarSpinner) {
 <app-spinner></app-spinner>
 }

@@ -110,6 +110,20 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'pedido',
+        loadComponent: () =>
+          import('./pages/cliente/pedido/pedido.page').then(
+            (m) => m.PedidoPage
+          ),
+      },
+      {
+        path: 'ingreso-previo',
+        loadComponent: () =>
+          import('./pages/cliente/ingreso-previo/ingreso-previo.page').then(
+            (m) => m.IngresoPrevioPage
+          ),
+      },
+      {
         path: 'perfil',
         loadComponent: () =>
           import('./pages/cliente/perfil/perfil.page').then(
@@ -144,6 +158,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/maitre/inicio/inicio.page').then(
             (m) => m.InicioMaitrePage
+          ),
+      },
+      {
+        path: 'lista-espera',
+        loadComponent: () =>
+          import('./pages/maitre/lista-espera/lista-espera.page').then(
+            (m) => m.ListaEsperaComponent
           ),
       },
     ],
