@@ -10,6 +10,11 @@
       <h1>Crear cuenta</h1>
     </div>
 
+    <ion-button (click)="escanearDni()" class="scan-dni" fill="clear">
+      Escanear DNI
+      <ion-icon slot="start" name="barcode-outline" size="large"></ion-icon>
+    </ion-button>
+
     <div class="form-wrapper">
       <form [formGroup]="this.form">
         <ion-input formControlName="nombre" label="Nombre:" fill="outline" required></ion-input>
