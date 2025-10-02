@@ -1,0 +1,38 @@
+.foto-container {
+  width: 120px;
+  height: 120px;
+  margin: 16px auto;
+  border: 2px dashed #ccc;
+  border-radius: 50%; // círculo
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: #f8f8f8;
+  transition: border-color 0.3s ease;
+}
+
+.foto-container:hover {
+  border-color: var(--ion-color-primary);
+}
+
+.foto-container ion-icon {
+  font-size: 2rem;
+  color: var(--ion-color-primary);
+}
+
+.foto-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; // recorta sin deformar
+  border-radius: 50%;
+}
+
+/* versión responsive: más chica en móviles */
+@media (max-width: 600px) {
+  .foto-container {
+    width: 90px;
+    height: 90px;
+  }
+}

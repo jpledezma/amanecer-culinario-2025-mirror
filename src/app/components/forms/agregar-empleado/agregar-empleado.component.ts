@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, output } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -19,15 +19,19 @@ import {
   IonLabel,
   IonIcon,
   IonInputPasswordToggle,
+  ActionSheetController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { personAdd } from 'ionicons/icons';
+import { personAdd, cameraOutline } from 'ionicons/icons';
 import { StorageService } from 'src/app/services/storage';
 import { DbService } from 'src/app/services/db';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 import { AuthService } from 'src/app/services/auth';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 import { UiService } from 'src/app/services/ui';
+import { Foto } from 'src/app/interfaces/foto';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-agregar-empleado',
@@ -36,6 +40,7 @@ import { UiService } from 'src/app/services/ui';
   imports: [
     IonAccordion,
     IonAccordionGroup,
+    CommonModule,
     IonList,
     IonItem,
     IonRadio,
@@ -59,7 +64,9 @@ export class AgregarEmpleadoComponent implements OnDestroy {
   dbService = inject(DbService);
   auth = inject(AuthService);
   uiService = inject(UiService);
+  actionSheetCtrl = inject(ActionSheetController);
 
+  foto: Foto = {};
   mostrarSpinner = false;
   cargoSeleccionado = '';
   cargos = [
@@ -70,15 +77,15 @@ export class AgregarEmpleadoComponent implements OnDestroy {
   ];
 
   constructor() {
-    addIcons({ personAdd });
+    addIcons({ personAdd, cameraOutline });
     this.form = new FormGroup({
       nombre: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$'),
       ]),
       apellido: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-ZñÑ][a-zA-ZñÑ ]*'),
+        Validators.pattern('^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$'),
       ]),
       edad: new FormControl('', [
         Validators.required,
@@ -89,6 +96,10 @@ export class AgregarEmpleadoComponent implements OnDestroy {
         Validators.required,
         Validators.min(1_000_000),
         Validators.max(99_999_999),
+      ]),
+      cuil: new FormControl('', [
+        Validators.required,
+        Validators.pattern(/^\d{11}$/),
       ]),
       correo: new FormControl('', [Validators.required, Validators.email]),
       contraseña: new FormControl('', [
@@ -118,6 +129,10 @@ export class AgregarEmpleadoComponent implements OnDestroy {
     return Number(this.form.get('dni')?.value);
   }
 
+  get cuil(): string {
+    return this.form.get('cuil')?.value;
+  }
+
   get contraseña(): string {
     return this.form.get('contraseña')?.value;
   }
@@ -135,8 +150,33 @@ export class AgregarEmpleadoComponent implements OnDestroy {
   async registrarEmpleado() {
     this.mostrarSpinner = true;
 
+    const { coincidencias, error: errorDB } =
+      await this.auth.comprobarExistencia(this.correo, this.dni);
+
+    if (errorDB) {
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast('Error inesperado', 'error');
+      return;
+    }
+
+    if (coincidencias !== 0) {
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast('El empleado ya existe', 'error');
+      return;
+    }
+
+    const { url } = await this.subirFoto();
+    if (!url) {
+      this.mostrarSpinner = false;
+      this.uiService.mostrarToast(
+        'Error al subir la foto del empleado',
+        'error'
+      );
+      return;
+    }
+
     try {
-      // 1. Guardar sesión del dueño antes de crear el empleado
+      // 1. Guardar sesión del dueño
       const { data: sessionData } = await this.auth.supabase.auth.getSession();
       const sesionDueno = sessionData.session;
 
@@ -153,7 +193,8 @@ export class AgregarEmpleadoComponent implements OnDestroy {
         return;
       }
 
-      const { error: errorDB } = await this.auth.supabase
+      // 3. Insertar en la tabla usuarios
+      const { error: errorDB2 } = await this.auth.supabase
         .from('usuarios')
         .insert({
           id: data.user!.id,
@@ -162,20 +203,22 @@ export class AgregarEmpleadoComponent implements OnDestroy {
           edad: this.edad,
           email: this.correo,
           dni: this.dni,
+          cuil: this.cuil,
           perfil: this.cargoSeleccionado,
+          url_foto: url,
         });
 
-      if (errorDB) {
+      if (errorDB2) {
         this.uiService.mostrarToast('Error al registrar el empleado!', 'error');
-        console.error('Error DB al crear empleado:', errorDB);
+        console.error('Error DB al crear empleado:', errorDB2);
         this.mostrarSpinner = false;
         return;
       }
 
-      // 3. Cerrar sesión del empleado (queda activa después del signUp)
+      // 4. Cerrar sesión del empleado
       await this.auth.supabase.auth.signOut();
 
-      // 4. Restaurar la sesión del dueño con sus tokens
+      // 5. Restaurar sesión del dueño
       if (sesionDueno) {
         await this.auth.supabase.auth.setSession({
           access_token: sesionDueno.access_token,
@@ -190,5 +233,55 @@ export class AgregarEmpleadoComponent implements OnDestroy {
     this.uiService.mostrarToast('Empleado agregado con éxito!', 'exito');
     this.mostrarSpinner = false;
     this.comunicacionService.setFormEmpleadoAbierto(false);
+  }
+
+  async mostrarActionSheet() {
+    const actionSheet = this.actionSheetCtrl.create({
+      header: 'Seleccionar origen',
+      buttons: [
+        {
+          text: 'Cámara',
+          handler: async () => {
+            await this.tomarFoto(CameraSource.Camera);
+          },
+        },
+        {
+          text: 'Álbum de fotos',
+          handler: async () => {
+            await this.tomarFoto(CameraSource.Photos);
+          },
+        },
+      ],
+    });
+    (await actionSheet).present();
+  }
+
+  async tomarFoto(origen: CameraSource) {
+    const image = await Camera.getPhoto({
+      quality: 90,
+      allowEditing: true,
+      resultType: CameraResultType.Uri,
+      source: origen,
+    });
+
+    this.foto.urlFoto = image.webPath;
+    this.foto.formato = image.format;
+  }
+
+  async subirFoto() {
+    if (!this.foto.urlFoto) {
+      return { error: 'no hay foto' };
+    }
+
+    const res = await fetch(this.foto.urlFoto);
+    const blob = await res.blob();
+    const { error, url } = await this.storageService.guardarImagen(
+      blob,
+      `${this.correo}`,
+      this.foto.formato!,
+      'fotos_usuarios'
+    );
+
+    return { error, url };
   }
 }

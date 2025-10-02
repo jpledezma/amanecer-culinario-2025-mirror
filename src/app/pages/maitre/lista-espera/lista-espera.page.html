@@ -1,0 +1,20 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>Lista de Espera</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="lista-espera-container">
+  <div *ngIf="listaEspera.length === 0" class="empty">
+    No hay usuarios en la lista de espera
+  </div>
+
+  <ion-card *ngFor="let item of listaEspera" class="lista-espera-card">
+    <ion-card-header>
+      <ion-card-title>Usuario ID: {{ item.id }}</ion-card-title>
+      <ion-card-subtitle>
+        Fecha de ingreso: {{ item.created_at | date : "short" }}
+      </ion-card-subtitle>
+    </ion-card-header>
+  </ion-card>
+</ion-content>

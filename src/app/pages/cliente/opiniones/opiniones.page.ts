@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { DbService } from 'src/app/services/db';
 import { Opinion } from 'src/app/interfaces/opinion';
 import { AgregarOpinionComponent } from 'src/app/components/forms/agregar-opinion/agregar-opinion.component';
+import { AuthService } from 'src/app/services/auth';
+import { UiService } from 'src/app/services/ui';
 import {
   IonContent,
   IonHeader,
@@ -36,6 +38,8 @@ import {
 export class OpinionesPage implements OnInit {
   db = inject(DbService);
   router = inject(Router);
+  auth = inject(AuthService);
+  ui = inject(UiService);
 
   opiniones: Opinion[] = [];
   mostrarFormOpinion = false;
@@ -43,8 +47,32 @@ export class OpinionesPage implements OnInit {
   paginaActual = 1;
   itemsPorPagina = 3;
 
+  // 🔹 Nueva propiedad: controla si puede agregar opinión
+  apto_agregar_opinion = false;
+
   async ngOnInit() {
     this.opiniones = await this.db.obtenerOpiniones();
+
+    // Chequeo el estado del usuario actual
+    const correoUsuario = this.auth.userDB()?.email;
+
+    if (correoUsuario) {
+      const { usuario, error } = await this.auth.comprobarEstadoCliente(
+        correoUsuario
+      );
+
+      if (
+        !error &&
+        usuario?.perfil === 'clienteR' &&
+        usuario.aprobado === true
+      ) {
+        this.apto_agregar_opinion = true;
+      } else {
+        this.apto_agregar_opinion = false;
+      }
+    } else {
+      this.apto_agregar_opinion = false;
+    }
   }
 
   abrirFormOpinion() {

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { DbService } from 'src/app/services/db';
 
 @Component({
   selector: 'app-inicio',
@@ -12,9 +13,14 @@ import { Router } from '@angular/router';
 })
 export class InicioClientePage {
   router = inject(Router);
+  db = inject(DbService);
   constructor() {}
 
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
+  }
+
+  agregar_lista_espera() {
+    this.db.agregarListaEspera();
   }
 }
