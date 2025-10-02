@@ -6,7 +6,6 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  IonButton,
 } from '@ionic/angular/standalone';
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
@@ -22,7 +21,6 @@ import { AuthService } from 'src/app/services/auth';
     IonTitle,
     IonToolbar,
 
-    IonButton,
     CommonModule,
     FormsModule,
   ],
