@@ -70,13 +70,9 @@ export class MenuPage implements OnInit, OnDestroy {
 
     this.iniciarCarruselFotos();
 
-    // Escuchar cambios de sesión con effect
-    effect(() => {
-      const user: User | null = this.auth.userDB();
-      if (!user) {
-        this.resetearEstado();
-      }
-    });
+    if (!this.auth.userDB) {
+      this.resetearEstado();
+    }
   }
 
   ngOnDestroy() {
