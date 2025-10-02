@@ -5,81 +5,108 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="menu-content">
-  <!-- Logo -->
-  <div class="logo-container">
-    <img src="assets/logo.png" alt="Logo" class="logo" />
-  </div>
-
-  <!-- Platos -->
-  <div class="menu-section">
-    <h2>Platos</h2>
-    <div *ngFor="let pl of PlatosPaginadas(); let i = index" class="menu-card">
-      <div class="card-left">
-        <img
-          [src]="pl.url_fotos[indexFotosPlatos[i]]"
-          alt="{{pl.nombre}}"
-          class="menu-img"
-        />
+  <div class="menu-container">
+    <!-- Platos -->
+    <div class="menu-card single-card" *ngIf="mostrarPlatos && platoActual">
+      <div
+        class="card-background"
+        [style.backgroundImage]="'url(' + fotosPlatoActual[indexFotoActual] + ')'"
+      ></div>
+      <div class="card-overlay">
+        <h2>{{ platoActual.nombre }}</h2>
+        <p>{{ platoActual.descripcion }}</p>
+        <div class="extra-info">
+          <span>⏱ {{ platoActual.tiempo_elaboracion }} min</span>
+          <span class="price">${{ platoActual.precio }}</span>
+        </div>
         <div class="carousel-controls">
-          <ion-button fill="clear" (click)="anteriorFotoPlato(i)">
+          <ion-button fill="clear" (click)="anteriorFoto()">
             <ion-icon name="arrow-back-outline"></ion-icon>
           </ion-button>
-          <ion-button fill="clear" (click)="siguienteFotoPlato(i)">
+          <ion-button fill="clear" (click)="siguienteFoto()">
             <ion-icon name="arrow-forward-outline"></ion-icon>
           </ion-button>
         </div>
-      </div>
-      <div class="card-right">
-        <h3>{{ pl.nombre }}</h3>
-        <p>{{ pl.descripcion }}</p>
-        <div class="extra-info">
-          <span>⏱ {{ pl.tiempo_elaboracion }} min</span>
-          <span class="price">${{ pl.precio }}</span>
+        <div class="cantidad-control">
+          <ion-button (click)="disminuirCantidad()">-</ion-button>
+          <span>{{ cantidadSeleccionada }}</span>
+          <ion-button (click)="aumentarCantidad()">+</ion-button>
         </div>
+        <ion-button expand="block" (click)="agregarAlPedido()">
+          Agregar a mi pedido
+        </ion-button>
       </div>
     </div>
-  </div>
 
-  <!-- Bebidas -->
-  <div class="menu-section">
-    <h2>Bebidas</h2>
-    <div *ngFor="let b of BebidasPaginadas(); let i = index" class="menu-card">
-      <div class="card-left">
-        <img
-          [src]="b.url_fotos[indexFotosBebidas[i]]"
-          alt="{{b.nombre}}"
-          class="menu-img"
-        />
+    <!-- Bebidas -->
+    <div class="menu-card single-card" *ngIf="!mostrarPlatos && bebidaActual">
+      <div
+        class="card-background"
+        [style.backgroundImage]="'url(' + fotosBebidaActual[indexFotoActual] + ')'"
+      ></div>
+      <div class="card-overlay">
+        <h2>{{ bebidaActual.nombre }}</h2>
+        <p>{{ bebidaActual.descripcion }}</p>
+        <div class="extra-info">
+          <span>⏱ {{ bebidaActual.tiempo_elaboracion }} min</span>
+          <span class="price">${{ bebidaActual.precio }}</span>
+        </div>
         <div class="carousel-controls">
-          <ion-button fill="clear" (click)="anteriorFotoBebida(i)">
+          <ion-button fill="clear" (click)="anteriorFoto()">
             <ion-icon name="arrow-back-outline"></ion-icon>
           </ion-button>
-          <ion-button fill="clear" (click)="siguienteFotoBebida(i)">
+          <ion-button fill="clear" (click)="siguienteFoto()">
             <ion-icon name="arrow-forward-outline"></ion-icon>
           </ion-button>
         </div>
+        <div class="cantidad-control">
+          <ion-button (click)="disminuirCantidad()">-</ion-button>
+          <span>{{ cantidadSeleccionada }}</span>
+          <ion-button (click)="aumentarCantidad()">+</ion-button>
+        </div>
+        <ion-button expand="block" (click)="agregarAlPedido()">
+          Agregar a mi pedido
+        </ion-button>
       </div>
-      <div class="card-right">
-        <h3>{{ b.nombre }}</h3>
-        <p>{{ b.descripcion }}</p>
-        <div class="extra-info">
-          <span>⏱ {{ b.tiempo_elaboracion }} min</span>
-          <span class="price">${{ b.precio }}</span>
+    </div>
+
+    <!-- Paginación -->
+    <div class="pagination">
+      <ion-button
+        (click)="paginaAnterior()"
+        [disabled]="mostrarPlatos && paginaActual === 1"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+      <ion-button
+        (click)="paginaSiguiente()"
+        [disabled]="!mostrarPlatos && paginaActual === totalPaginas"
+      >
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="pedido-container" *ngIf="pedido.length > 0">
+      <h3 (click)="mostrarPedido = !mostrarPedido">
+        Mi Pedido ({{ pedido.length }} ítems) ⬇
+      </h3>
+      <div *ngIf="mostrarPedido" class="pedido-items-wrapper">
+        <div *ngFor="let item of pedido" class="pedido-item">
+          <span>{{ item.nombre }} x{{ item.cantidad }}</span>
+          <span class="price">${{ item.precio * item.cantidad }}</span>
+        </div>
+        <div class="total">
+          <strong>Total: ${{ totalPedido }}</strong>
+        </div>
+        <div class="pedido-buttons">
+          <ion-button color="primary" (click)="confirmarPedido()"
+            >Confirmar Pedido</ion-button
+          >
+          <ion-button color="danger" (click)="cancelarPedido()"
+            >Cancelar Pedido</ion-button
+          >
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Paginación -->
-  <div class="pagination">
-    <ion-button *ngIf="paginaActual > 1" (click)="paginaAnterior()">
-      <ion-icon name="arrow-back-outline"></ion-icon>
-    </ion-button>
-    <ion-button
-      *ngIf="paginaActual < totalPlatos()"
-      (click)="siguientePagina()"
-    >
-      <ion-icon name="arrow-forward-outline"></ion-icon>
-    </ion-button>
-  </div>
-</ion-content>
+  </div></ion-content
+>

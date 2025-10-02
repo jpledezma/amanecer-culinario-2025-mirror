@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -12,6 +12,10 @@ import {
 import { DbService } from 'src/app/services/db';
 import { Plato } from 'src/app/interfaces/plato';
 import { Bebida } from 'src/app/interfaces/bebida';
+import { AuthService } from 'src/app/services/auth';
+import { UiService } from 'src/app/services/ui';
+import { effect } from '@angular/core';
+import { User } from '@supabase/supabase-js';
 
 @Component({
   selector: 'app-menu',
@@ -29,98 +33,226 @@ import { Bebida } from 'src/app/interfaces/bebida';
     IonIcon,
   ],
 })
-export class MenuPage implements OnInit {
-  db = inject(DbService);
+export class MenuPage implements OnInit, OnDestroy {
+  private db = inject(DbService);
+  private auth = inject(AuthService);
+  private ui = inject(UiService);
 
   platos: Plato[] = [];
   bebidas: Bebida[] = [];
 
   paginaActual = 1;
-  itemsPorPagina = 5;
+  indexFotoActual = 0;
+  cantidadSeleccionada = 1;
 
-  indexFotosPlatos: number[] = [];
-  indexFotosBebidas: number[] = [];
+  mostrarPlatos = true;
+  pedido: {
+    id: number;
+    nombre: string;
+    precio: number;
+    cantidad: number;
+    tipo: 'plato' | 'bebida';
+  }[] = [];
+
+  mostrarPedido = true;
+
+  private intervaloFotos?: any;
 
   constructor() {}
 
   async ngOnInit() {
-    const platosRaw = await this.db.obtenerPlatos();
-    const bebidasRaw = await this.db.obtenerBebidas();
+    // Cada vez que se entra al menú, resetea el estado
+    this.resetearEstado();
 
-    // Parseamos los arrays de fotos
-    this.platos = platosRaw.map((p) => ({
-      ...p,
-      url_fotos: JSON.parse(p.url_fotos),
-    }));
-    this.bebidas = bebidasRaw.map((b) => ({
-      ...b,
-      url_fotos: JSON.parse(b.url_fotos),
-    }));
+    // Cargar datos
+    this.platos = await this.db.obtenerPlatos();
+    this.bebidas = await this.db.obtenerBebidas();
 
-    // Inicializamos los índices
-    this.indexFotosPlatos = this.platos.map(() => 0);
-    this.indexFotosBebidas = this.bebidas.map(() => 0);
+    this.iniciarCarruselFotos();
 
-    // Carrusel automático
-    this.platos.forEach((_, i) => {
-      setInterval(() => {
-        this.indexFotosPlatos[i] =
-          (this.indexFotosPlatos[i] + 1) % this.platos[i].url_fotos.length;
-      }, 3000); // 3 segundos por foto
-    });
-
-    this.bebidas.forEach((_, i) => {
-      setInterval(() => {
-        this.indexFotosBebidas[i] =
-          (this.indexFotosBebidas[i] + 1) % this.bebidas[i].url_fotos.length;
-      }, 3000);
-    });
+    if (!this.auth.userDB) {
+      this.resetearEstado();
+    }
   }
 
-  PlatosPaginadas() {
-    const start = (this.paginaActual - 1) * this.itemsPorPagina;
-    return this.platos.slice(start, start + this.itemsPorPagina);
+  ngOnDestroy() {
+    this.limpiarIntervaloFotos();
   }
 
-  BebidasPaginadas() {
-    const start = (this.paginaActual - 1) * this.itemsPorPagina;
-    return this.bebidas.slice(start, start + this.itemsPorPagina);
+  private iniciarCarruselFotos() {
+    this.limpiarIntervaloFotos();
+    this.intervaloFotos = setInterval(() => {
+      this.siguienteFoto();
+    }, 3000);
   }
 
-  totalPlatos() {
-    return Math.ceil(this.platos.length / this.itemsPorPagina);
+  private limpiarIntervaloFotos() {
+    if (this.intervaloFotos) {
+      clearInterval(this.intervaloFotos);
+      this.intervaloFotos = undefined;
+    }
   }
 
-  totalBebidas() {
-    return Math.ceil(this.bebidas.length / this.itemsPorPagina);
+  private resetearEstado() {
+    this.mostrarPlatos = true;
+    this.paginaActual = 1;
+    this.indexFotoActual = 0;
+    this.cantidadSeleccionada = 1;
   }
 
-  siguientePagina() {
-    if (this.paginaActual < this.totalPlatos()) this.paginaActual++;
+  get totalPaginas() {
+    return this.mostrarPlatos ? this.platos.length : this.bebidas.length;
+  }
+
+  get platoActual(): Plato | null {
+    return this.platos.length > 0 ? this.platos[this.paginaActual - 1] : null;
+  }
+
+  get bebidaActual(): Bebida | null {
+    return this.bebidas.length > 0 ? this.bebidas[this.paginaActual - 1] : null;
+  }
+
+  get fotosPlatoActual(): string[] {
+    if (!this.platoActual) return [];
+    try {
+      return JSON.parse(this.platoActual.url_fotos);
+    } catch {
+      return [];
+    }
+  }
+
+  get fotosBebidaActual(): string[] {
+    if (!this.bebidaActual) return [];
+    try {
+      return JSON.parse(this.bebidaActual.url_fotos);
+    } catch {
+      return [];
+    }
+  }
+
+  paginaSiguiente() {
+    if (this.paginaActual < this.totalPaginas) {
+      this.paginaActual++;
+    } else if (this.mostrarPlatos && this.bebidas.length > 0) {
+      this.mostrarPlatos = false;
+      this.paginaActual = 1;
+    }
+    this.indexFotoActual = 0;
+    this.cantidadSeleccionada = 1;
   }
 
   paginaAnterior() {
-    if (this.paginaActual > 1) this.paginaActual--;
+    if (this.paginaActual > 1) {
+      this.paginaActual--;
+    } else if (!this.mostrarPlatos && this.platos.length > 0) {
+      this.mostrarPlatos = true;
+      this.paginaActual = this.platos.length;
+    }
+    this.indexFotoActual = 0;
+    this.cantidadSeleccionada = 1;
   }
 
-  // Manual (botones)
-  siguienteFotoPlato(i: number) {
-    this.indexFotosPlatos[i] =
-      (this.indexFotosPlatos[i] + 1) % this.platos[i].url_fotos.length;
+  siguienteFoto() {
+    const fotos = this.mostrarPlatos
+      ? this.fotosPlatoActual
+      : this.fotosBebidaActual;
+    if (fotos.length > 0) {
+      this.indexFotoActual = (this.indexFotoActual + 1) % fotos.length;
+    }
   }
 
-  anteriorFotoPlato(i: number) {
-    const len = this.platos[i].url_fotos.length;
-    this.indexFotosPlatos[i] = (this.indexFotosPlatos[i] - 1 + len) % len;
+  anteriorFoto() {
+    const fotos = this.mostrarPlatos
+      ? this.fotosPlatoActual
+      : this.fotosBebidaActual;
+    if (fotos.length > 0) {
+      this.indexFotoActual =
+        (this.indexFotoActual - 1 + fotos.length) % fotos.length;
+    }
   }
 
-  siguienteFotoBebida(i: number) {
-    this.indexFotosBebidas[i] =
-      (this.indexFotosBebidas[i] + 1) % this.bebidas[i].url_fotos.length;
+  aumentarCantidad() {
+    this.cantidadSeleccionada++;
   }
 
-  anteriorFotoBebida(i: number) {
-    const len = this.bebidas[i].url_fotos.length;
-    this.indexFotosBebidas[i] = (this.indexFotosBebidas[i] - 1 + len) % len;
+  disminuirCantidad() {
+    if (this.cantidadSeleccionada > 1) {
+      this.cantidadSeleccionada--;
+    }
+  }
+
+  agregarAlPedido() {
+    const item = this.mostrarPlatos ? this.platoActual : this.bebidaActual;
+    if (!item) return;
+
+    const tipo: 'plato' | 'bebida' = this.mostrarPlatos ? 'plato' : 'bebida';
+
+    const index = this.pedido.findIndex(
+      (p) => p.id === item.id && p.tipo === tipo
+    );
+    if (index >= 0) {
+      this.pedido[index].cantidad += this.cantidadSeleccionada;
+    } else {
+      this.pedido.push({
+        id: item.id!,
+        nombre: item.nombre,
+        precio: item.precio,
+        cantidad: this.cantidadSeleccionada,
+        tipo,
+      });
+    }
+
+    this.cantidadSeleccionada = 1;
+    this.mostrarPedido = true;
+  }
+
+  cerrarPedido() {
+    this.mostrarPedido = false;
+  }
+
+  async confirmarPedido() {
+    if (this.pedido.length === 0) return;
+
+    const userId = this.auth.userId;
+    if (!userId) {
+      this.ui.mostrarToast('Usuario no logueado', 'error');
+      return;
+    }
+
+    const pedidoParaEnviar = {
+      pedido: this.pedido.map(
+        (item) =>
+          `${item.cantidad} x ${item.nombre} (${item.tipo}) x ${item.precio}`
+      ),
+    };
+
+    const error = await this.db.agregarPedido(
+      userId,
+      pedidoParaEnviar,
+      this.totalPedido
+    );
+
+    if (error) {
+      this.ui.mostrarToast('Error al agregar el pedido', 'error');
+    } else {
+      this.ui.mostrarToast(
+        'Su pedido fue agregado correctamente. Se encuentra en lista de espera',
+        'exito'
+      );
+      this.pedido = [];
+      this.mostrarPedido = false;
+    }
+  }
+
+  cancelarPedido() {
+    this.pedido = [];
+    this.mostrarPedido = false;
+  }
+
+  get totalPedido() {
+    return this.pedido.reduce(
+      (acc, item) => acc + item.precio * item.cantidad,
+      0
+    );
   }
 }

@@ -16,11 +16,14 @@ import {
 } from '@angular/forms';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { addIcons } from 'ionicons';
-import { cameraOutline } from 'ionicons/icons';
+import { cameraOutline, barcodeOutline } from 'ionicons/icons';
 import { Foto } from 'src/app/interfaces/foto';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { StorageService } from 'src/app/services/storage';
 import { UiService } from 'src/app/services/ui';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
+import { DbService } from 'src/app/services/db';
+import { ScanService } from 'src/app/services/scan';
 
 @Component({
   selector: 'app-registro',
@@ -41,6 +44,9 @@ export class RegistroPage {
   storageService = inject(StorageService);
   router = inject(Router);
   uiService = inject(UiService);
+  dbService = inject(DbService);
+  pushNotifications = inject(PushNotificationsService);
+  scanService = inject(ScanService);
 
   registroFallido = false;
   msjRegistroFallido = '';
@@ -50,7 +56,7 @@ export class RegistroPage {
   form: FormGroup;
 
   constructor() {
-    addIcons({ cameraOutline });
+    addIcons({ cameraOutline, barcodeOutline });
 
     const controlContraseña = new FormControl('', [
       Validators.required,
@@ -197,6 +203,7 @@ export class RegistroPage {
       return;
     }
 
+    this.enviarNotificaciones();
     this.uiService.mostrarToast(
       'Se registró correctamente. En espera de ser aprobado'
     );
@@ -214,5 +221,49 @@ export class RegistroPage {
         return { passwordsDoNotMatch: true };
       }
     };
+  }
+
+  async enviarNotificaciones() {
+    const { data, error } = await this.dbService.buscarTokensSupervisores();
+    if (error || !data) {
+      return;
+    }
+
+    for (const supervisor of data) {
+      if (supervisor.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: '¡Nuevo cliente registrado!',
+          cuerpo:
+            'Se registró un nuevo cliente. Está en la lista de espera para ser aprobado',
+          tokenDispositivo: supervisor.token_push,
+        });
+      }
+    }
+  }
+
+  async escanearDni() {
+    const datosDni = await this.scanService.escanearDni();
+    if (!datosDni) return;
+
+    const edad = this.calcularEdad(datosDni.fechaNacimiento);
+    this.form.controls['nombre'].setValue(datosDni.nombre);
+    this.form.controls['apellido'].setValue(datosDni.apellido);
+    this.form.controls['edad'].setValue(edad);
+    this.form.controls['dni'].setValue(datosDni.numeroDni);
+  }
+
+  calcularEdad(fechaNacimiento: string): number {
+    const fechaSeparada = fechaNacimiento.split('/');
+    const fechaFormateada = [
+      fechaSeparada[2],
+      fechaSeparada[1],
+      fechaSeparada[0],
+    ].join('-');
+
+    const fechaActual = new Date();
+    const edad_ms = fechaActual.getTime() - new Date(fechaFormateada).getTime();
+    const edad = edad_ms / 1000 / 60 / 60 / 24 / 365;
+
+    return Math.floor(edad);
   }
 }

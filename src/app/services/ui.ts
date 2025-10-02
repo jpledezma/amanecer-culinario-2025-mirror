@@ -26,4 +26,25 @@ export class UiService {
 
     await toast.present();
   }
+
+  async mostrarActionSheetAceptarCancelar(header: string, cssClass?: string) {
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: header,
+      cssClass: cssClass,
+      buttons: [
+        {
+          text: 'Aceptar',
+          data: true,
+        },
+        {
+          text: 'Cancelar',
+          data: false,
+        },
+      ],
+    });
+
+    await actionSheet.present();
+    const { data } = await actionSheet.onDidDismiss();
+    return data;
+  }
 }

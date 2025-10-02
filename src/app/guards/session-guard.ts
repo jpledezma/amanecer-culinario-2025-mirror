@@ -22,7 +22,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
 
   const userDB = authService.userDB();
   // console.log(userDB);
-  const perfil = userDB.perfil;
+  const perfil = userDB!.perfil;
 
   router.navigateByUrl(routes[perfil]);
   return false;

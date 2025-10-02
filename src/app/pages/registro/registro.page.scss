@@ -10,7 +10,7 @@ ion-card {
 .titulo {
   width: 100%;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
   h1 {
     font-size: 24px;
@@ -18,7 +18,7 @@ ion-card {
     margin: 10px;
   }
   img {
-    width: 80px;
+    width: 60px;
     border-radius: 50%;
   }
 }
@@ -45,4 +45,9 @@ form {
 .input-wrapper {
   display: flex;
   gap: 10px;
+}
+
+.scan-dni {
+  width: fit-content;
+  margin: 10px auto;
 }

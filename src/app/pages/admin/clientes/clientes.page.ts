@@ -130,4 +130,26 @@ export class ClientesPage implements OnInit {
     this.uiService.mostrarToast('Se aceptó al cliente', 'exito');
     this.mostrarSpinner = false;
   }
+
+  async preguntarRechazar(cliente: Cliente) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea rechazar al cliente?',
+      'danger'
+    );
+
+    if (respuesta === true) {
+      this.rechazarCliente(cliente);
+    }
+  }
+
+  async preguntarAprobar(cliente: Cliente) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea aprobar al cliente?',
+      'success'
+    );
+
+    if (respuesta === true) {
+      this.aprobarCliente(cliente);
+    }
+  }
 }

@@ -1,4 +1,4 @@
-package io.ionic.starter;
+package io.amanecer_culinario.app;
 
 import com.getcapacitor.BridgeActivity;
 

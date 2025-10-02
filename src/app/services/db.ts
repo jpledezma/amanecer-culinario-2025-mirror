@@ -6,6 +6,7 @@ import { Bebida } from '../interfaces/bebida';
 import { Mesa } from '../interfaces/mesa';
 import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
+import { UiService } from './ui';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +14,7 @@ import { Cliente } from '../interfaces/cliente';
 export class DbService {
   authService = inject(AuthService);
   supabase: SupabaseClient;
+  ui = inject(UiService);
 
   constructor() {
     this.supabase = this.authService.supabase;
@@ -103,6 +105,22 @@ export class DbService {
       .eq('numero', NumeroMesa);
   }
 
+  async agregarPedido(
+    userId: string,
+    solicitado: { pedido: string[] },
+    total: number
+  ) {
+    const { error } = await this.supabase.from('pedidos').insert([
+      {
+        id: userId,
+        pedido: solicitado.pedido,
+        total: total,
+        estado: 'Pendiente',
+      },
+    ]);
+    return error;
+  }
+
   async traerClientes(): Promise<{ data: Cliente[] | null; error: any }> {
     const { data, error } = await this.supabase
       .from('usuarios')
@@ -121,5 +139,74 @@ export class DbService {
       .eq('email', cliente.email);
 
     return error;
+  }
+
+  async buscarTokensSupervisores() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .or('perfil.eq."dueño",perfil.eq."supervisor"');
+
+    return { data, error };
+  }
+
+  async traerPedidosUsuario(userId: string) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .select('*')
+      .eq('id', userId)
+      .order('created_at', { ascending: false });
+    return { data, error };
+  }
+
+  async agregarListaEspera() {
+    const user = this.authService.userDB();
+    if (!user) {
+      this.ui.mostrarToast('Usuario no logueado', 'error');
+      return;
+    }
+
+    const { data, error: fetchError } = await this.supabase
+      .from('lista_espera')
+      .select('*')
+      .eq('id', user.id);
+
+    if (fetchError) {
+      this.ui.mostrarToast('Error al consultar la lista', 'error');
+      return;
+    }
+
+    if (data && data.length > 0) {
+      this.ui.mostrarToast('Ya estás en la lista de espera', 'info');
+      return;
+    }
+
+    // Insertamos el registro si no estaba
+    const { error: insertError } = await this.supabase
+      .from('lista_espera')
+      .insert([
+        {
+          id: user.id,
+          created_at: new Date().toISOString(),
+        },
+      ]);
+
+    if (insertError) {
+      this.ui.mostrarToast('Error al agregar a la lista de espera', 'error');
+    } else {
+      this.ui.mostrarToast(
+        'Agregado a la lista de espera correctamente',
+        'exito'
+      );
+    }
+  }
+
+  async traerListaEspera() {
+    const { data, error } = await this.supabase
+      .from('lista_espera')
+      .select('id, created_at')
+      .order('created_at', { ascending: true });
+
+    return { data, error };
   }
 }
