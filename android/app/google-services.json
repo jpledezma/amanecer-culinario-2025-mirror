@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "35861135285",
+    "project_id": "amanecer-culinario-app",
+    "storage_bucket": "amanecer-culinario-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:35861135285:android:fb1de6e2d1768da93ae3fc",
+        "android_client_info": {
+          "package_name": "io.amanecer_culinario.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmGR0V9E9mhkFSWWKBhbZtEodFZlRPWHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

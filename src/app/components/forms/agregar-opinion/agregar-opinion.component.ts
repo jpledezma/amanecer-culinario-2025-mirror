@@ -74,8 +74,8 @@ export class AgregarOpinionComponent {
 
     try {
       const opinionData = {
-        nombre: this.auth.userDB().nombre,
-        apellido: this.auth.userDB().apellido,
+        nombre: this.auth.userDB()!.nombre,
+        apellido: this.auth.userDB()!.apellido,
         ...this.form.value, // opinión y estrellas
       };
 
