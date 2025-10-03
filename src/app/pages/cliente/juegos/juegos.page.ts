@@ -7,13 +7,9 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-  IonIcon,
-  IonButton,
   IonBackButton,
   IonButtons,
   IonFooter,
-  IonMenuButton,
-  IonMenuToggle,
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -31,9 +27,6 @@ import {
     IonToolbar,
     CommonModule,
     FormsModule,
-    IonButton,
-    IonMenuButton,
-    IonMenuToggle,
   ],
 })
 export class JuegosPage implements OnInit {
