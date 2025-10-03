@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient, Session, SupabaseClient } from '@supabase/supabase-js';
 import { Router } from '@angular/router';
 import { Usuario } from '../interfaces/usuario';
 
@@ -76,10 +76,15 @@ export class AuthService {
     dni: number,
     urlFoto: string,
     desdeCliente: boolean = true,
-    perfil: string = 'clienteR'
+    perfil: string = 'clienteR',
+    cuil: number | null = null
   ) {
+    let sesionActual: Session | null = null;
+
     if (!desdeCliente) {
       // guardar la sesion actual
+      const { data: dataSesion } = await this.supabase.auth.getSession();
+      sesionActual = dataSesion.session;
     }
 
     const { data, error: errorAuth } = await this.supabase.auth.signUp({
@@ -100,16 +105,28 @@ export class AuthService {
       dni,
       url_foto: urlFoto,
       perfil,
+      cuil,
     });
 
     if (errorDB) {
+      if (sesionActual) {
+        // volver a setear la sesion del admin / maitre
+        await this.supabase.auth.setSession({
+          access_token: sesionActual?.access_token,
+          refresh_token: sesionActual?.refresh_token,
+        });
+      }
       return errorDB;
     }
 
-    if (desdeCliente) {
-      await this.cerrarSesion();
-    } else {
+    await this.supabase.auth.signOut();
+
+    if (sesionActual) {
       // volver a setear la sesion del admin / maitre
+      await this.supabase.auth.setSession({
+        access_token: sesionActual?.access_token,
+        refresh_token: sesionActual?.refresh_token,
+      });
     }
 
     return null;

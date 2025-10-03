@@ -1,38 +1,32 @@
-.foto-container {
-  width: 120px;
-  height: 120px;
-  margin: 16px auto;
-  border: 2px dashed #ccc;
-  border-radius: 50%; // círculo
+.camara {
+  height: 90px;
   display: flex;
+  justify-content: space-evenly;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  cursor: pointer;
-  background-color: #f8f8f8;
-  transition: border-color 0.3s ease;
 }
 
-.foto-container:hover {
-  border-color: var(--ion-color-primary);
-}
-
-.foto-container ion-icon {
-  font-size: 2rem;
-  color: var(--ion-color-primary);
-}
-
-.foto-container img {
-  width: 100%;
+.scan-dni,
+.foto-empleado {
+  border: 2px solid var(--ion-color-primary);
   height: 100%;
-  object-fit: cover; // recorta sin deformar
-  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 38px;
+  aspect-ratio: 1 / 1;
+  ion-icon {
+    font-size: 36px;
+  }
+  img {
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 38px;
+    border: 2px solid var(--ion-color-primary);
+  }
 }
 
-/* versión responsive: más chica en móviles */
-@media (max-width: 600px) {
-  .foto-container {
-    width: 90px;
-    height: 90px;
-  }
+.input-wrapper {
+  display: flex;
+  gap: 10px;
 }
