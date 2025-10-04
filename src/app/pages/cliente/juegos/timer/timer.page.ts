@@ -1,9 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { 
-  IonHeader, IonContent, IonToolbar, IonButtons, IonBackButton, 
-  IonTitle, IonMenuToggle, IonMenuButton, IonFooter 
-} from "@ionic/angular/standalone";
+import {
+  IonHeader,
+  IonContent,
+  IonToolbar,
+  IonButtons,
+  IonBackButton,
+  IonTitle,
+  IonFooter,
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-perfect-timing',
@@ -16,18 +21,16 @@ import {
     IonButtons,
     IonBackButton,
     IonTitle,
-    IonMenuToggle,
-    IonMenuButton,
-    IonFooter
+    IonFooter,
   ],
   templateUrl: './timer.page.html',
-  styleUrl: './timer.page.scss'
+  styleUrl: './timer.page.scss',
 })
 export class TimerPage {
   buttonIniciarCronometro = true;
   buttonDetenerCronometro = false;
   buttonReiniciarCronometro = false;
-  tiempoObtenido: string = "";
+  tiempoObtenido: string = '';
   puntuacionObtenida: number = 0;
   segundos: number = 0;
   centesimos: number = 0;
@@ -60,7 +63,7 @@ export class TimerPage {
     this.buttonIniciarCronometro = true;
     this.buttonDetenerCronometro = false;
     this.buttonReiniciarCronometro = false;
-    this.tiempoObtenido = "";
+    this.tiempoObtenido = '';
     this.puntuacionObtenida = 0;
   }
 

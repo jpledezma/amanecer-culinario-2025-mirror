@@ -16,25 +16,27 @@
       fill="outline"
       required
     ></ion-input>
-    <ion-input
-      formControlName="edad"
-      label="Edad:"
-      fill="outline"
-      type="number"
-      required
-    ></ion-input>
-    <ion-input
-      formControlName="dni"
-      label="DNI:"
-      fill="outline"
-      type="number"
-      required
-    ></ion-input>
+    <div class="input-wrapper">
+      <ion-input
+        formControlName="edad"
+        label="Edad:"
+        fill="outline"
+        type="number"
+        required
+      ></ion-input>
+      <ion-input
+        formControlName="dni"
+        label="DNI:"
+        fill="outline"
+        type="number"
+        required
+      ></ion-input>
+    </div>
     <ion-input
       formControlName="cuil"
       label="Cuil:"
       fill="outline"
-      type="text"
+      type="number"
       required
     ></ion-input>
     <ion-input
@@ -54,18 +56,23 @@
       <ion-input-password-toggle slot="end"></ion-input-password-toggle>
     </ion-input>
 
-    <!-- Foto -->
-    <div
-      class="foto-container"
-      (click)="mostrarActionSheet()"
-      [style.border-width]="!foto.urlFoto ? '1px' : '0'"
-    >
-      <ng-container *ngIf="!foto.urlFoto; else fotoPreview">
-        <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
-      </ng-container>
-      <ng-template #fotoPreview>
+    <div class="camara">
+      <!-- Foto -->
+      <div
+        class="foto-empleado"
+        (click)="tomarFoto()"
+        [style.border-width]="foto.urlFoto === undefined ? '2px' : '0'"
+      >
+        @if (!foto.urlFoto) {
+        <ion-icon name="camera-outline" color="primary"></ion-icon>
+        } @else {
         <img [src]="foto.urlFoto" alt="Foto del empleado" />
-      </ng-template>
+        }
+      </div>
+      <!-- Escanear dni -->
+      <div class="scan-dni" (click)="escanearDni()">
+        <ion-icon name="barcode-outline" color="primary"></ion-icon>
+      </div>
     </div>
 
     <!-- Selector de cargo -->
@@ -101,6 +108,10 @@
     </ion-button>
   </form>
 </ion-card>
+
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
+</ion-footer>
 
 @if (mostrarSpinner) {
 <app-spinner></app-spinner>
