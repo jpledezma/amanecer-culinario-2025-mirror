@@ -1,102 +1,135 @@
 # amanecer-culinario2025
 
-Enlaces a github de los integrantes : 
----------------------------------
+## Enlaces a github de los integrantes :
+
 [Di Nallo Diego Tomás](https://github.com/dinallodiego)
 
 [Juan Pablo Ledezma](https://github.com/jpledezma)
 
 [Aaron bernabe Lopez hoays](https://github.com/Aaronbloez)
 
+## Imagen logo:
 
+<img src="src/assets/logo.png" width="250px">
 
-Imagen logo: 
----------------------------------
-![Logo](src/assets/logo.png)
+## Splash Screen:
 
+<img src="src/assets/readme/splash.png" width="250px">
 
-Semana 1 : 
----------------------------------
-Lopez Hoays Aaron 
-Diseño del icono 
+## Formulario de login:
+
+<img src="src/assets/readme/form1.jpg" width="250px">
+
+## Formulario de registro:
+
+<img src="src/assets/readme/form2.jpg" width="250px">
+
+## Semana 1 :
+
+Lopez Hoays Aaron
+Diseño del icono
 9-9-2025
 12-9-2025
 
----------------------------------
+---
 
 Ledezma Juan Pablo
-Splash Screen 
+Splash Screen
 9-9-2025
 12-9-2025
 
----------------------------------
+---
 
 Di Nallo Diego Tomas
-Formulario de registro con validacion , cierre de sesion y  login
+Formulario de registro con validacion , cierre de sesion y login
 9-9-2025
 12-9-2025
 
+## Semana 2 :
 
-Semana 2 : 
----------------------------------
-
-Lopez Hoays Aaron 
+Lopez Hoays Aaron
 Spinners de carga , Pagina bartender y formulario agregar plato. Pagina Maitre
 13-9-2025
 19-9-2025
 
----------------------------------
+---
 
 Ledezma Juan Pablo
 Correcion del splash , Pagina cocinero y formulario agregar plato. Pagina de cliente pendiente de aprobacion , vista de encuestas previas.
 13-9-2025
 19-9-2025
 
----------------------------------
+---
+
 Di Nallo Diego Tomas
 Correccion de formulario , Pagina dueño y supervisor y formulario agregar empleado. Pagina cliente aceptado con acceso a juegos , encuestas , menu , dialogo con mozo y estado del pedido.
 13-9-2025
 19-9-2025
 
-Semana 3 :
----------------------------------
-Lopez Hoays Aaron 
-Conectar base de datos del maitre y poder sacar fotos. Agregar mesa. Agregar cliente por parte del Maitre. Conecetar base de datos de bartender 
+## Semana 3 :
+
+Lopez Hoays Aaron
+Conectar base de datos del maitre y poder sacar fotos. Agregar mesa. Agregar cliente por parte del Maitre. Conecetar base de datos de bartender
 20-9-2025
 26-9-2025
 
----------------------------------
+---
+
 Ledezma Juan Pablo
 Aceptar o descartar clientes, email de avisos y unificar estilos generales
 20-9-2025
 26-9-2025
 
----------------------------------
+---
+
 Di Nallo Diego Tomas
 Cliente anonimo (Ejercicio9). Funcionalidades del cliente registrado
 20-9-2025
 26-9-2025
 
+## Semana 4 :
 
-Semana 4 :
----------------------------------
-Lopez Hoays Aaron 
+Lopez Hoays Aaron
 Punto 4 Generar qr con la info de la mesa. Punto 10. Sala de chat del cliente con el mozo
 27-9-2025
 3-10-2025
 
----------------------------------
+---
+
 Ledezma Juan Pablo
 Punto 5 Qr dni. implementar push notifications donde sea necesario. Punto 13, 14
 27-9-2025
 3-10-2025
 
----------------------------------
+---
+
 Di Nallo Diego Tomas
-Agregar cuil y foto. Punto 9 escanear qr para el ingreso a sumarse  a la lista de espera y ver encuestas previas. Implemetar push notification al maitre. Completar menu con posibilidad de pedido y sumarlo a supa la tabla. verificar si aplica o no descuento
+Agregar cuil y foto. Punto 9 escanear qr para el ingreso a sumarse a la lista de espera y ver encuestas previas. Implemetar push notification al maitre. Completar menu con posibilidad de pedido y sumarlo a supa la tabla. verificar si aplica o no descuento
 27-9-2025
 3-10-2025
 
+## Estado al 3/10
 
-
-
+1. (Enviado para revision 🚧) Agregar un empleado
+2. (Corregido ✅) Agregar un nuevo plato
+3. (Corregido ✅) Agregar una nueva bebida
+4. (En proceso ⏳) Agregar una mesa ⏳
+5. (Enviado para revision 🚧) Crear un cliente
+6. (Enviado para revision 🚧) Ver clientes pendientes de aprobacion
+7. (Enviado para revision 🚧) Rechazar un cliente
+8. (Enviado para revision 🚧) Aprobar un cliente
+9. (Corregido ✅) Ingresar como cliente anonimo
+   9A. (En proceso ⏳) Ingreso del cliente registrado/anonimo al local
+10. (En proceso ⏳) El maitre asigna una mesa al cliente
+11. (En proceso ⏳) El cliente carga el qr de la mesa y ve el menú
+12. (En proceso ⏳) El cliente hace el pedido
+13. (En proceso ⏳) El mozo rechaza el pedido, el cliente lo modifica
+14. (En proceso ⏳) El mozo confirma el pedido y se envia a la sección correspondiente
+15. (En proceso ⏳) El cliente accede a los juegos en busca de descuentos
+16. (Para hacer 📝) La cocina recibe el pedido
+17. (Para hacer 📝) El bar recibe el pedido
+18. (Para hacer 📝) La cocina y bar avisan cuando estén listos los pedidos
+19. (Para hacer 📝) El mozo entrega el pedido
+20. (En proceso ⏳) El cliente accede a las encuesetas
+21. (Para hacer 📝) El cliente solicita la cuenta
+22. (Para hacer 📝) El mozo confirma el pago y se libera la mesa
