@@ -170,6 +170,21 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'mozo',
+    loadComponent: () =>
+      import('./pages/mozo/mozo.page').then((m) => m.MozoPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/mozo/inicio/inicio.page').then(
+            (m) => m.InicioMozoPage
+          ),
+      },
+    ],
+  },
+  {
     path: 'cliente-anonimo',
     loadComponent: () =>
       import(

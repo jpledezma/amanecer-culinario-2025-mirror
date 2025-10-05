@@ -1,0 +1,52 @@
+<ion-menu side="end" contentId="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>Menú principal</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-button fill="clear" color="danger">
+          <ion-icon name="close-outline" size="large" color="danger"></ion-icon>
+        </ion-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Menú hamburguesa -->
+  <ion-content>
+    <div class="menu-buttons">
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver pedidos</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver pagos</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
+          sesión</ion-button>
+      </ion-menu-toggle>
+    </div>
+  </ion-content>
+</ion-menu>
+
+<!-- Contenido principal -->
+<ion-content [fullscreen]="true" id="main-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title slot="start">Mozo</ion-title>
+      <ion-menu-toggle slot="end">
+        <ion-menu-button></ion-menu-button>
+      </ion-menu-toggle>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-router-outlet></ion-router-outlet>
+</ion-content>
