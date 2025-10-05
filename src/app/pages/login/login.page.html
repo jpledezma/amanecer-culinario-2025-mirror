@@ -14,7 +14,8 @@
 
     <div class="form-wrapper">
       <form [formGroup]="this.form">
-        <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" required></ion-input>
+        <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" labelPlacement="floating"
+          required></ion-input>
         <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
           required>
           <ion-input-password-toggle slot="end"></ion-input-password-toggle>

@@ -19,17 +19,14 @@
   background-image: url(../../../../assets/images/chat.webp);
   filter: brightness(0.6);
   background-size: cover;
-  background-position: 70% 60%;
+  background-position: 0% 45% !important;
 }
 
 .ver-juegos::before {
   background-image: url(../../../../assets/images/juegos.jpg);
-  filter: brightness(0.6);
-  background-size: cover;
-  background-position: 50% 10%;
+  background-position: 0% 60% !important;
 }
 
 .lista-espera::before {
-  background-image: url(../../../../assets/images/lista_espera.jpg);
-  filter: brightness(0.6);
+  background-image: url(../../../../assets/images/fila-espera.webp);
 }
