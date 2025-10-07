@@ -13,6 +13,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
     maitre: 'maitre',
     cocinero: 'cocinero',
     clienteR: 'cliente',
+    mozo: 'mozo',
   };
 
   const session = await authService.checkSession();

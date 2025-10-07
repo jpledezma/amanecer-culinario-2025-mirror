@@ -1,10 +1,21 @@
-import { inject, Injectable } from '@angular/core';
-import { PushNotifications, Token } from '@capacitor/push-notifications';
+import { inject, Injectable, computed } from '@angular/core';
+import {
+  ActionPerformed as ActionPerformedPush,
+  PushNotifications,
+  PushNotificationSchema,
+  Token,
+} from '@capacitor/push-notifications';
+import {
+  LocalNotifications,
+  ActionPerformed as ActionPerformedLocal,
+} from '@capacitor/local-notifications';
 import { AuthService } from './auth';
 import { UiService } from './ui';
 import { Notificacion } from '../interfaces/notificacion';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
+import { TipoNotificacion } from '../enums/tipo-notificacion';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +24,7 @@ export class PushNotificationsService {
   authService = inject(AuthService);
   uiService = inject(UiService);
   http = inject(HttpClient);
+  router = inject(Router);
 
   token: string | null = null;
   url = 'https://amanecer-culinario-backend.vercel.app/enviar-notificacion';
@@ -51,28 +63,64 @@ export class PushNotificationsService {
       console.log('Error on registration: ' + JSON.stringify(error));
     });
 
-    // Esto para despues
+    this.registrarEventosNotificaciones();
+  }
 
-    /*
-    // Show us the notification payload if the app is open on our device
+  async registrarEventosNotificaciones(reiniciarListeners: boolean = false) {
+    if (reiniciarListeners) {
+      await PushNotifications.removeAllListeners();
+      await LocalNotifications.removeAllListeners();
+    }
+
+    // Evento al recibir una notificacion push con la app abierta
     PushNotifications.addListener(
       'pushNotificationReceived',
-      (notification: PushNotificationSchema) => {
-        console.log('Push received: ' + JSON.stringify(notification));
-        alert('Push received: ' + JSON.stringify(notification));
+      (notificacion: PushNotificationSchema) => {
+        // crear una copia como notificacion local
+        LocalNotifications.schedule({
+          notifications: [
+            {
+              id: 0,
+              title: notificacion.title || 'Amanecer culinario',
+              body: notificacion.body || 'Notificacion recibida',
+              extra: { data: notificacion.data },
+            },
+          ],
+        });
       }
     );
 
-    // Method called when tapping on a notification
+    // Evento al tocar una notificacion push
     PushNotifications.addListener(
       'pushNotificationActionPerformed',
-      (notification: ActionPerformed) => {
-        console.log('Push action performed: ' + JSON.stringify(notification));
-        alert('Push action performed: ' + JSON.stringify(notification));
+      (accion: ActionPerformedPush) => {
+        this.manejarToqueNotificaciones(accion.notification.data.tipo);
       }
     );
 
-    */
+    // Evento al tocar una notificacion local
+    LocalNotifications.addListener(
+      'localNotificationActionPerformed',
+      (accion: ActionPerformedLocal) => {
+        this.manejarToqueNotificaciones(accion.notification.extra.data.tipo);
+      }
+    );
+  }
+
+  manejarToqueNotificaciones(tipo: TipoNotificacion) {
+    const perfil = computed(() => this.authService.userDB()?.perfil);
+
+    switch (tipo) {
+      case TipoNotificacion.NuevoClienteRegistrado:
+        this.router.navigateByUrl('/admin/clientes');
+        break;
+      case TipoNotificacion.ClienteEnListaEspera:
+        this.router.navigateByUrl('/maitre/lista-espera');
+        break;
+      case TipoNotificacion.ClienteAsignadoAMesa:
+        // recargar la pagina
+        break;
+    }
   }
 
   async enviarNotificacion(

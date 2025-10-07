@@ -1,0 +1,13 @@
+.agregar-cliente::before {
+  background-image: url(../../../../assets/images/nuevo-usuario.jpg);
+  background-position: 0% 50% !important;
+}
+
+.ver-mesas::before {
+  background-image: url(../../../../assets/images/mesas.jpg);
+  background-position: 0% 70% !important;
+}
+
+.lista-espera::before {
+  background-image: url(../../../../assets/images/fila-espera.webp);
+}

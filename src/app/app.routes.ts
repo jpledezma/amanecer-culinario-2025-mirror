@@ -54,6 +54,13 @@ export const routes: Routes = [
             (m) => m.InicioBartenderPage
           ),
       },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./pages/bartender/pedidos/pedidos.page').then(
+            (m) => m.PedidosBarPage
+          ),
+      },
     ],
   },
   {
@@ -152,6 +159,13 @@ export const routes: Routes = [
             (m) => m.InicioCocineroPage
           ),
       },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./pages/cocinero/pedidos/pedidos.page').then(
+            (m) => m.PedidosCocinaPage
+          ),
+      },
     ],
   },
   {
@@ -172,6 +186,21 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/maitre/lista-espera/lista-espera.page').then(
             (m) => m.ListaEsperaComponent
+          ),
+      },
+    ],
+  },
+  {
+    path: 'mozo',
+    loadComponent: () =>
+      import('./pages/mozo/mozo.page').then((m) => m.MozoPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/mozo/inicio/inicio.page').then(
+            (m) => m.InicioMozoPage
           ),
       },
     ],

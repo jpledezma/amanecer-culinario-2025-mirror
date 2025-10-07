@@ -24,6 +24,7 @@ import { UiService } from 'src/app/services/ui';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { DbService } from 'src/app/services/db';
 import { ScanService } from 'src/app/services/scan';
+import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 
 @Component({
   selector: 'app-registro',
@@ -236,6 +237,7 @@ export class RegistroPage {
           cuerpo:
             'Se registró un nuevo cliente. Está en la lista de espera para ser aprobado',
           tokenDispositivo: supervisor.token_push,
+          data: { tipo: TipoNotificacion.NuevoClienteRegistrado },
         });
       }
     }

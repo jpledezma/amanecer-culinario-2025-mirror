@@ -7,6 +7,7 @@ import { Mesa } from '../interfaces/mesa';
 import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
 import { UiService } from './ui';
+import { ProductosPedido } from '../interfaces/productos-pedido';
 
 @Injectable({
   providedIn: 'root',
@@ -107,15 +108,14 @@ export class DbService {
 
   async agregarPedido(
     userId: string,
-    solicitado: { pedido: string[] },
-    total: number
+    productos: ProductosPedido,
+    subtotal: number
   ) {
     const { error } = await this.supabase.from('pedidos').insert([
       {
-        id: userId,
-        pedido: solicitado.pedido,
-        total: total,
-        estado: 'Pendiente',
+        usuario_id: userId,
+        productos,
+        subtotal,
       },
     ]);
     return error;
@@ -154,7 +154,7 @@ export class DbService {
     const { data, error } = await this.supabase
       .from('pedidos')
       .select('*')
-      .eq('id', userId)
+      .eq('usuario_id', userId)
       .order('created_at', { ascending: false });
     return { data, error };
   }
@@ -228,6 +228,7 @@ export class DbService {
         .from('usuarios')
         .update({ mesa: numeroMesa })
         .eq('id', id);
+
       const { data: mesaData, error: mesaError } = await this.supabase
         .from('mesas')
         .update({ usuarioAsignado: id })
@@ -245,5 +246,44 @@ export class DbService {
       console.error('Error inesperado:', mesaError);
       return false;
     }
+  }
+
+  async traerProductosPedido(sector: 'bar' | 'cocina') {
+    const { data, error } = await this.supabase.from('pedidos').select(
+      `
+      id,
+      created_at,
+      ${sector}_listo,
+      productos->${sector}, 
+      usuario:usuarios(mesa, token_push)
+      `
+    );
+
+    return { data, error };
+  }
+
+  async completarPedido(sector: 'bar' | 'cocina', idPedido: number) {
+    let completado;
+    if (sector === 'bar') {
+      completado = { bar_listo: true };
+    } else {
+      completado = { cocina_listo: true };
+    }
+
+    const { error } = await this.supabase
+      .from('pedidos')
+      .update(completado)
+      .eq('id', idPedido);
+
+    return error;
+  }
+
+  async verEstadoPedido(id: number) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .select('cocina_listo, bar_listo, entregado, pago')
+      .eq('id', id)
+      .single();
+    return { data, error };
   }
 }
