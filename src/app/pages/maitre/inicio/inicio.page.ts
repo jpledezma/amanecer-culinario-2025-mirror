@@ -26,4 +26,8 @@ export class InicioMaitrePage implements OnInit {
   abrirFormCliente() {
     this.comunicacionService.setFormClienteAbierto(true);
   }
+
+  abrirFormVerMesa() {
+    this.comunicacionService.setFormVerMesaAbierto(true);
+  }
 }
