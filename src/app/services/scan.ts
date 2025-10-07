@@ -45,4 +45,29 @@ export class ScanService {
 
     return dni;
   }
+
+  async escanearMesa(): Promise<number | null> {
+    try {
+      // Inicia el escaneo de código QR
+      const result = await Scanner.scanBarcode({
+        hint: CapacitorBarcodeScannerTypeHint.QR_CODE,
+        scanInstructions: 'Apunta a un código QR de mesa',
+        scanButton: true,
+        scanText: 'Escanear',
+      });
+
+      // Verifica si se obtuvo contenido del código QR
+      const resultString = result.ScanResult; // esto es un string
+      const resultObj = JSON.parse(resultString); // ahora es un objeto
+      console.log(resultObj.numero); // ✅ funciona
+      console.log('Resultado del escaneo:', result);
+
+      //result = ScanResult"{\"id\":5,\"numero\":4,\"cantComensales\":4,\"tipo\":\"normal\",\"url_fotos\":\"https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/mesas/4-0\"}"format
+
+      return resultObj.numero;
+    } catch (error) {
+      console.error('Error al escanear el código QR:', error);
+      return null;
+    }
+  }
 }

@@ -16,7 +16,7 @@ export class ComunicacionComponentesService {
   getFormPlatoAbierto = computed(() => this.FormPlatoAbierto());
   getFormClienteAbierto = computed(() => this.FormClienteAbierto());
   getFormMesa = computed(() => this.FormMesa());
-  getFormVerMesaAbierto = computed(() => this.FormMesa());
+  getFormVerMesaAbierto = computed(() => this.FormVerMesaAbierto());
 
   setFormEmpleadoAbierto(valor: boolean) {
     this.FormEmpleadoAbierto.set(valor);
