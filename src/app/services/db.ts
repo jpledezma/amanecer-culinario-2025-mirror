@@ -7,6 +7,7 @@ import { Mesa } from '../interfaces/mesa';
 import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
 import { UiService } from './ui';
+import { ProductosPedido } from '../interfaces/productos-pedido';
 
 @Injectable({
   providedIn: 'root',
@@ -107,15 +108,14 @@ export class DbService {
 
   async agregarPedido(
     userId: string,
-    solicitado: { pedido: string[] },
-    total: number
+    productos: ProductosPedido,
+    subtotal: number
   ) {
     const { error } = await this.supabase.from('pedidos').insert([
       {
-        id: userId,
-        pedido: solicitado.pedido,
-        total: total,
-        estado: 'Pendiente',
+        usuario_id: userId,
+        productos,
+        subtotal,
       },
     ]);
     return error;

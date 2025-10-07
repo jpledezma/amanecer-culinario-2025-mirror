@@ -14,8 +14,9 @@ import { Plato } from 'src/app/interfaces/plato';
 import { Bebida } from 'src/app/interfaces/bebida';
 import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
-import { effect } from '@angular/core';
-import { User } from '@supabase/supabase-js';
+import { ProductosPedido } from 'src/app/interfaces/productos-pedido';
+import { addIcons } from 'ionicons';
+import { arrowForwardOutline, arrowBackOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-menu',
@@ -58,7 +59,9 @@ export class MenuPage implements OnInit, OnDestroy {
 
   private intervaloFotos?: any;
 
-  constructor() {}
+  constructor() {
+    addIcons({ arrowBackOutline, arrowForwardOutline });
+  }
 
   async ngOnInit() {
     // Cada vez que se entra al menú, resetea el estado
@@ -219,16 +222,9 @@ export class MenuPage implements OnInit, OnDestroy {
       return;
     }
 
-    const pedidoParaEnviar = {
-      pedido: this.pedido.map(
-        (item) =>
-          `${item.cantidad} x ${item.nombre} (${item.tipo}) x ${item.precio}`
-      ),
-    };
-
     const error = await this.db.agregarPedido(
       userId,
-      pedidoParaEnviar,
+      this.productos,
       this.totalPedido
     );
 
@@ -254,5 +250,30 @@ export class MenuPage implements OnInit, OnDestroy {
       (acc, item) => acc + item.precio * item.cantidad,
       0
     );
+  }
+
+  get productos(): ProductosPedido {
+    const productos: ProductosPedido = {
+      bar: [],
+      cocina: [],
+    };
+
+    for (const producto of this.pedido) {
+      if (producto.tipo === 'bebida') {
+        productos.bar.push({
+          id: producto.id,
+          nombre: producto.nombre,
+          cantidad: producto.cantidad,
+        });
+      } else if (producto.tipo === 'plato') {
+        productos.cocina.push({
+          id: producto.id,
+          nombre: producto.nombre,
+          cantidad: producto.cantidad,
+        });
+      }
+    }
+
+    return productos;
   }
 }
