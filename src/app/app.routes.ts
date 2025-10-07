@@ -54,6 +54,13 @@ export const routes: Routes = [
             (m) => m.InicioBartenderPage
           ),
       },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./pages/bartender/pedidos/pedidos.page').then(
+            (m) => m.PedidosBarPage
+          ),
+      },
     ],
   },
   {

@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="main-content">
+    <ion-text>
+      <h1>Pedidos pendientes</h1>
+    </ion-text>
+    <div class="wrapper-accordion">
+      @if (this.pedidos.length > 0) {
+      <ion-accordion-group expand="inset">
+        @for (pedido of this.pedidos; track pedido.id) {
+        <ion-accordion>
+          <ion-item slot="header" class="header-accordion">
+            <ion-label>
+              <span>Mesa {{pedido.usuario.mesa}}</span> {{pedido.created_at | date: "dd/MM/yyyy - HH:mm:ss"}}
+            </ion-label>
+          </ion-item>
+          <div class="ion-padding pedido" slot="content">
+            @for (producto of pedido.bar; track $index) {
+            <div class="producto">
+              <ion-checkbox justify="space-between" color="success">
+                {{producto.nombre}} x {{producto.cantidad}}
+              </ion-checkbox>
+            </div>
+            }
+            <ion-button (click)="completarPedido(pedido)" expand="block" fill="clear" color="success">
+              Completar pedido
+            </ion-button>
+          </div>
+        </ion-accordion>
+        }
+      </ion-accordion-group>
+      }
+      @else {
+      <ion-text color="secondary">
+        <h2>No hay pedidos pendientes</h2>
+      </ion-text>
+      }
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}
