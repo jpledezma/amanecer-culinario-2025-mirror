@@ -1,0 +1,57 @@
+.main-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  h1 {
+    padding: 10px 0;
+    text-align: center;
+  }
+}
+
+.wrapper-accordion {
+  flex-grow: 1;
+  h2 {
+    text-align: center;
+    font-size: 30px;
+    padding: 10px;
+  }
+}
+
+.header-accordion ion-label {
+  font-size: 18px;
+  padding: 6px;
+  display: flex;
+  gap: 16px;
+  span {
+    color: var(--ion-color-secondary);
+  }
+}
+
+ion-accordion.accordion-expanding ion-item[slot="header"],
+ion-accordion.accordion-expanded ion-item[slot="header"] {
+  --background: #3d311a;
+}
+
+.pedido {
+  box-sizing: border-box;
+  border: 1px solid #524020;
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+}
+
+.pedido ion-button {
+  font-size: 18px;
+  --padding-bottom: 20px;
+  --padding-top: 20px;
+}
+
+.producto:first-child ion-checkbox {
+  margin-top: 0;
+}
+
+.producto ion-checkbox {
+  --size: 26px;
+  font-size: 20px;
+  margin: 22px 0;
+}

@@ -145,6 +145,13 @@ export const routes: Routes = [
             (m) => m.InicioCocineroPage
           ),
       },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./pages/cocinero/pedidos/pedidos.page').then(
+            (m) => m.PedidosCocinaPage
+          ),
+      },
     ],
   },
   {

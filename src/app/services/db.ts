@@ -154,7 +154,7 @@ export class DbService {
     const { data, error } = await this.supabase
       .from('pedidos')
       .select('*')
-      .eq('id', userId)
+      .eq('usuario_id', userId)
       .order('created_at', { ascending: false });
     return { data, error };
   }
@@ -207,6 +207,45 @@ export class DbService {
       .select('id, created_at')
       .order('created_at', { ascending: true });
 
+    return { data, error };
+  }
+
+  async traerProductosPedido(sector: 'bar' | 'cocina') {
+    const { data, error } = await this.supabase.from('pedidos').select(
+      `
+      id,
+      created_at,
+      ${sector}_listo,
+      productos->${sector}, 
+      usuario:usuarios(mesa, token_push)
+      `
+    );
+
+    return { data, error };
+  }
+
+  async completarPedido(sector: 'bar' | 'cocina', idPedido: number) {
+    let completado;
+    if (sector === 'bar') {
+      completado = { bar_listo: true };
+    } else {
+      completado = { cocina_listo: true };
+    }
+
+    const { error } = await this.supabase
+      .from('pedidos')
+      .update(completado)
+      .eq('id', idPedido);
+
+    return error;
+  }
+
+  async verEstadoPedido(id: number) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .select('cocina_listo, bar_listo, entregado, pago')
+      .eq('id', id)
+      .single();
     return { data, error };
   }
 }
