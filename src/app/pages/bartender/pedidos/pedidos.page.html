@@ -14,9 +14,9 @@
     </ion-text>
     <div class="wrapper-accordion">
       @if (this.pedidos.length > 0) {
-      <ion-accordion-group expand="inset">
+      <ion-accordion-group (ionChange)="eventoAccordion($event)" expand="inset">
         @for (pedido of this.pedidos; track pedido.id) {
-        <ion-accordion>
+        <ion-accordion [value]="`pedido-${$index}`" [id]="`pedido-${$index}`">
           <ion-item slot="header" class="header-accordion">
             <ion-label>
               <span>Mesa {{pedido.usuario.mesa}}</span> {{pedido.created_at | date: "dd/MM/yyyy - HH:mm:ss"}}
@@ -30,8 +30,8 @@
               </ion-checkbox>
             </div>
             }
-            <ion-button (click)="completarPedido(pedido)" expand="block" fill="clear" color="success">
-              Completar pedido
+            <ion-button (click)="completarPedido(pedido)" [disabled]="!todosChecksMarcados()" expand="block"
+              fill="clear"> Completar pedido
             </ion-button>
           </div>
         </ion-accordion>

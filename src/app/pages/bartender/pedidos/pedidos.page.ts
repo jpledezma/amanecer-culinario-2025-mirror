@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   IonContent,
@@ -55,6 +55,8 @@ export class PedidosBarPage implements OnInit {
 
   mostrarSpinner = false;
   pedidos: any[] = [];
+  idAccordionSeleccionado?: string;
+  todosChecksMarcados = signal<boolean>(false);
 
   constructor() {}
 
@@ -67,6 +69,35 @@ export class PedidosBarPage implements OnInit {
   async recargarPagina(event: RefresherCustomEvent) {
     await this.cargarPedidos();
     event.target.complete();
+  }
+
+  eventoAccordion(event: CustomEvent) {
+    const tagElemento = (event.target as any).tagName;
+    if (tagElemento === 'ION-ACCORDION-GROUP') {
+      this.idAccordionSeleccionado = event.detail.value;
+    }
+
+    this.comprobarCheckboxes();
+  }
+
+  comprobarCheckboxes() {
+    if (!this.idAccordionSeleccionado) {
+      this.todosChecksMarcados.set(false);
+      return;
+    }
+
+    const checks = document.querySelectorAll(
+      `#${this.idAccordionSeleccionado} ion-checkbox`
+    );
+
+    let todosMarcados = true;
+    checks.forEach((check) => {
+      if ((check as any).checked !== true) {
+        todosMarcados = false;
+      }
+    });
+
+    this.todosChecksMarcados.set(todosMarcados);
   }
 
   async cargarPedidos() {
