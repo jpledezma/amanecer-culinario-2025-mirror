@@ -1,0 +1,11 @@
+<div class="chat">
+  @for (mensaje of this.mensajes(); track $index) {
+  <p>{{mensaje.created_at}} - {{mensaje.usuario.nombre}}: {{mensaje.mensaje}}</p>
+  }
+</div>
+
+<ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu consulta aquí" fill="solid"></ion-textarea>
+
+<ion-button (click)="enviarMensaje()" fill="outline">
+  Enviar mensaje
+</ion-button>

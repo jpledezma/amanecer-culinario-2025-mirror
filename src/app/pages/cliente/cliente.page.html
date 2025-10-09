@@ -57,7 +57,7 @@
 
       <ion-menu-toggle>
         <ion-button
-          (click)="navegar('/')"
+          (click)="abrirChatCliente()"
           expand="block"
           shape="round"
           fill="solid"
@@ -116,3 +116,27 @@
 <ion-footer>
   <ion-toolbar></ion-toolbar>
 </ion-footer>
+
+<!-- Sala de chat del cliente -->
+<ion-modal [isOpen]="this.comunicacionService.getChatClienteAbierto()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Chat de consultas</ion-title>
+        <ion-button
+          (click)="cerrarChatCliente()"
+          fill="clear"
+          color="danger"
+          slot="end"
+          >Cerrar</ion-button
+        >
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-chat-cliente></app-chat-cliente>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -8,6 +8,8 @@ import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
 import { UiService } from './ui';
 import { ProductosPedido } from '../interfaces/productos-pedido';
+import { MensajeChat } from '../interfaces/mensaje-chat';
+import { Usuario } from '../interfaces/usuario';
 
 @Injectable({
   providedIn: 'root',
@@ -247,5 +249,39 @@ export class DbService {
       .eq('id', id)
       .single();
     return { data, error };
+  }
+
+  async leerMensajesChat(): Promise<MensajeChat[]> {
+    const { data, error } = await this.supabase.from('chat').select(
+      `
+      id,
+      created_at,
+      id_usuario,
+      respuesta_id_cliente,
+      mensaje,
+      respondido,
+      usuario:usuarios(*)
+      `
+    );
+
+    return data || [];
+  }
+
+  async enviarMensajeCliente(idCliente: string, mensaje: string) {
+    const { error } = await this.supabase
+      .from('chat')
+      .insert([{ id_usuario: idCliente, mensaje: mensaje }]);
+
+    return error;
+  }
+
+  async buscarUsuario(id: string) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    return { data: data as Usuario, error };
   }
 }

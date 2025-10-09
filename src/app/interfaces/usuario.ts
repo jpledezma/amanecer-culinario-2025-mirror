@@ -10,4 +10,6 @@ export interface Usuario {
   aprobado: boolean | null;
   url_foto: string;
   token_push: string | null;
+  cuil: number | null;
+  mesa: number | null;
 }

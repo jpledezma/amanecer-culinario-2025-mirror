@@ -15,8 +15,11 @@ import {
   IonIcon,
   IonFooter,
   IonRouterOutlet,
+  IonModal,
 } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
+import { ChatClienteComponent } from 'src/app/components/chat-cliente/chat-cliente.component';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-cliente',
@@ -24,6 +27,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./cliente.page.scss'],
   standalone: true,
   imports: [
+    IonModal,
     IonFooter,
     IonIcon,
     IonButton,
@@ -36,11 +40,13 @@ import { Router } from '@angular/router';
     IonMenuToggle,
     IonMenuButton,
     IonRouterOutlet,
+    ChatClienteComponent,
   ],
 })
 export class ClientePage {
   auth = inject(AuthService);
   router = inject(Router);
+  comunicacionService = inject(ComunicacionComponentesService);
 
   constructor() {
     addIcons({ closeOutline });
@@ -52,5 +58,13 @@ export class ClientePage {
 
   cerrarSesion() {
     this.auth.cerrarSesion();
+  }
+
+  abrirChatCliente() {
+    this.comunicacionService.setChatClienteAbierto(true);
+  }
+
+  cerrarChatCliente() {
+    this.comunicacionService.setChatClienteAbierto(false);
   }
 }

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { DbService } from 'src/app/services/db';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-inicio',
@@ -14,6 +15,8 @@ import { DbService } from 'src/app/services/db';
 export class InicioClientePage {
   router = inject(Router);
   db = inject(DbService);
+  comunicacionService = inject(ComunicacionComponentesService);
+
   constructor() {}
 
   navegar(ruta: string) {
@@ -22,5 +25,9 @@ export class InicioClientePage {
 
   agregar_lista_espera() {
     this.db.agregarListaEspera();
+  }
+
+  abrirChatCliente() {
+    this.comunicacionService.setChatClienteAbierto(true);
   }
 }
