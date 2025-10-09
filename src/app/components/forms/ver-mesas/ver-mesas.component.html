@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Listado de Mesas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding ver-mesas-content">
+  <div class="mesas-wrapper">
+    <ion-card *ngFor="let mesa of mesas" class="mesa-card">
+      <ion-card-header color="warning">
+        <ion-card-title>Mesa N° {{ mesa.numero }}</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <p><strong>Tipo:</strong> {{ mesa.tipo }}</p>
+        <p><strong>Comensales:</strong> {{ mesa.cantComensales }}</p>
+
+        <!-- ✅ QR automático -->
+        <div class="qr-container">
+          <qrcode
+            [qrdata]="getMesaData(mesa)"
+            [width]="150"
+            colorDark="#ff7b00"
+            colorLight="#ffffff"
+            
+          ></qrcode>
+        </div>
+
+        <ion-button class="btn-naranja" expand="block" (click)="asignarMesa(mesa)">
+          Asignar Mesa
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

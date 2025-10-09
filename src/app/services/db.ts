@@ -127,7 +127,7 @@ export class DbService {
     const { data, error } = await this.supabase
       .from('usuarios')
       .select(
-        'created_at, nombre, apellido, dni, email, edad, aprobado, url_foto'
+        'created_at, nombre, apellido, dni, email, edad, aprobado, url_foto, mesa'
       )
       .eq('perfil', 'clienteR');
 
@@ -203,6 +203,16 @@ export class DbService {
     }
   }
 
+  async getMesas() {
+    const { data, error } = await this.supabase.from('mesas').select('*');
+
+    if (error) {
+      console.error('Error cargando mesas:', error);
+      return [];
+    }
+    return data;
+  }
+
   async traerListaEspera() {
     const { data, error } = await this.supabase
       .from('lista_espera')
@@ -210,6 +220,34 @@ export class DbService {
       .order('created_at', { ascending: true });
 
     return { data, error };
+  }
+
+  async asignarMesa(id: string, numeroMesa: number) {
+    console.log(id);
+    console.log(numeroMesa);
+    try {
+      const { data, error } = await this.supabase
+        .from('usuarios')
+        .update({ mesa: numeroMesa })
+        .eq('id', id);
+
+      const { data: mesaData, error: mesaError } = await this.supabase
+        .from('mesas')
+        .update({ usuarioAsignado: id })
+        .eq('numero', numeroMesa);
+      if (error) {
+        console.error('Error al actualizar la mesa:', error);
+        return false;
+      }
+
+      console.log('Usuario actualizado:', data);
+      console.log(id);
+      console.log('Usuario actualizado:', mesaData);
+      return true;
+    } catch (mesaError) {
+      console.error('Error inesperado:', mesaError);
+      return false;
+    }
   }
 
   async traerProductosPedido(sector: 'bar' | 'cocina') {

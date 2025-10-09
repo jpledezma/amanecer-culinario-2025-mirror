@@ -7,4 +7,5 @@ export interface Cliente {
   edad: number;
   aprobado: boolean | null;
   url_foto: string;
+  mesa: number | null;
 }

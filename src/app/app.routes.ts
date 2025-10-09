@@ -137,6 +137,13 @@ export const routes: Routes = [
             (m) => m.PerfilPage
           ),
       },
+      {
+        path: 'asignar-mesas',
+        loadComponent: () =>
+          import('./pages/cliente/asignar-mesas/asignar-mesas.component').then(
+            (m) => m.AsignarMesasPage
+          ),
+      },
     ],
   },
   {
@@ -204,5 +211,10 @@ export const routes: Routes = [
       import(
         './components/forms/cliente-anonimo/cliente-anonimo.component'
       ).then((m) => m.ClienteAnonimoComponent),
+  },
+  {
+    path: 'mozo',
+    loadComponent: () =>
+      import('../app/pages/mozo/mozo.component').then((m) => m.MozoPage),
   },
 ];
