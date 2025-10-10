@@ -1,11 +1,38 @@
-<div class="chat">
-  @for (mensaje of this.mensajes(); track $index) {
-  <p>{{mensaje.created_at}} - {{mensaje.usuario.nombre}}: {{mensaje.mensaje}}</p>
-  }
+<div class="mensajes">
+  <ion-grid>
+    @for (mensaje of this.mensajes(); track mensaje) {
+    <ion-row>
+      @if (mensaje.id_usuario === this.cliente()?.id) {
+      <ion-col offset="3" size="9" class="mensaje mensaje-cliente">
+        <p>{{ mensaje.mensaje }}</p>
+        <div class="footer-mensaje">
+          <span class="fecha">{{ mensaje.created_at | date:'dd/MM HH:mm' }}</span>
+        </div>
+      </ion-col>
+      }
+      @else {
+      <ion-col size="9" class="mensaje mensaje-mozo">
+        <div class="header-mensaje">
+          <img [src]="mensaje.usuario.url_foto" alt="">
+          <span class="nombre-usuario">
+            {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
+          </span>
+        </div>
+        <p>{{ mensaje.mensaje }}</p>
+        <div class="footer-mensaje">
+          <span class="fecha">{{ mensaje.created_at | date:'dd/MM - HH:mm' }}</span>
+        </div>
+      </ion-col>
+      }
+    </ion-row>
+    }
+  </ion-grid>
 </div>
 
-<ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu consulta aquí" fill="solid"></ion-textarea>
-
-<ion-button (click)="enviarMensaje()" fill="outline">
-  Enviar mensaje
-</ion-button>
+<div class="controles">
+  <ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu consulta aquí"></ion-textarea>
+  <ion-button shape="round" fill="outline" color="success" (click)="enviarMensaje()"
+    [disabled]="!this.mensajeParaEnviar">
+    <ion-icon slot="icon-only" name="send"></ion-icon>
+  </ion-button>
+</div>

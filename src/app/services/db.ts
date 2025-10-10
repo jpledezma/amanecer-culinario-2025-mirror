@@ -290,17 +290,40 @@ export class DbService {
   }
 
   async leerMensajesChat(): Promise<MensajeChat[]> {
-    const { data, error } = await this.supabase.from('chat').select(
-      `
-      id,
-      created_at,
-      id_usuario,
-      respuesta_id_cliente,
-      mensaje,
-      respondido,
-      usuario:usuarios(*)
-      `
-    );
+    const { data, error } = await this.supabase
+      .from('chat')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*)
+        `
+      )
+      .order('created_at', { ascending: true });
+
+    return data || [];
+  }
+
+  async leerMensajesChatCliente(id: string): Promise<MensajeChat[]> {
+    const { data, error } = await this.supabase
+      .from('chat')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*)
+        `
+      )
+      .or(`id_usuario.eq."${id}",respuesta_id_cliente.eq."${id}"`)
+      .order('created_at', { ascending: true });
 
     return data || [];
   }
@@ -321,5 +344,14 @@ export class DbService {
       .single();
 
     return { data: data as Usuario, error };
+  }
+
+  async buscarTokensMozos() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'mozo');
+
+    return { data, error };
   }
 }
