@@ -1,4 +1,11 @@
-import { Component, inject, Output, EventEmitter, effect } from '@angular/core';
+import {
+  Component,
+  inject,
+  Output,
+  EventEmitter,
+  effect,
+  OnInit,
+} from '@angular/core';
 import {
   FormGroup,
   FormControl,
@@ -12,6 +19,7 @@ import {
   IonButton,
   IonIcon,
   IonSpinner,
+  IonItem,
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { addIcons } from 'ionicons';
@@ -25,6 +33,7 @@ import { AuthService } from 'src/app/services/auth';
   styleUrls: ['./agregar-opinion.component.scss', '../formularios.scss'],
   standalone: true,
   imports: [
+    IonItem,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -35,7 +44,7 @@ import { AuthService } from 'src/app/services/auth';
     IonSpinner,
   ],
 })
-export class AgregarOpinionComponent {
+export class AgregarOpinionComponent implements OnInit {
   form: FormGroup;
   mostrarSpinner = false;
 
@@ -59,6 +68,9 @@ export class AgregarOpinionComponent {
         Validators.max(5),
       ]),
     });
+  }
+  ngOnInit(): void {
+    console.log(this.auth.checkSession());
   }
 
   async registrarOpinion() {

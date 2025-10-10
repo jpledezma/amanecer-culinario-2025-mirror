@@ -19,25 +19,26 @@
   </div>
 
   <div class="paginacion">
-    @if (paginaActual > 1) {
-    <ion-button (click)="paginaAnterior()">
+    <ion-button *ngIf="paginaActual > 1" (click)="paginaAnterior()">
       <img src="../../../../assets/images/antes.png" width="20px" />
     </ion-button>
-    } @if (paginaActual < totalPaginas()) {
-    <ion-button (click)="siguientePagina()">
+
+    <ion-button
+      *ngIf="paginaActual < totalPaginas()"
+      (click)="siguientePagina()"
+    >
       <img src="../../../../assets/images/siguiente.png" width="20px" />
     </ion-button>
-    }
   </div>
 
-  <!-- Botón SIEMPRE visible pero deshabilitado si no puede -->
+  <!-- Botón visible siempre pero habilitado solo si puede agregar opinión -->
   <ion-button
     (click)="abrirFormOpinion()"
     expand="block"
     color="primary"
     class="btn-agregar"
     [disabled]="!apto_agregar_opinion"
-    [title]="apto_agregar_opinion ? '' : 'Todavía no puedes agregar opiniones porque tu usuario no está aprobado.'"
+    [title]="apto_agregar_opinion ? '' : 'Todavía no puedes agregar opiniones porque no tienes pedidos entregados.'"
   >
     <ion-icon name="add-circle-outline"></ion-icon> Agregar opinión
   </ion-button>

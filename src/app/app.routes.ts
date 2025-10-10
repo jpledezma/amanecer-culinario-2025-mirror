@@ -144,6 +144,13 @@ export const routes: Routes = [
             (m) => m.AsignarMesasPage
           ),
       },
+      {
+        path: 'cuenta',
+        loadComponent: () =>
+          import('./pages/cliente/cuenta/cuenta.page').then(
+            (m) => m.CuentaPage
+          ),
+      },
     ],
   },
   {

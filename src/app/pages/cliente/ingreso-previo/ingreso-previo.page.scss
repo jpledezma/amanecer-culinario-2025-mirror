@@ -1,12 +1,14 @@
-
-
-.ver-opiniones::before {
-  background-image: url(../../../../assets/images/encuestas.webp);
-  filter: brightness(0.6);
-}
-.menu-buttons {
-  padding: 10px;
+.ingresoprevio-content {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+
+.ingreso-card {
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+.qr-container {
+  margin: 30px 0;
 }
