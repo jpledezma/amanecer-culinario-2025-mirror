@@ -33,7 +33,6 @@ import { AuthService } from 'src/app/services/auth';
   styleUrls: ['./agregar-opinion.component.scss', '../formularios.scss'],
   standalone: true,
   imports: [
-    IonItem,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
