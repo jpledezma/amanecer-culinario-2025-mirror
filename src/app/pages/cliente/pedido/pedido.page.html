@@ -6,21 +6,44 @@
 
 <ion-content [fullscreen]="true" class="menu-content">
   <div class="menu-container" *ngIf="pedidos.length > 0; else sinPedidos">
-    <div
-      *ngFor="let pedido of pedidos; let i = index"
-      class="menu-card single-card"
-    >
+    <div *ngFor="let pedido of pedidos; let i = index" class="menu-card single-card">
       <div class="card-overlay">
+
         <h2>Pedido #{{ i + 1 }}</h2>
         <p>Estado: <strong>{{ pedido.estado }}</strong></p>
         <p>Fecha: {{ pedido.created_at | date:'short' }}</p>
 
-        <div class="pedido-items-wrapper">
+        <!-- Si el mozo rechazó el pedido -->
+        <div *ngIf="pedido.aprobacion_mozo === false" class="pedido-rechazado">
+          ❌ <strong>Tu pedido fue rechazado por el mozo.</strong><br />
+          <span>Por favor volvé al menú para modificarlo.</span>
+          <ion-button (click)="navegar('cliente/menu')" color="warning" expand="block"  class="btn-volver">
+            Volver al Menú
+          </ion-button>
+        </div>
+
+        <!-- Si el pedido no fue rechazado -->
+        <div *ngIf="pedido.aprobacion_mozo !== false" class="pedido-items-wrapper">
           <div *ngFor="let item of pedido.pedido" class="pedido-item">
             <span>{{ item }}</span>
           </div>
           <div class="total">Total: ${{ calcularTotal(pedido) }}</div>
         </div>
+
+        <!-- Si el pedido ya fue entregado -->
+        <div *ngIf="pedido.entregado === true" class="pedido-items-wrapper">
+          <span class="entregado-texto">Pedido ya entregado</span>
+
+          <div *ngFor="let item of pedido.productosUnidos" class="pedido-item">
+            <span>{{ item.nombre }}</span>
+            <span>{{ item.cantidad }}</span>
+          </div>
+
+          <div class="total" >Total: ${{ calcularTotal(pedido) }}</div>
+
+          <button class="btn-entrega" (click)="ConfirmarEntrega(pedido)">Confirmar Entrega</button>
+        </div>
+
       </div>
     </div>
   </div>

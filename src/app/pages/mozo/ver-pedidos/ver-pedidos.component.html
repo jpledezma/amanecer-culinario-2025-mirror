@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="tabla-container">
+  <table class="tabla-pedidos">
+    <thead>
+      <tr>
+        <th>Productos</th>
+        <th>Subtotal</th>
+        <th>Cocinado</th>
+        <th>Entregado</th>
+        <th>Descuento</th>
+        <th>Pagado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let pedido of pedidos">
+        <td data-label="Productos">
+          <ul>
+            <li *ngFor="let prod of pedido.productos.bar">
+              {{ prod.nombre }} (x{{ prod.cantidad }})
+            </li>
+          </ul>
+          <ul>
+            <li *ngFor="let prod of pedido.productos.cocina">
+              {{ prod.nombre }} (x{{ prod.cantidad }})
+            </li>
+          </ul>
+        </td>
+        <td data-label="Subtotal">{{ pedido.subtotal | currency:'ARS' }}</td>
+        <td data-label="Cocinado">{{ pedido.cocina_listo ? '✅' : '❌' }}</td>
+        <td data-label="Entregado">{{ pedido.entregado ? '✅' : '❌' }}</td>
+        <td data-label="Descuento">{{ pedido.descuento }}%</td>
+        <td data-label="Pagado">{{ pedido.pago ? '✅' : '❌' }}</td>
+         <td data-label="Acciones">
+            <div *ngIf="pedido.aprobacion_mozo === null" class="acciones-botones">
+              <button class="btn aceptar" (click)="aceptarPedido(pedido)">✅ Aprobar</button>
+              <button class="btn rechazar" (click)="rechazarPedido(pedido)">❌ Rechazar</button>
+            </div>
+
+            <div *ngIf="pedido.bar_listo === true && pedido.cocina_listo === true" class="acciones-botones">
+              <button class="btn aceptar" (click)="EntregarPedido(pedido)">✅ Entregar</button>
+            </div>
+
+            <div *ngIf="pedido.aprobacion_mozo !== null">
+              <p *ngIf="pedido.aprobacion_mozo === true" class="estado aprobado">Pedido aprobado ✅</p>
+              <p *ngIf="pedido.aprobacion_mozo === false" class="estado rechazado">Pedido rechazado ❌</p>
+            </div>
+          </td>
+      </tr>
+    </tbody>class="acciones-botones
+  </table>
+</div>
+</ion-content>

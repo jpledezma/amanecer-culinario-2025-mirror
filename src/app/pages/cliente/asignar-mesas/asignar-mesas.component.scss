@@ -1,0 +1,82 @@
+ion-header, ion-toolbar {
+  --background: #111; /* Fondo oscuro */
+  --color: #ffa500; /* Naranja principal */
+  box-shadow: 0 2px 6px rgba(255, 165, 0, 0.2);
+}
+
+ion-title {
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+ion-content {
+  --background: #1b1b1b;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.items {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+/* 🔸 Botón principal (Escanear QR) */
+.item-contenido {
+  background: linear-gradient(135deg, #ff8c00, #ff4500);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 100%;
+  font-size: 1.3rem;
+  font-weight: bold;
+  box-shadow: 0 0 12px rgba(255, 140, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.item-contenido:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 140, 0, 0.6);
+}
+
+.item-contenido:active {
+  transform: scale(0.98);
+}
+
+/* 🔸 Mensaje si tiene mesa */
+.mensaje-mesa {
+  background-color: #222;
+  border: 2px solid #ff8c00;
+  border-radius: 10px;
+  padding: 1.5rem;
+  color: #ff8c00;
+  margin-top: 2rem;
+  box-shadow: 0 0 15px rgba(255, 140, 0, 0.2);
+}
+
+.mensaje-mesa h2 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+/* 🔸 Responsive */
+@media (max-width: 600px) {
+  ion-content {
+    padding: 1rem;
+  }
+
+  .item-contenido {
+    font-size: 1.1rem;
+    padding: 1rem;
+  }
+
+  .mensaje-mesa h2 {
+    font-size: 1rem;
+  }
+}

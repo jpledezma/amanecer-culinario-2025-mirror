@@ -211,6 +211,20 @@ export class DbService {
     return data;
   }
 
+  async getMesasDisponibles() {
+    const { data, error } = await this.supabase
+      .from('mesas')
+      .select('*')
+      .is('usuarioAsignado', null); // 🔹 Filtra las mesas sin usuario asignado
+
+    if (error) {
+      console.error('Error cargando mesas disponibles:', error);
+      return [];
+    }
+
+    return data;
+  }
+
   async traerListaEspera() {
     const { data, error } = await this.supabase
       .from('lista_espera')
@@ -245,6 +259,30 @@ export class DbService {
     } catch (mesaError) {
       console.error('Error inesperado:', mesaError);
       return false;
+    }
+  }
+
+  async verificarMesaAsignadaPorId(usuarioId: string) {
+    try {
+      const { data, error } = await this.supabase
+        .from('usuarios')
+        .select('mesa')
+        .eq('id', usuarioId)
+        .single();
+
+      if (error) throw error;
+
+      // Si mesa es null → no tiene mesa asignada
+      if (!data || data.mesa === null) {
+        return { tieneMesa: false, mesa: null };
+      }
+
+      // Si mesa tiene valor → devolver número
+      console.log(data.mesa);
+      return { tieneMesa: true, mesa: data.mesa };
+    } catch (err) {
+      console.error('Error al verificar mesa asignada por ID:', err);
+      return { tieneMesa: false, mesa: null };
     }
   }
 
@@ -285,5 +323,71 @@ export class DbService {
       .eq('id', id)
       .single();
     return { data, error };
+  }
+
+  async actualizarAprobacionMozo(idPedido: number, estado: boolean) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .update({ aprobacion_mozo: estado })
+      .eq('id', idPedido)
+      .select();
+
+    if (error) {
+      console.error('Error al actualizar aprobación del mozo:', error);
+      return null;
+    }
+
+    console.log('Aprobación actualizada:', data);
+    return data;
+  }
+
+  async actualizarEntregaMozo(idPedido: number, estado: boolean) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .update({ entregado: estado })
+      .eq('id', idPedido)
+      .select();
+
+    if (error) {
+      console.error('Error al actualizar aprobación del mozo:', error);
+      return null;
+    }
+
+    console.log('Aprobación actualizada:', data);
+    return data;
+  }
+
+  async clienteConfirmaEntrega(idPedido: number, estado: boolean) {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .update({ ConfirmacionCliente: estado })
+      .eq('id', idPedido)
+      .select();
+
+    if (error) {
+      console.error('Error al actualizar aprobación del mozo:', error);
+      return null;
+    }
+
+    console.log('Aprobación actualizada:', data);
+    return data;
+  }
+
+  async verPedidosMozo() {
+    const { data, error } = await this.supabase
+      .from('pedidos')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al traer pedidos:', error);
+      return []; // <- importante: devuelve algo predecible aunque falle
+    }
+    console.log(data);
+    return data.map((p) => ({
+      ...p,
+      productos:
+        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos, // si ya es objeto, lo deja igual
+    }));
   }
 }

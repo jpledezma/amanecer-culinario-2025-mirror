@@ -1,0 +1,121 @@
+.tabla-container {
+  width: 100%;
+  overflow-x: auto; /* para que no se corte en pantallas pequeñas */
+  background-color: #000;
+  color: #fff;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(255, 165, 0, 0.2);
+}
+
+.tabla-pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.tabla-pedidos th,
+.tabla-pedidos td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #333;
+  vertical-align: top;
+}
+
+.tabla-pedidos th {
+  background-color: #111;
+  color: #ffa500; /* naranja */
+  font-weight: 600;
+}
+
+.tabla-pedidos tr:hover {
+  background-color: #1a1a1a;
+}
+.acciones-botones {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn.aceptar {
+  background-color: #28a745;
+}
+
+.btn.aceptar:hover {
+  background-color: #1e8c3a;
+}
+
+.btn.rechazar {
+  background-color: #dc3545;
+}
+
+.btn.rechazar:hover {
+  background-color: #b52a37;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* 📱 MODO CELULAR */
+@media (max-width: 768px) {
+  .tabla-pedidos,
+  .tabla-pedidos thead,
+  .tabla-pedidos tbody,
+  .tabla-pedidos th,
+  .tabla-pedidos td,
+  .tabla-pedidos tr {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla-pedidos thead {
+    display: none; /* ocultamos encabezados */
+  }
+
+  .tabla-pedidos tr {
+    background-color: #111;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .tabla-pedidos td {
+    display: flex;
+    justify-content: space-between;
+    text-align: right;
+    border: none;
+    border-bottom: 1px solid #222;
+    padding: 8px 5px;
+  }
+
+  .tabla-pedidos td::before {
+    content: attr(data-label); /* muestra el nombre del campo */
+    font-weight: bold;
+    color: #ffa500;
+    text-align: left;
+  }
+
+  ul {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .btn {
+    flex: 1;
+    max-width: 120px;
+  }
+}

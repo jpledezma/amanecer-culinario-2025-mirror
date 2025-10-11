@@ -144,6 +144,20 @@ export const routes: Routes = [
             (m) => m.AsignarMesasPage
           ),
       },
+      {
+        path: 'pedir-cuenta',
+        loadComponent: () =>
+          import('./pages/cliente/pedir-cuenta/pedir-cuenta.component').then(
+            (m) => m.PedirCuentaComponent
+          ),
+      },
+      {
+        path: 'escanear-codigo',
+        loadComponent: () =>
+          import(
+            './pages/cliente/escanear-codigo/escanear-codigo.component'
+          ).then((m) => m.EscanearCodigoComponent),
+      },
     ],
   },
   {
@@ -188,6 +202,13 @@ export const routes: Routes = [
             (m) => m.ListaEsperaComponent
           ),
       },
+      {
+        path: 'asignarMesa',
+        loadComponent: () =>
+          import('./pages/maitre/asignar-mesa/asignar-mesa.component').then(
+            (m) => m.AsignarMesaComponent
+          ),
+      },
     ],
   },
   {
@@ -201,6 +222,20 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/mozo/inicio/inicio.page').then(
             (m) => m.InicioMozoPage
+          ),
+      },
+      {
+        path: 'pedidos',
+        loadComponent: () =>
+          import('./pages/mozo/ver-pedidos/ver-pedidos.component').then(
+            (m) => m.VerPedidosComponent
+          ),
+      },
+      {
+        path: 'pagos',
+        loadComponent: () =>
+          import('./pages/mozo/pago-mozo/pago-mozo.component').then(
+            (m) => m.PagoMozoComponent
           ),
       },
     ],

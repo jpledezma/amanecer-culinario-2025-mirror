@@ -47,6 +47,7 @@ export class MenuPage implements OnInit, OnDestroy {
   cantidadSeleccionada = 1;
 
   mostrarPlatos = true;
+  pedidosRechazo: any[] = [];
   pedido: {
     id: number;
     nombre: string;
@@ -64,14 +65,62 @@ export class MenuPage implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    // Cada vez que se entra al menú, resetea el estado
+    const userId = this.auth.userId;
+    if (!userId) return;
+
     this.resetearEstado();
 
-    // Cargar datos
     this.platos = await this.db.obtenerPlatos();
     this.bebidas = await this.db.obtenerBebidas();
 
     this.iniciarCarruselFotos();
+
+    const { data, error } = await this.db.traerPedidosUsuario(userId);
+    console.log(data);
+    if (error) {
+      console.error('Error al traer pedidos:', error);
+      return;
+    }
+    this.pedidosRechazo = data || [];
+    if (!data) {
+      console.log('No hay pedidos.');
+      return;
+    }
+
+    // Guardás el pedido en tu variable local
+    this.pedidosRechazo = data || [];
+
+    const pedidoRechazado = this.pedidosRechazo.find(
+      (p) => p.aprobacion_mozo === false
+    );
+    if (pedidoRechazado != null) {
+      const productos = pedidoRechazado.productos;
+      this.pedido = [
+        ...(productos.bar || []).map((item: any) => {
+          const bebida = this.bebidas.find((b) => b.id === item.id);
+          return {
+            id: item.id,
+            nombre: item.nombre,
+            precio: bebida ? bebida.precio : 0,
+            cantidad: item.cantidad,
+            tipo: 'bebida' as const,
+          };
+        }),
+        ...(productos.cocina || []).map((item: any) => {
+          const plato = this.platos.find((p) => p.id === item.id);
+          return {
+            id: item.id,
+            nombre: item.nombre,
+            precio: plato ? plato.precio : 0,
+            cantidad: item.cantidad,
+            tipo: 'plato' as const,
+          };
+        }),
+      ];
+
+      console.log('Pedido combinado con precios:', this.pedido);
+    }
+    console.log(pedidoRechazado);
 
     if (!this.auth.userDB) {
       this.resetearEstado();

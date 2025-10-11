@@ -67,6 +67,41 @@
   flex-direction: column;
   gap: 40px; /* separación vertical entre tarjetas */
 }
+.btn-entrega {
+  background-color: #1e1e1e;
+  border: 2px solid #ffcc00;
+  color: #ffcc00;
+  font-weight: bold;
+  padding: 0.6rem 1.5rem;
+  border-radius: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  width: 90%;
+  text-align: center;
+}
+.btn-entrega:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: #2a2a2a;
+  color: #999;
+  border-color: #666;
+}
+
+.pedido-items-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.entregado-texto {
+  font-weight: bold;
+  color: #ffcc00;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+
 
 /* Responsive para móviles Android pequeños */
 @media (max-width: 480px) {
