@@ -22,6 +22,9 @@ import {
   IonFooter,
   IonContent,
   IonTitle,
+  IonRefresher,
+  IonRefresherContent,
+  RefresherCustomEvent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { send } from 'ionicons/icons';
@@ -38,6 +41,8 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
   styleUrls: ['./chat.page.scss'],
   standalone: true,
   imports: [
+    IonRefresherContent,
+    IonRefresher,
     FormsModule,
     ReactiveFormsModule,
     IonTitle,
@@ -70,19 +75,14 @@ export class ChatMozoPage implements OnDestroy {
   suscripcion: RealtimeChannel;
 
   mensajesParaEnviar: Record<string, string> = {};
-  mensajeParaEnviar = '';
   mostrarSpinner = false;
 
   constructor() {
     addIcons({ send });
 
-    this.dbService.leerMensajesChat().then((data) => {
-      const mensajesSinResponder = data.filter((mensaje) => {
-        return (
-          mensaje.respondido === false && mensaje.usuario.perfil !== 'mozo'
-        );
-      });
-      this.mensajes.set(mensajesSinResponder);
+    this.mostrarSpinner = true;
+    this.cargarMensajes().then(() => {
+      this.mostrarSpinner = false;
     });
 
     const canal = this.dbService.supabase.channel('table-db-changes');
@@ -128,14 +128,25 @@ export class ChatMozoPage implements OnDestroy {
     nuevoMensaje.usuario = datosUsuario;
 
     this.mensajes.update((mensajesViejos) => [...mensajesViejos, nuevoMensaje]);
-    console.log('se deberia actualizar...');
+    if (this.mensajesParaEnviar[nuevoMensaje.id_usuario] === undefined) {
+      this.mensajesParaEnviar[nuevoMensaje.id_usuario] = '';
+    }
   }
 
   async callbackUpdate(
     payload: RealtimePostgresUpdatePayload<{ [key: string]: any }>
   ) {
     const mensajeActualizado: MensajeChat = payload.new as MensajeChat;
+    const mensajeAnterior = this.mensajes().find(
+      (mensaje) => mensaje.id === mensajeActualizado.id
+    );
+    if (!mensajeAnterior) {
+      return;
+    }
+
+    mensajeActualizado.usuario = mensajeAnterior.usuario;
     // wake up babe, new callback hell just dropped
+    // mensaje.with sería más eficiente, pero no sé si es 100% soportado
     this.mensajes.update((mensajes) =>
       mensajes.map((mensaje) =>
         mensaje.id === mensajeActualizado.id ? mensajeActualizado : mensaje
@@ -145,6 +156,24 @@ export class ChatMozoPage implements OnDestroy {
 
   ngOnDestroy(): void {
     this.suscripcion.unsubscribe();
+  }
+
+  async recargarPagina(event: RefresherCustomEvent) {
+    await this.cargarMensajes();
+    event.target.complete();
+  }
+
+  async cargarMensajes() {
+    const mensajes = await this.dbService.leerMensajesChat();
+    const mensajesSinResponder = mensajes.filter((mensaje) => {
+      return mensaje.respondido === false && mensaje.usuario.perfil !== 'mozo';
+    });
+
+    this.mensajes.set(mensajesSinResponder);
+    this.mensajesParaEnviar = {};
+    for (const mensaje of mensajesSinResponder) {
+      this.mensajesParaEnviar[mensaje.id_usuario] = '';
+    }
   }
 
   separarMensajesPorCliente() {
@@ -172,7 +201,7 @@ export class ChatMozoPage implements OnDestroy {
 
   async enviarMensaje(cliente: Usuario) {
     this.mostrarSpinner = true;
-    const mensaje = this.mensajeParaEnviar;
+    const mensaje = this.mensajesParaEnviar[cliente.id];
     const error = await this.dbService.enviarMensajeMozo(
       this.mozo()!.id,
       cliente.id,
@@ -185,9 +214,10 @@ export class ChatMozoPage implements OnDestroy {
       return;
     }
 
+    this.uiService.mostrarToast('Se envió la respuesta', 'exito');
     this.dbService.actualizarConsultasRespondidas(cliente.id);
     this.enviarNotificaciones(cliente, mensaje);
-    this.mensajeParaEnviar = '';
+    this.mensajesParaEnviar[cliente.id] = '';
   }
 
   enviarNotificaciones(cliente: Usuario, mensaje: string) {

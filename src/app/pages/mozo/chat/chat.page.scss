@@ -79,6 +79,11 @@ ion-accordion.accordion-expanded ion-item[slot="header"] {
   color: var(--ion-color-light-shade);
 }
 
+.texto-mensaje-respondido {
+  color: var(--ion-color-success);
+  font-size: small;
+}
+
 .controles {
   padding: 5px 16px;
   display: flex;

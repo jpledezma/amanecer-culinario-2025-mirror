@@ -5,13 +5,16 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <div class="main-content">
     <ion-text>
       <h1>Consultas pendientes</h1>
     </ion-text>
     <div class="wrapper-accordion">
 
-      @if (this.mensajes().length > 1) {
+      @if (this.mensajes().length > 0) {
       <ion-accordion-group (ionChange)="eventoAccordion($event)" expand="inset">
         @for (grupo of this.mensajesPorCliente(); track grupo[0]) {
         @let idCliente = grupo[0];
@@ -41,12 +44,16 @@
               <div class="footer-mensaje">
                 <span class="fecha">{{ mensaje.created_at | date:'dd/MM - HH:mm' }}</span>
               </div>
+              @if (mensaje.respondido === true) {
+              <p class="texto-mensaje-respondido">Este mensaje ya fue respondido</p>
+              }
             </div>
             }
             <div class="controles">
-              <ion-textarea [(ngModel)]="this.mensajeParaEnviar" placeholder="Escribe tu respuesta aquí"></ion-textarea>
+              <ion-textarea [(ngModel)]="this.mensajesParaEnviar[idCliente]"
+                placeholder="Escribe tu respuesta aquí"></ion-textarea>
               <ion-button shape="round" fill="outline" color="success" (click)="enviarMensaje(cliente)"
-                [disabled]="!this.mensajeParaEnviar">
+                [disabled]="!this.mensajesParaEnviar[idCliente]">
                 <ion-icon slot="icon-only" name="send"></ion-icon>
               </ion-button>
             </div>
@@ -71,23 +78,3 @@
 @if (this.mostrarSpinner) {
 <app-spinner></app-spinner>
 }
-
-<!-- 
-@for (grupo of this.mensajesPorCliente(); track $index) {
-@let idCliente = grupo[0];
-@let mesaCliente = grupo[1].mesa;
-@let mensajes = grupo[1].mensajes;
-<div style="border: 1px solid red; margin: 20px;">
-  <p>
-    Mesa: {{mesaCliente}} - id: {{idCliente}}
-  </p>
-  @for (mensaje of mensajes; track $index) {
-  <div style="border: 1px solid green; margin: 10px;">
-    <p>{{mensaje.created_at}}</p>
-    <p>{{mensaje.mensaje}}</p>
-  </div>
-  }
-</div>
-}
-
--->
