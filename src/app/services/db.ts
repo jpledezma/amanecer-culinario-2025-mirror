@@ -336,6 +336,27 @@ export class DbService {
     return error;
   }
 
+  async enviarMensajeMozo(idMozo: string, idCliente: string, mensaje: string) {
+    const { error } = await this.supabase.from('chat').insert([
+      {
+        id_usuario: idMozo,
+        mensaje: mensaje,
+        respuesta_id_cliente: idCliente,
+      },
+    ]);
+
+    return error;
+  }
+
+  async actualizarConsultasRespondidas(idCliente: string) {
+    const { error } = await this.supabase
+      .from('chat')
+      .update({ respondido: true })
+      .eq('id_usuario', idCliente);
+
+    return error;
+  }
+
   async buscarUsuario(id: string) {
     const { data, error } = await this.supabase
       .from('usuarios')

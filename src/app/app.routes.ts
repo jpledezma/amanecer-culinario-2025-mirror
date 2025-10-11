@@ -203,6 +203,11 @@ export const routes: Routes = [
             (m) => m.InicioMozoPage
           ),
       },
+      {
+        path: 'chat',
+        loadComponent: () =>
+          import('./pages/mozo/chat/chat.page').then((m) => m.ChatMozoPage),
+      },
     ],
   },
   {
