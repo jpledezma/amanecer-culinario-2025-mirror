@@ -390,4 +390,22 @@ export class DbService {
         typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos, // si ya es objeto, lo deja igual
     }));
   }
+
+  async actualizarPedidoPago(pedidoId: string, pago: boolean) {
+    const { error } = await this.supabase
+      .from('pedidos')
+      .update({ pago })
+      .eq('id', pedidoId);
+
+    return error;
+  }
+
+  async actualizarDescuento(pedidoId: string, descuento: number) {
+    const { error } = await this.supabase
+      .from('pedidos')
+      .update({ descuento })
+      .eq('id', pedidoId);
+
+    return error;
+  }
 }

@@ -158,6 +158,13 @@ export const routes: Routes = [
             './pages/cliente/escanear-codigo/escanear-codigo.component'
           ).then((m) => m.EscanearCodigoComponent),
       },
+      {
+        path: 'cuenta',
+        loadComponent: () =>
+          import('./pages/cliente/cuenta/cuenta.page').then(
+            (m) => m.CuentaPage
+          ),
+      },
     ],
   },
   {

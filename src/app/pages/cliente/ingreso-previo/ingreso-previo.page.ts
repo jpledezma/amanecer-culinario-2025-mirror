@@ -1,20 +1,42 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
 import { Router } from '@angular/router';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonButton,
+} from '@ionic/angular/standalone';
+import { QRCodeModule } from 'angularx-qrcode';
 
 @Component({
-  selector: 'app-inicio',
+  selector: 'app-ingreso-previo',
   templateUrl: './ingreso-previo.page.html',
-  styleUrls: ['./ingreso-previo.page.scss', '../../inicio.scss'],
+  styleUrls: ['./ingreso-previo.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [
+    IonButton,
+    IonCardContent,
+    IonCardTitle,
+    IonCardHeader,
+    IonCard,
+    IonContent,
+    IonTitle,
+    IonToolbar,
+    IonHeader,
+    QRCodeModule,
+  ],
 })
 export class IngresoPrevioPage {
   router = inject(Router);
-  constructor() {}
+  qrData = 'https://tu-app.com/inicio';
 
-  navegar(ruta: string) {
-    this.router.navigateByUrl(ruta);
+  simularEscaneo() {
+    // Redirige directamente como si se escaneó el QR
+    this.router.navigateByUrl('/cliente/inicio');
   }
 }

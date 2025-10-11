@@ -1,58 +1,89 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title></ion-title>
+    <ion-title>Inicio</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
   <div class="items">
+    <!-- Botón simular escaneo -->
     <button
-      (click)="navegar('/cliente/perfil')"
+      *ngIf="estadoActual==='inicio-sesion'"
       class="item-contenido ver-perfil"
+      (click)="simularEscaneo()"
     >
-      <h2>Mi perfil</h2>
+      <h2>Escanear QR</h2>
     </button>
 
-    <button (click)="navegar('cliente/menu')" class="item-contenido ver-menu">
-      <h2>Ver el menú</h2>
+    <!-- Opciones previas -->
+    <button
+      *ngIf="showListaEspera && estadoActual==='opciones-previas'"
+      class="item-contenido lista-espera"
+      (click)="ponerseEnLista()"
+    >
+      <h2>Ponerse en lista de espera</h2>
     </button>
 
     <button
-      (click)="navegar('/cliente/pedido')"
-      class="item-contenido ver-pedido"
-    >
-      <h2>Ver el estado de mi pedido</h2>
-    </button>
-
-    <button (click)="navegar('/')" class="item-contenido ver-chat">
-      <h2>Chat con mi mozo asignado</h2>
-    </button>
-
-    <button
-      (click)="navegar('/cliente/juegos')"
-      class="item-contenido ver-juegos"
-    >
-      <h2>Ir a los juegos</h2>
-    </button>
-
-    <button
-      (click)="navegar('/cliente/opiniones')"
+      *ngIf="showEncuestas && estadoActual==='opciones-previas'"
       class="item-contenido ver-opiniones"
+      (click)="navegar('/cliente/opiniones')"
     >
-      <h2>Ver las opiniones</h2>
+      <h2>Ver encuestas</h2>
     </button>
 
-    <button
-      (click)="agregar_lista_espera()"
+    <!-- Lista de espera -->
+    <div
+      *ngIf="estadoActual==='lista-espera'"
       class="item-contenido lista-espera"
     >
-      <h2>Sumarme a la lista de espera</h2>
-    </button>
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Esperando a tener mesa asignada...</p>
+    </div>
+
+    <!-- Mesa asignada -->
     <button
-      (click)="navegar('/cliente/asignar-mesas')"
-      class="item-contenido ver-opiniones"
+      *ngIf="showMesa"
+      class="item-contenido ver-mesa"
+      (click)="escaneoMesa()"
     >
-      <h2>Solicitar una mesa</h2>
+      <h2>Escanear mesa</h2>
+    </button>
+
+    <button
+      *ngIf="showMenu"
+      class="item-contenido ver-menu"
+      (click)="navegar('/cliente/menu')"
+    >
+      <h2>Ver menú</h2>
+    </button>
+
+    <button *ngIf="showChat" class="item-contenido ver-chat">
+      <h2>Consultar mozo</h2>
+    </button>
+
+    <button
+      *ngIf="showJuegos"
+      class="item-contenido ver-juegos"
+      (click)="navegar('/cliente/juegos')"
+    >
+      <h2>Juegos disponibles</h2>
+    </button>
+
+    <button
+      *ngIf="showEncuestas && estadoActual==='pedido-entregado'"
+      class="item-contenido ver-opiniones"
+      (click)="navegar('/cliente/opiniones')"
+    >
+      <h2>Hacer encuesta</h2>
+    </button>
+
+    <button
+      *ngIf="showSolicitarCuenta"
+      class="item-contenido solicitar-cuenta"
+      (click)="navegar('/cliente/cuenta')"
+    >
+      <h2>Solicitar cuenta</h2>
     </button>
      <button
       (click)="navegar('/cliente/pedir-cuenta')"

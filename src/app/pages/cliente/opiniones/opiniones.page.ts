@@ -47,30 +47,40 @@ export class OpinionesPage implements OnInit {
   paginaActual = 1;
   itemsPorPagina = 3;
 
-  // 🔹 Nueva propiedad: controla si puede agregar opinión
   apto_agregar_opinion = false;
 
   async ngOnInit() {
-    this.opiniones = await this.db.obtenerOpiniones();
+    try {
+      this.opiniones = await this.db.obtenerOpiniones();
 
-    // Chequeo el estado del usuario actual
-    const correoUsuario = this.auth.userDB()?.email;
+      const {
+        data: { user },
+      } = await this.auth.supabase.auth.getUser();
 
-    if (correoUsuario) {
-      const { usuario, error } = await this.auth.comprobarEstadoCliente(
-        correoUsuario
+      if (!user) {
+        this.apto_agregar_opinion = false;
+        return;
+      }
+      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
+        user.id
       );
 
-      if (
-        !error &&
-        usuario?.perfil === 'clienteR' &&
-        usuario.aprobado === true
-      ) {
-        this.apto_agregar_opinion = true;
-      } else {
+      if (error) {
         this.apto_agregar_opinion = false;
+        return;
       }
-    } else {
+
+      if (!pedidos || pedidos.length === 0) {
+        this.apto_agregar_opinion = false;
+        return;
+      }
+
+      const pedidoEntregado = pedidos.some(
+        (pedido: any) =>
+          pedido.entregado === true || pedido.entregado === 'true'
+      );
+      this.apto_agregar_opinion = pedidoEntregado;
+    } catch (err) {
       this.apto_agregar_opinion = false;
     }
   }

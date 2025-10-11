@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Cuenta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card *ngIf="pedido">
+    <ion-card-header color="primary">
+      <ion-card-title>Detalle del pedido</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div *ngFor="let item of productosFlatten()" class="pedido-item">
+        <p>
+          {{ item.seccion | titlecase }}: {{ item.nombre }} x {{ item.cantidad
+          }}
+        </p>
+      </div>
+
+      <div class="resumen">
+        <p>Subtotal: <strong>${{ subtotal }}</strong></p>
+        <p *ngIf="descuento !== 0">
+          Descuento:
+          <strong
+            >{{ descuento }}{{ [10,15,20].includes(descuento) ? '%' : ''
+            }}</strong
+          >
+        </p>
+        <p>Total a pagar: <strong>${{ total }}</strong></p>
+      </div>
+
+      <ion-button expand="block" color="success" (click)="pagar()">
+        Pagar
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -4,14 +4,14 @@ import { IonicModule } from '@ionic/angular';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 import { CommonModule } from '@angular/common';
 import { DbService } from 'src/app/services/db';
-import { QRCodeComponent } from 'angularx-qrcode';
+import { QRCodeModule } from 'angularx-qrcode';
 
 @Component({
   selector: 'app-ver-mesas',
   templateUrl: './ver-mesas.component.html',
   styleUrls: ['./ver-mesas.component.scss'],
   standalone: true,
-  imports: [IonicModule, CommonModule, QRCodeComponent],
+  imports: [IonicModule, CommonModule, QRCodeModule],
 })
 export class VerMesasComponent implements OnInit {
   getMesaData(mesa: any): string {
