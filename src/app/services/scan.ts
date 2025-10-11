@@ -70,7 +70,7 @@ export class ScanService {
       return null;
     }
   }
-  async ComprobarPedido(): Promise<number | null> {
+  async ComprobarPedido(): Promise<boolean | null> {
     try {
       // Inicia el escaneo de código QR
       const result = await Scanner.scanBarcode({
