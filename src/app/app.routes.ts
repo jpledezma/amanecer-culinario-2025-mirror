@@ -259,9 +259,4 @@ export const routes: Routes = [
         './components/forms/cliente-anonimo/cliente-anonimo.component'
       ).then((m) => m.ClienteAnonimoComponent),
   },
-  {
-    path: 'mozo',
-    loadComponent: () =>
-      import('../app/pages/mozo/mozo.component').then((m) => m.MozoPage),
-  },
 ];

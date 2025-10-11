@@ -11,7 +11,7 @@ import {
   IonCardContent,
   IonButton,
 } from '@ionic/angular/standalone';
-import { QRCodeModule } from 'angularx-qrcode';
+import { QRCodeComponent } from 'angularx-qrcode';
 
 @Component({
   selector: 'app-ingreso-previo',
@@ -28,7 +28,7 @@ import { QRCodeModule } from 'angularx-qrcode';
     IonTitle,
     IonToolbar,
     IonHeader,
-    QRCodeModule,
+    QRCodeComponent,
   ],
 })
 export class IngresoPrevioPage {
