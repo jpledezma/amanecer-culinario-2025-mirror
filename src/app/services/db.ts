@@ -8,6 +8,8 @@ import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
 import { UiService } from './ui';
 import { ProductosPedido } from '../interfaces/productos-pedido';
+import { MensajeChat } from '../interfaces/mensaje-chat';
+import { Usuario } from '../interfaces/usuario';
 
 @Injectable({
   providedIn: 'root',
@@ -407,5 +409,92 @@ export class DbService {
       .eq('id', pedidoId);
 
     return error;
+  }
+
+  async leerMensajesChat(): Promise<MensajeChat[]> {
+    const { data, error } = await this.supabase
+      .from('chat')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*)
+        `
+      )
+      .order('created_at', { ascending: true });
+
+    return data || [];
+  }
+
+  async leerMensajesChatCliente(id: string): Promise<MensajeChat[]> {
+    const { data, error } = await this.supabase
+      .from('chat')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*)
+        `
+      )
+      .or(`id_usuario.eq."${id}",respuesta_id_cliente.eq."${id}"`)
+      .order('created_at', { ascending: true });
+
+    return data || [];
+  }
+
+  async enviarMensajeCliente(idCliente: string, mensaje: string) {
+    const { error } = await this.supabase
+      .from('chat')
+      .insert([{ id_usuario: idCliente, mensaje: mensaje }]);
+
+    return error;
+  }
+
+  async enviarMensajeMozo(idMozo: string, idCliente: string, mensaje: string) {
+    const { error } = await this.supabase.from('chat').insert([
+      {
+        id_usuario: idMozo,
+        mensaje: mensaje,
+        respuesta_id_cliente: idCliente,
+      },
+    ]);
+
+    return error;
+  }
+
+  async actualizarConsultasRespondidas(idCliente: string) {
+    const { error } = await this.supabase
+      .from('chat')
+      .update({ respondido: true })
+      .eq('id_usuario', idCliente);
+
+    return error;
+  }
+
+  async buscarUsuario(id: string) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    return { data: data as Usuario, error };
+  }
+
+  async buscarTokensMozos() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'mozo');
+
+    return { data, error };
   }
 }

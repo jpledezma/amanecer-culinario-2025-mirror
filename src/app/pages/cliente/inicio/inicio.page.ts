@@ -8,6 +8,7 @@ import {
 } from '../../../services/cliente-state';
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
   selector: 'app-inicio',
@@ -21,6 +22,9 @@ export class InicioClientePage implements OnInit {
   db = inject(DbService);
   auth = inject(AuthService);
   clienteState = inject(ClienteStateService);
+  comunicacionService = inject(ComunicacionComponentesService);
+
+  constructor() {}
 
   estadoActual: EstadoCliente = 'inicio-sesion';
 
@@ -160,5 +164,9 @@ export class InicioClientePage implements OnInit {
     } catch (err) {
       console.error('Error verificando pedidos:', err);
     }
+  }
+
+  abrirChatCliente() {
+    this.comunicacionService.setChatClienteAbierto(true);
   }
 }

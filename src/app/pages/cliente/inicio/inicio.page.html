@@ -26,6 +26,25 @@
 
     <button
       *ngIf="showEncuestas && estadoActual==='opciones-previas'"
+      (click)="navegar('/cliente/pedido')"
+      class="item-contenido ver-pedido"
+    >
+      <h2>Ver el estado de mi pedido</h2>
+    </button>
+
+    <button (click)="abrirChatCliente()" class="item-contenido ver-chat">
+      <h2>Chat con mi mozo asignado</h2>
+    </button>
+
+    <button
+      (click)="navegar('/cliente/juegos')"
+      class="item-contenido ver-juegos"
+    >
+      <h2>Ir a los juegos</h2>
+    </button>
+
+    <button
+      (click)="navegar('/cliente/opiniones')"
       class="item-contenido ver-opiniones"
       (click)="navegar('/cliente/opiniones')"
     >
@@ -85,7 +104,7 @@
     >
       <h2>Solicitar cuenta</h2>
     </button>
-     <button
+    <button
       (click)="navegar('/cliente/pedir-cuenta')"
       class="item-contenido ver-opiniones"
     >
