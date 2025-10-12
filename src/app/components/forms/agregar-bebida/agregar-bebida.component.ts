@@ -176,7 +176,7 @@ export class AgregarBebidaComponent implements OnDestroy {
       descripcion: this.descripcion,
       tiempo_elaboracion: this.tiempoElaboracion,
       precio: this.precio,
-      url_fotos: JSON.stringify(urls),
+      url_fotos: urls || [],
     };
 
     const errorDb = await this.dbService.agregarBebida(bebida);

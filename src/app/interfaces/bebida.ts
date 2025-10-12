@@ -5,5 +5,5 @@ export interface Bebida {
   descripcion: string;
   tiempo_elaboracion: number;
   precio: number;
-  url_fotos: string;
+  url_fotos: string[];
 }
