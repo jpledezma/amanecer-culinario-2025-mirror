@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 export class ListaEsperaComponent implements OnInit {
   private db = inject(DbService);
 
-  listaEspera: { id: string; created_at: string }[] = [];
+  listaEspera: { usuario_id: string; created_at: string }[] = [];
 
   constructor() {}
 

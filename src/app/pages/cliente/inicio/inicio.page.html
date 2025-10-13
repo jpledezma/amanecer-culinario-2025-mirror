@@ -5,116 +5,60 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  @if (this.vistaPrevia) {
+  <!-- BOTON GRANDE PARA ESCANEAR -->
+  <button (click)="escanearInicio()" class="item-contenido">
+    <h2>BOTON GRANDE</h2>
+  </button>
+  }
+  @else {
   <div class="items">
-    <!-- Botón simular escaneo -->
-    <button
-      *ngIf="estadoActual==='inicio-sesion'"
-      class="item-contenido ver-perfil"
-      (click)="simularEscaneo()"
-    >
-      <h2>Escanear QR</h2>
+
+    @if (botones.sumarseListaEspera) {
+    <button (click)="sumarseListaEspera()" class="item-contenido lista-espera">
+      <h2>Sumarse a lista de espera</h2>
     </button>
+    }
 
-    <!-- Opciones previas -->
-    <button
-      *ngIf="showListaEspera && estadoActual==='opciones-previas'"
-      class="item-contenido lista-espera"
-      (click)="ponerseEnLista()"
-    >
-      <h2>Ponerse en lista de espera</h2>
-    </button>
-
-    <button
-      *ngIf="showEncuestas && estadoActual==='opciones-previas'"
-      (click)="navegar('/cliente/pedido')"
-      class="item-contenido ver-pedido"
-    >
-      <h2>Ver el estado de mi pedido</h2>
-    </button>
-
-    <button (click)="abrirChatCliente()" class="item-contenido ver-chat">
-      <h2>Chat con mi mozo asignado</h2>
-    </button>
-
-    <button
-      (click)="navegar('/cliente/juegos')"
-      class="item-contenido ver-juegos"
-    >
-      <h2>Ir a los juegos</h2>
-    </button>
-
-    <button
-      (click)="navegar('/cliente/opiniones')"
-      class="item-contenido ver-opiniones"
-      (click)="navegar('/cliente/opiniones')"
-    >
-      <h2>Ver encuestas</h2>
-    </button>
-
-    <!-- Lista de espera -->
-    <div
-      *ngIf="estadoActual==='lista-espera'"
-      class="item-contenido lista-espera"
-    >
-      <ion-spinner name="crescent"></ion-spinner>
-      <p>Esperando a tener mesa asignada...</p>
-    </div>
-
-    <!-- Mesa asignada -->
-    <button
-      *ngIf="showMesa"
-      class="item-contenido ver-mesa"
-      (click)="escaneoMesa()"
-    >
+    @if (botones.escanearMesa) {
+    <button (click)="escanearMesa()" class="item-contenido escanear-mesa">
       <h2>Escanear mesa</h2>
     </button>
+    }
 
-    <button
-      *ngIf="showMenu"
-      class="item-contenido ver-menu"
-      (click)="navegar('/cliente/menu')"
-    >
-      <h2>Ver menú</h2>
+    @if (botones.verMenu) {
+    <button (click)="navegar('/')" class="item-contenido ver-menu">
+      <h2>Ver el menú</h2>
     </button>
+    }
 
-    <button *ngIf="showChat" class="item-contenido ver-chat">
-      <h2>Consultar mozo</h2>
+    @if (botones.verChatConsultas) {
+    <button (click)="abrirChatCliente()" class="item-contenido ver-chat">
+      <h2>Chat de consultas</h2>
     </button>
+    }
 
-    <button
-      *ngIf="showJuegos"
-      class="item-contenido ver-juegos"
-      (click)="navegar('/cliente/juegos')"
-    >
-      <h2>Juegos disponibles</h2>
+    @if (botones.verCuenta) {
+    <button (click)="navegar('/')" class="item-contenido pedir-cuenta">
+      <h2>Pedir cuenta</h2>
     </button>
+    }
 
-    <button
-      *ngIf="showEncuestas && estadoActual==='pedido-entregado'"
-      class="item-contenido ver-opiniones"
-      (click)="navegar('/cliente/opiniones')"
-    >
-      <h2>Hacer encuesta</h2>
+    @if (botones.verJuegos) {
+    <button (click)="navegar('/cliente/juegos')" class="item-contenido ver-juegos">
+      <h2>Ir a los juegos</h2>
     </button>
+    }
 
-    <button
-      *ngIf="showSolicitarCuenta"
-      class="item-contenido solicitar-cuenta"
-      (click)="navegar('/cliente/cuenta')"
-    >
-      <h2>Solicitar cuenta</h2>
+    @if (botones.verOpiniones) {
+    <button (click)="navegar('/cliente/opiniones')" class="item-contenido ver-opiniones">
+      <h2>Ver opiniones</h2>
     </button>
-    <button
-      (click)="navegar('/cliente/pedir-cuenta')"
-      class="item-contenido ver-opiniones"
-    >
-      <h2>Pedir la cuenta</h2>
-    </button>
-    <button
-      (click)="navegar('/cliente/escanear-codigo')"
-      class="item-contenido ver-opiniones"
-    >
-      <h2>Escanear Qr</h2>
-    </button>
+    }
   </div>
+  }
 </ion-content>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

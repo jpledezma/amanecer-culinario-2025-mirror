@@ -124,39 +124,11 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'ingreso-previo',
-        loadComponent: () =>
-          import('./pages/cliente/ingreso-previo/ingreso-previo.page').then(
-            (m) => m.IngresoPrevioPage
-          ),
-      },
-      {
         path: 'perfil',
         loadComponent: () =>
           import('./pages/cliente/perfil/perfil.page').then(
             (m) => m.PerfilPage
           ),
-      },
-      {
-        path: 'asignar-mesas',
-        loadComponent: () =>
-          import('./pages/cliente/asignar-mesas/asignar-mesas.component').then(
-            (m) => m.AsignarMesasPage
-          ),
-      },
-      {
-        path: 'pedir-cuenta',
-        loadComponent: () =>
-          import('./pages/cliente/pedir-cuenta/pedir-cuenta.component').then(
-            (m) => m.PedirCuentaComponent
-          ),
-      },
-      {
-        path: 'escanear-codigo',
-        loadComponent: () =>
-          import(
-            './pages/cliente/escanear-codigo/escanear-codigo.component'
-          ).then((m) => m.EscanearCodigoComponent),
       },
       {
         path: 'cuenta',

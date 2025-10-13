@@ -1,6 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule, NgIf } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
   ClienteStateService,
@@ -9,161 +8,289 @@ import {
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+} from '@ionic/angular/standalone';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { UiService } from 'src/app/services/ui';
+
+interface FlagsBotones {
+  sumarseListaEspera: boolean;
+  verOpiniones: boolean;
+  escanearMesa: boolean;
+  verMenu: boolean;
+  verChatConsultas: boolean;
+  verJuegos: boolean;
+  verCuenta: boolean;
+}
 
 @Component({
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, NgIf],
+  imports: [
+    IonContent,
+    IonTitle,
+    IonToolbar,
+    IonHeader,
+    CommonModule,
+    SpinnerComponent,
+  ],
 })
 export class InicioClientePage implements OnInit {
   router = inject(Router);
   db = inject(DbService);
   auth = inject(AuthService);
+  ui = inject(UiService);
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
 
-  constructor() {}
+  mostrarSpinner = false;
+  botones: FlagsBotones;
+  estadoCliente: EstadoCliente = 'inicio-sesion';
 
-  estadoActual: EstadoCliente = 'inicio-sesion';
+  constructor() {
+    this.botones = {
+      sumarseListaEspera: false,
+      verOpiniones: false,
+      escanearMesa: false,
+      verMenu: false,
+      verChatConsultas: false,
+      verJuegos: false,
+      verCuenta: false,
+    };
 
-  // Botones visibles
-  showEncuestas = false;
-  showListaEspera = false;
-  showPerfil = true;
-  showMenu = false;
-  showChat = false;
-  showJuegos = false;
-  showSolicitarCuenta = false;
-  showMesa = false;
-
-  ngOnInit() {
     this.clienteState.getEstado().subscribe((estado) => {
-      this.estadoActual = estado;
-      this.actualizarBotones(estado);
+      this.estadoCliente = estado;
+      switch (estado) {
+        case 'inicio-sesion':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: false,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'lista-espera':
+          this.botones = {
+            sumarseListaEspera: true,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'mesa-asignada':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'mesa-ocupada':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: true,
+            verChatConsultas: true,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-realizado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: true,
+            verChatConsultas: true,
+            verJuegos: true,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-entregado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: true,
+            verChatConsultas: true,
+            verJuegos: true,
+            verCuenta: true,
+          };
+          break;
+      }
     });
-
-    this.verificarPedidosYActualizarBotones();
   }
 
-  actualizarBotones(estado: EstadoCliente) {
-    // Reinicio todos
-    this.showEncuestas = false;
-    this.showListaEspera = false;
-    this.showMenu = false;
-    this.showChat = false;
-    this.showJuegos = false;
-    this.showSolicitarCuenta = false;
-    this.showMesa = false;
-
-    switch (estado) {
-      case 'inicio-sesion':
-        // Solo escaneo inicial (botón simular escaneo)
-        break;
-
-      case 'opciones-previas':
-        // Activar encuestas y lista de espera
-        this.showEncuestas = true;
-        this.showListaEspera = true;
-        break;
-
-      case 'lista-espera':
-        // Spinner visible, pero al asignarse la mesa se actualizará
-        break;
-
-      case 'mesa-asignada':
-        this.showMesa = true;
-        this.showMenu = true;
-        this.showChat = true;
-        break;
-
-      case 'pedido-realizado':
-        this.showMesa = true;
-        this.showMenu = true;
-        this.showChat = true;
-        this.showJuegos = true;
-        break;
-
-      case 'pedido-entregado':
-        this.showMesa = true;
-        this.showMenu = true;
-        this.showChat = true;
-        this.showJuegos = true;
-        this.showSolicitarCuenta = true;
-        this.showEncuestas = true;
-        break;
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    const enListaEspera = await this.comprobarEstadoListaEspera();
+    if (enListaEspera) {
+      this.clienteState.setEstado('lista-espera');
+      this.mostrarSpinner = false;
+      return;
     }
-  }
 
-  simularEscaneo() {
-    // Al simular escaneo: pasar directamente a opciones previas
-    this.clienteState.setEstado('opciones-previas');
-  }
-
-  ponerseEnLista() {
-    this.clienteState.setEstado('lista-espera');
-    setTimeout(() => {
+    const { mesaAsignada, mesaOcupada } = await this.comprobarMesaAsignada();
+    if (mesaOcupada) {
+      this.clienteState.setEstado('mesa-ocupada');
+    } else if (mesaAsignada) {
       this.clienteState.setEstado('mesa-asignada');
-    }, 5000); // Simula asignación de mesa
+      this.mostrarSpinner = false;
+      return;
+    } else {
+      this.clienteState.setEstado('inicio-sesion');
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    //comprobar el pedido
   }
 
-  escaneoMesa() {
-    // Botón escanear mesa: mantiene visibilidad de menú y chat
+  get vistaPrevia(): boolean {
+    let sinAccion = true;
+    for (const flag of Object.values(this.botones)) {
+      if (flag === true) {
+        sinAccion = false;
+        break;
+      }
+    }
+
+    return sinAccion;
   }
 
-  pedidoRealizado() {
-    this.clienteState.setEstado('pedido-realizado');
+  // Comprobar estados
+  async comprobarEstadoListaEspera(): Promise<boolean> {
+    this.mostrarSpinner = true;
+    const { data, error } = await this.db.traerListaEspera();
+    this.mostrarSpinner = false;
+
+    let existe = false;
+
+    if (error || data === null) {
+      console.log('ERROR');
+      console.log(error);
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return existe;
+    }
+
+    for (const usuario of data) {
+      if (usuario.usuario_id === this.auth.userDB()?.id) {
+        existe = true;
+        break;
+      }
+    }
+
+    return existe;
   }
 
-  pedidoEntregado() {
-    this.clienteState.setEstado('pedido-entregado');
+  async comprobarMesaAsignada(): Promise<{
+    mesaAsignada: boolean;
+    mesaOcupada: boolean;
+  }> {
+    const { data: mesa, error } = await this.db.verificarMesaAsignadaPorId(
+      this.auth.userDB()?.id || ''
+    );
+
+    if (error) {
+      console.log('ERROR');
+      console.log(error);
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return { mesaAsignada: false, mesaOcupada: false };
+    }
+
+    if (!mesa) {
+      return { mesaAsignada: false, mesaOcupada: false };
+    }
+
+    if (mesa.ocupada) {
+      return { mesaAsignada: true, mesaOcupada: true };
+    }
+
+    return { mesaAsignada: true, mesaOcupada: false };
   }
 
+  // Acciones
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
   }
 
-  async verificarPedidosYActualizarBotones() {
-    try {
-      const {
-        data: { user },
-      } = await this.auth.supabase.auth.getUser();
-      if (!user) return;
+  async escanearInicio() {
+    this.clienteState.setEstado('lista-espera');
+  }
 
-      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
-        user.id
-      );
-      if (error) return;
+  async sumarseListaEspera() {
+    this.mostrarSpinner = true;
+    const error = await this.db.agregarListaEspera(
+      this.auth.userDB()?.id || ''
+    );
+    this.mostrarSpinner = false;
 
-      let tienePedidoNoPagado = false;
-
-      if (pedidos && pedidos.length > 0) {
-        // Verifico si hay algún pedido entregado no pagado
-        tienePedidoNoPagado = pedidos.some(
-          (pedido: any) =>
-            (pedido.entregado === true || pedido.entregado === 'true') &&
-            (pedido.pago === false || pedido.pago === 'false')
+    // 23505: ya existe en la tabla
+    if (error) {
+      if (error.code === '23505') {
+        this.ui.mostrarToast(
+          'Ya está en la lista de espera. En breve le asignarán una mesa'
         );
+      } else {
+        console.log('ERROR');
+        console.log(error);
 
-        // Si hay algún pedido entregado
-        const pedidoEntregado = pedidos.some(
-          (pedido: any) =>
-            pedido.entregado === true || pedido.entregado === 'true'
-        );
-
-        if (pedidoEntregado) {
-          this.clienteState.setEstado('pedido-entregado');
-        } else {
-          this.clienteState.setEstado('pedido-realizado');
-        }
+        this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       }
-
-      // Guardamos el flag para condicionar botón de solicitar cuenta
-      this.showSolicitarCuenta = tienePedidoNoPagado;
-    } catch (err) {
-      console.error('Error verificando pedidos:', err);
+      return;
     }
+
+    this.ui.mostrarToast('Se sumó a la lista de espera', 'exito');
+  }
+
+  escanearMesa() {
+    switch (this.estadoCliente) {
+      case 'mesa-asignada':
+        this.clienteState.setEstado('mesa-ocupada');
+        break;
+
+      case 'mesa-ocupada':
+        this.ui.mostrarToast('No se realizó ningún pedido');
+        break;
+
+      case 'pedido-realizado':
+        this.ui.mostrarToast('El pedido está en espera');
+        setTimeout(() => {
+          this.clienteState.setEstado('pedido-entregado');
+        }, 3000);
+        break;
+
+      case 'pedido-entregado':
+        this.ui.mostrarToast('El pedido fue entregado', 'exito');
+        break;
+      default:
+        break;
+    }
+  }
+
+  hacerPedido() {
+    this.clienteState.setEstado('pedido-realizado');
   }
 
   abrirChatCliente() {

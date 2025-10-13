@@ -4,5 +4,6 @@ export interface Mesa {
   tipo: string;
   cantComensales: number;
   url_fotos: string;
-  usuarioAsignado: string | null;
+  usuario_asignado: string | null;
+  ocupada: boolean;
 }

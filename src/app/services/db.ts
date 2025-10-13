@@ -6,7 +6,6 @@ import { Bebida } from '../interfaces/bebida';
 import { Mesa } from '../interfaces/mesa';
 import { Opinion } from '../interfaces/opinion';
 import { Cliente } from '../interfaces/cliente';
-import { UiService } from './ui';
 import { ProductosPedido } from '../interfaces/productos-pedido';
 import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
@@ -17,7 +16,6 @@ import { Usuario } from '../interfaces/usuario';
 export class DbService {
   authService = inject(AuthService);
   supabase: SupabaseClient;
-  ui = inject(UiService);
 
   constructor() {
     this.supabase = this.authService.supabase;
@@ -161,53 +159,18 @@ export class DbService {
     return { data, error };
   }
 
-  async agregarListaEspera() {
-    const user = this.authService.userDB();
-    if (!user) {
-      this.ui.mostrarToast('Usuario no logueado', 'error');
-      return;
-    }
-
-    const { data, error: fetchError } = await this.supabase
+  async agregarListaEspera(usuario_id: string) {
+    const { error } = await this.supabase
       .from('lista_espera')
-      .select('*')
-      .eq('id', user.id);
+      .insert([{ usuario_id }]);
 
-    if (fetchError) {
-      this.ui.mostrarToast('Error al consultar la lista', 'error');
-      return;
-    }
-
-    if (data && data.length > 0) {
-      this.ui.mostrarToast('Ya estás en la lista de espera', 'info');
-      return;
-    }
-
-    // Insertamos el registro si no estaba
-    const { error: insertError } = await this.supabase
-      .from('lista_espera')
-      .insert([
-        {
-          id: user.id,
-          created_at: new Date().toISOString(),
-        },
-      ]);
-
-    if (insertError) {
-      this.ui.mostrarToast('Error al agregar a la lista de espera', 'error');
-    } else {
-      this.ui.mostrarToast(
-        'Agregado a la lista de espera correctamente',
-        'exito'
-      );
-    }
+    return error;
   }
 
   async getMesas() {
     const { data, error } = await this.supabase.from('mesas').select('*');
 
     if (error) {
-      console.error('Error cargando mesas:', error);
       return [];
     }
     return data;
@@ -217,75 +180,61 @@ export class DbService {
     const { data, error } = await this.supabase
       .from('mesas')
       .select('*')
-      .is('usuarioAsignado', null); // 🔹 Filtra las mesas sin usuario asignado
+      .is('usuario_asignado', null);
 
     if (error) {
-      console.error('Error cargando mesas disponibles:', error);
       return [];
     }
 
-    return data;
+    return data as Mesa[];
   }
 
   async traerListaEspera() {
     const { data, error } = await this.supabase
       .from('lista_espera')
-      .select('id, created_at')
+      .select('usuario_id, created_at')
       .order('created_at', { ascending: true });
 
     return { data, error };
   }
 
-  async asignarMesa(id: string, numeroMesa: number) {
-    console.log(id);
-    console.log(numeroMesa);
-    try {
-      const { data, error } = await this.supabase
-        .from('usuarios')
-        .update({ mesa: numeroMesa })
-        .eq('id', id);
+  async asignarMesa(usuarioId: string, numeroMesa: number) {
+    const { data: mesaData, error: mesaError } = await this.supabase
+      .from('mesas')
+      .update({ usuario_asignado: usuarioId })
+      .eq('numero', numeroMesa);
 
-      const { data: mesaData, error: mesaError } = await this.supabase
-        .from('mesas')
-        .update({ usuarioAsignado: id })
-        .eq('numero', numeroMesa);
-      if (error) {
-        console.error('Error al actualizar la mesa:', error);
-        return false;
-      }
+    const { data: usuarioData, error: usuarioError } = await this.supabase
+      .from('usuarios')
+      .update({ mesa: numeroMesa })
+      .eq('id', usuarioId);
 
-      console.log('Usuario actualizado:', data);
-      console.log(id);
-      console.log('Usuario actualizado:', mesaData);
-      return true;
-    } catch (mesaError) {
-      console.error('Error inesperado:', mesaError);
-      return false;
-    }
+    const { data: listaData, error: listaError } = await this.supabase
+      .from('lista_espera')
+      .delete()
+      .eq('usuario_id', usuarioId);
+
+    return {
+      mesaData,
+      usuarioData,
+      mesaError,
+      usuarioError,
+      listaData,
+      listaError,
+    };
   }
 
   async verificarMesaAsignadaPorId(usuarioId: string) {
-    try {
-      const { data, error } = await this.supabase
-        .from('usuarios')
-        .select('mesa')
-        .eq('id', usuarioId)
-        .single();
+    const { data, error } = await this.supabase
+      .from('mesas')
+      .select('*')
+      .eq('usuario_asignado', usuarioId);
 
-      if (error) throw error;
-
-      // Si mesa es null → no tiene mesa asignada
-      if (!data || data.mesa === null) {
-        return { tieneMesa: false, mesa: null };
-      }
-
-      // Si mesa tiene valor → devolver número
-      console.log(data.mesa);
-      return { tieneMesa: true, mesa: data.mesa };
-    } catch (err) {
-      console.error('Error al verificar mesa asignada por ID:', err);
-      return { tieneMesa: false, mesa: null };
+    if (!data) {
+      return { data: null, error };
     }
+
+    return { data: data[0] as Mesa | null, error };
   }
 
   async traerProductosPedido(sector: 'bar' | 'cocina') {
@@ -335,11 +284,9 @@ export class DbService {
       .select();
 
     if (error) {
-      console.error('Error al actualizar aprobación del mozo:', error);
       return null;
     }
 
-    console.log('Aprobación actualizada:', data);
     return data;
   }
 
@@ -351,11 +298,9 @@ export class DbService {
       .select();
 
     if (error) {
-      console.error('Error al actualizar aprobación del mozo:', error);
       return null;
     }
 
-    console.log('Aprobación actualizada:', data);
     return data;
   }
 
@@ -367,11 +312,9 @@ export class DbService {
       .select();
 
     if (error) {
-      console.error('Error al actualizar aprobación del mozo:', error);
       return null;
     }
 
-    console.log('Aprobación actualizada:', data);
     return data;
   }
 
@@ -382,10 +325,8 @@ export class DbService {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.error('Error al traer pedidos:', error);
       return []; // <- importante: devuelve algo predecible aunque falle
     }
-    console.log(data);
     return data.map((p) => ({
       ...p,
       productos:

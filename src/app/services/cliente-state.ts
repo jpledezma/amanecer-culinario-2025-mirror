@@ -3,10 +3,9 @@ import { BehaviorSubject } from 'rxjs';
 
 export type EstadoCliente =
   | 'inicio-sesion'
-  | 'ingreso-previo'
-  | 'opciones-previas'
   | 'lista-espera'
   | 'mesa-asignada'
+  | 'mesa-ocupada'
   | 'pedido-realizado'
   | 'pedido-entregado';
 

@@ -14,86 +14,94 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/cliente/perfil')"
-          expand="block"
-          shape="round"
-          fill="solid"
-        >
-          Ver mi perfil</ion-button
-        >
+        <ion-button (click)="navegar('/cliente/inicio')" expand="block" shape="round" fill="solid">
+          Ir a inicio</ion-button>
+      </ion-menu-toggle>
+
+      @switch (this.estadoActual) {
+      @case ("inicio-sesion") {
+      <!-- Nada que mostrar -->
+      }
+
+      @case ("lista-espera") {
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round" fill="solid">
+          Opiniones</ion-button>
+      </ion-menu-toggle>
+      }
+
+      @case ("mesa-asignada") {
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round" fill="solid">
+          Opiniones</ion-button>
+      </ion-menu-toggle>
+      }
+
+      @case ("mesa-ocupada") {
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/cliente/menu')" expand="block" shape="round" fill="solid">
+          Ver el menú</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/cliente/inicio')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Ir a inicio</ion-button
-        >
+        <ion-button (click)="abrirChatCliente()" expand="block" shape="round" fill="solid">
+          Chat con el mozo</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/cliente/menu')"
-          expand="block"
-          shape="round"
-          fill="solid"
-        >
-          Ver el menú</ion-button
-        >
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round" fill="solid">
+          Opiniones</ion-button>
+      </ion-menu-toggle>
+      }
+
+      @case ("pedido-realizado") {
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/cliente/menu')" expand="block" shape="round" fill="solid">
+          Ver el menú</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Ver mi pedido</ion-button
-        >
+        <ion-button (click)="abrirChatCliente()" expand="block" shape="round" fill="solid">
+          Chat con el mozo</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="abrirChatCliente()"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Chat con mi mozo</ion-button
-        >
+        <ion-button (click)="navegar('/cliente/juegos')" expand="block" shape="round" fill="solid">
+          Juegos</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('/cliente/juegos')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Juegos</ion-button
-        >
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round" fill="solid">
+          Opiniones</ion-button>
+      </ion-menu-toggle>
+      }
+
+      @case ("pedido-entregado") {
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('/cliente/menu')" expand="block" shape="round" fill="solid">
+          Ver el menú</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="navegar('cliente/opiniones')"
-          expand="block"
-          shape="round"
-          fill="solid"
-          >Opiniones</ion-button
-        >
+        <ion-button (click)="abrirChatCliente()" expand="block" shape="round" fill="solid">
+          Chat con el mozo</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button
-          (click)="cerrarSesion()"
-          expand="block"
-          shape="round"
-          fill="outline"
-          color="danger"
-          >Cerrar sesión</ion-button
-        >
+        <ion-button (click)="navegar('/cliente/juegos')" expand="block" shape="round" fill="solid">
+          Juegos</ion-button>
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button (click)="navegar('cliente/opiniones')" expand="block" shape="round" fill="solid">
+          Opiniones</ion-button>
+      </ion-menu-toggle>
+      }
+      }
+
+      <ion-menu-toggle>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">
+          Cerrar sesión</ion-button>
       </ion-menu-toggle>
     </div>
   </ion-content>
@@ -119,13 +127,7 @@
     <ion-header>
       <ion-toolbar>
         <ion-title>Chat de consultas</ion-title>
-        <ion-button
-          (click)="cerrarChatCliente()"
-          fill="clear"
-          color="danger"
-          slot="end"
-          >Cerrar</ion-button
-        >
+        <ion-button (click)="cerrarChatCliente()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
       </ion-toolbar>
     </ion-header>
 

@@ -115,7 +115,8 @@ export class AgregarMesaComponent implements OnInit {
       tipo: this.tipomesa,
       cantComensales: this.cantidadComensales,
       url_fotos: JSON.stringify(urls),
-      usuarioAsignado: null,
+      usuario_asignado: null,
+      ocupada: false,
     };
 
     const errorDb = await this.dbService.agregarMesa(mesa);

@@ -12,7 +12,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
     bartender: 'bartender',
     maitre: 'maitre',
     cocinero: 'cocinero',
-    clienteR: 'cliente/ingreso-previo',
+    clienteR: 'cliente',
     mozo: 'mozo',
   };
 
