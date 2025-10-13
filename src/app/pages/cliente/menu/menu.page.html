@@ -28,7 +28,7 @@
             <div class="imagen-producto" [style.background-image]="`url(${plato.url_fotos[2]})`"></div>
           </div>
           <h2 class="nombre-producto">{{plato.nombre}}</h2>
-          <p class="precio-producto">Precio: ${{plato.precio}}</p>
+          <p class="precio-producto">Precio: ${{plato.precio}} <span>⏱{{plato.tiempo_elaboracion}} min</span></p>
           <div class="descripcion-producto">
             <p>{{plato.descripcion}}</p>
           </div>
@@ -64,7 +64,7 @@
             <div class="imagen-producto" [style.background-image]="`url(${bebida.url_fotos[2]})`"></div>
           </div>
           <h2 class="nombre-producto">{{bebida.nombre}}</h2>
-          <p class="precio-producto">Precio: ${{bebida.precio}}</p>
+          <p class="precio-producto">Precio: ${{bebida.precio}}<span>⏱{{bebida.tiempo_elaboracion}} min</span></p>
           <div class="descripcion-producto">
             <p>{{bebida.descripcion}}</p>
           </div>
