@@ -1,44 +1,46 @@
+<ion-card class="form-container">
+  <form [formGroup]="form">
+    <ion-input formControlName="nombre" labelPlacement="floating" label="Nombre:" fill="outline" required></ion-input>
 
-  <ion-card class="form-container">
-    <form [formGroup]="form">
-      <ion-input formControlName="nombre" labelPlacement="floating" label="Nombre:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="Apellido" labelPlacement="floating" label="Apellido:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="correo" labelPlacement="floating" label="Dirección correo electrónico:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="Dni" labelPlacement="floating" label="DNI:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="edad" labelPlacement="floating" label="Edad:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="Contraseña" labelPlacement="floating" label="Contraseña:" fill="outline" required></ion-input>
-      
-      <ion-input formControlName="confirmarContraseña" labelPlacement="floating" label="Confirmar Contraseña:" fill="outline" required></ion-input>
-      
-      <div class="fotos-container">
-        @for (foto of fotosCliente; track $index) {
-          <div class="foto" (click)="mostrarActionSheet($index)"
-              [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'">
+    <ion-input formControlName="apellido" labelPlacement="floating" label="Apellido:" fill="outline"
+      required></ion-input>
 
-            @if (!foto.urlFoto) {
-              <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
-            } @else {
-              <img [src]="foto.urlFoto" alt="Foto N° {{$index}}">
-            }
-          </div>
+    <ion-input formControlName="correo" labelPlacement="floating" label="Dirección correo electrónico:" fill="outline"
+      required></ion-input>
+
+    <ion-input formControlName="dni" labelPlacement="floating" label="DNI:" fill="outline" required></ion-input>
+
+    <ion-input formControlName="edad" labelPlacement="floating" label="Edad:" fill="outline" required></ion-input>
+
+    <ion-input formControlName="contraseña" labelPlacement="floating" label="Contraseña:" fill="outline"
+      required></ion-input>
+
+    <ion-input formControlName="confirmarContraseña" labelPlacement="floating" label="Confirmar Contraseña:"
+      fill="outline" required></ion-input>
+
+    <div class="camara">
+      <!-- Foto -->
+      <div class="foto-empleado" (click)="tomarFoto()" [style.border-width]="foto.urlFoto === undefined ? '2px' : '0'">
+        @if (!foto.urlFoto) {
+        <ion-icon name="camera-outline" color="primary"></ion-icon>
+        } @else {
+        <img [src]="foto.urlFoto" alt="Foto del empleado" />
         }
       </div>
+      <!-- Escanear dni -->
+      <div class="scan-dni" (click)="escanearDni()">
+        <ion-icon name="barcode-outline" color="primary"></ion-icon>
+      </div>
+    </div>
 
-      <ion-button type="button"
-                  (click)="AgregarCliente()"
-                  [disabled]="!form.valid || !todasFotosTomadas"
-                  expand="block" fill="solid" shape="round" color="primary">
-        Agregar cliente
-      </ion-button>
-    </form>
-  </ion-card>
+    <ion-button type="button" (click)="AgregarCliente()" [disabled]="!form.valid || !foto.urlFoto" expand="block"
+      fill="solid" shape="round" color="primary">
+      Agregar cliente
+    </ion-button>
+  </form>
+</ion-card>
 
 
 @if (mostrarSpinner) {
-  <app-spinner></app-spinner>
+<app-spinner></app-spinner>
 }

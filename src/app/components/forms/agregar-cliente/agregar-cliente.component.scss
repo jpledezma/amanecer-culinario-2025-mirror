@@ -1,60 +1,33 @@
-.form-container {
-  background-color: #1c1c1c;
-  padding: 20px;
-  border-radius: 10px;
-  color: #fff;
-}
-
-.form-title {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin-bottom: 20px;
-}
-
-.icono {
-  color: #ff6600; // naranja como en tu captura
-}
-
-ion-input {
-  margin-bottom: 15px;
-  --background: #2a2a2a;
-  --color: white;
-  --placeholder-color: #bbb;
-  --highlight-color-focused: #ff6600;
-  --border-color: #ff6600;
-}
-
 .fotos-container {
   display: flex;
-  justify-content: space-between;
-  margin: 20px 0;
+  align-items: center;
+  justify-content: center;
 }
 
-.foto {
-  width: 30%;
-  height: 80px;
-  border: 1px dashed #ff6600;
+.camara {
+  height: 90px;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+.scan-dni,
+.foto-empleado {
+  border: 2px solid var(--ion-color-primary);
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.foto img {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  object-fit: cover;
-}
-
-.btn-agregar {
-  --background: #ff6600;
-  --border-radius: 20px;
-  font-weight: bold;
-}
-.form-container {
-  max-height: 100%;
-  overflow-y: auto;
+  border-radius: 38px;
+  aspect-ratio: 1 / 1;
+  ion-icon {
+    font-size: 36px;
+  }
+  img {
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 38px;
+    border: 2px solid var(--ion-color-primary);
+  }
 }
