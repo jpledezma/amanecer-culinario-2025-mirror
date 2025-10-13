@@ -113,10 +113,6 @@
   <ion-router-outlet></ion-router-outlet>
 </ion-content>
 
-<ion-footer>
-  <ion-toolbar></ion-toolbar>
-</ion-footer>
-
 <!-- Sala de chat del cliente -->
 <ion-modal [isOpen]="this.comunicacionService.getChatClienteAbierto()">
   <ng-template>
@@ -136,8 +132,5 @@
     <ion-content>
       <app-chat-cliente></app-chat-cliente>
     </ion-content>
-    <ion-footer class="ion-no-border">
-      <p>&nbsp;</p>
-    </ion-footer>
   </ng-template>
 </ion-modal>

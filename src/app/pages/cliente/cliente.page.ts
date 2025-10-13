@@ -18,7 +18,6 @@ import {
   IonMenuToggle,
   IonIcon,
   IonRouterOutlet,
-  IonFooter,
   IonMenuButton,
   IonModal,
 } from '@ionic/angular/standalone';
@@ -33,7 +32,6 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
   standalone: true,
   imports: [
     IonModal,
-    IonFooter,
     IonRouterOutlet,
     IonIcon,
     IonButton,
