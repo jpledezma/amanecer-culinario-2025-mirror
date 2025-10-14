@@ -1,55 +1,43 @@
 <ion-card class="form-container">
- 
- <form [formGroup]="form">
-  <ion-input 
-    formControlName="numerMesa"
-    labelPlacement="floating" 
-    label="Número de mesa:" 
-    fill="outline" 
-    required>
-  </ion-input>
 
-  <ion-textarea 
-    formControlName="cantidadComensales" 
-    labelPlacement="floating" 
-    label="Cantidad de comensales:" 
-    fill="outline"
-    required>
-  </ion-textarea>
+  <form [formGroup]="form">
+    <ion-input formControlName="numeroMesa" type="number" labelPlacement="floating" label="Número de mesa:"
+      fill="outline" required>
+    </ion-input>
 
-  <ion-item>
-    <ion-label>Tipo de mesa</ion-label>
-  </ion-item>
+    <ion-input formControlName="cantidadComensales" type="number" labelPlacement="floating"
+      label="Cantidad de comensales:" fill="outline" required>
+    </ion-input>
 
-  <ion-segment formControlName="tipoCliente"> <!-- 👈 acá ya no va ngModel -->
-    <ion-segment-button value="vip">
-      <ion-label>VIP</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="normal">
-      <ion-label>Normal</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="reducida">
-      <ion-label>Movilidad reducida</ion-label>
-    </ion-segment-button>
-  </ion-segment>
+    <ion-item lines="none">
+      <ion-label>Tipo de mesa</ion-label>
+    </ion-item>
 
-    <div class="fotos-container">
-      @for (foto of this.fotoMesa; track $index) {
-      <div class="foto" (click)="mostrarActionSheet($index)"
-        [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'">
+    <ion-segment formControlName="tipoMesa" id="segment"> <!-- 👈 acá ya no va ngModel -->
+      <ion-segment-button value="vip">
+        <ion-label>VIP</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="normal">
+        <ion-label>Normal</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="reducida">
+        <ion-label>Movilidad reducida</ion-label>
+      </ion-segment-button>
+    </ion-segment>
 
-        @if (!foto.urlFoto) {
-        <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+    <div class="foto-container">
+      <div class="foto" (click)="tomarFoto()" [style.border-width]="this.fotoMesa.urlFoto === undefined ? '1px' : '0'">
+        @if (!fotoMesa.urlFoto) {
+        <ion-icon name="camera-outline" size="large" color="primary" class="icono"></ion-icon>
         }
         @else {
-        <img [src]="foto.urlFoto" alt="Foto N° {{$index}}">
+        <img [src]="this.fotoMesa.urlFoto" alt="Foto de la mesa">
         }
       </div>
-      }
     </div>
 
-    <ion-button type="button" (click)="agregarMesa()" 
-      expand="block" fill="solid" shape="round" color="primary">
+    <ion-button type="button" (click)="agregarMesa()" expand="block" fill="solid" shape="round" color="primary"
+      [disabled]="!this.form.valid || !this.fotoMesa.urlFoto">
       Agregar la mesa
     </ion-button>
   </form>

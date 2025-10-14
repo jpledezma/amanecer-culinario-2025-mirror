@@ -99,13 +99,6 @@ export class DbService {
     return error;
   }
 
-  async buscarMesaPorNombre(NumeroMesa: number) {
-    return await this.supabase
-      .from('mesas')
-      .select('numero')
-      .eq('numero', NumeroMesa);
-  }
-
   async agregarPedido(
     userId: string,
     productos: ProductosPedido,

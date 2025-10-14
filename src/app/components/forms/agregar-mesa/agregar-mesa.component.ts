@@ -2,11 +2,6 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
-import {
-  IonCard,
-  ActionSheetController,
-  ToastController,
-} from '@ionic/angular/standalone';
 import { IonicModule } from '@ionic/angular';
 import { DbService } from 'src/app/services/db';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
@@ -15,12 +10,15 @@ import { StorageService } from 'src/app/services/storage';
 import { Foto } from 'src/app/interfaces/foto';
 import { Mesa } from 'src/app/interfaces/mesa';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { addIcons } from 'ionicons';
+import { cameraOutline } from 'ionicons/icons';
 import { FormsModule } from '@angular/forms';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-agregar-mesa',
   templateUrl: './agregar-mesa.component.html',
-  styleUrls: ['./agregar-mesa.component.scss'],
+  styleUrls: ['./agregar-mesa.component.scss', '../formularios.scss'],
   imports: [
     IonicModule,
     SpinnerComponent,
@@ -30,41 +28,41 @@ import { FormsModule } from '@angular/forms';
   ],
 })
 export class AgregarMesaComponent implements OnInit {
-  form: FormGroup;
-  todasFotosTomadas: any;
-  mostrarSpinner: any;
-  fotoMesa: Foto[];
   dbService = inject(DbService);
   storageService = inject(StorageService);
-  actionSheetCtrl = inject(ActionSheetController);
   comunicacionService = inject(ComunicacionComponentesService);
-  toastCtrl = inject(ToastController);
-  tipomesa: string = 'normal';
+  ui = inject(UiService);
+
+  mostrarSpinner: any;
+  fotoMesa: Foto = {};
+  form: FormGroup;
+
   constructor() {
-    this.fotoMesa = [{ urlFoto: undefined }];
+    addIcons({ cameraOutline });
+
     this.form = new FormGroup({
       cantidadComensales: new FormControl('', [
         Validators.required,
         Validators.min(1),
         Validators.max(10),
       ]),
-      numerMesa: new FormControl('', [
+      numeroMesa: new FormControl('', [
         Validators.required,
         Validators.min(1),
         Validators.max(20),
       ]),
-      tipoCliente: new FormControl('normal', Validators.required),
+      tipoMesa: new FormControl('normal', Validators.required),
     });
   }
 
   get cantidadComensales(): number {
-    return this.form.get('cantidadComensales')?.value.trim();
+    return this.form.get('cantidadComensales')?.value;
   }
-  get numerMesa(): number {
-    return this.form.get('numerMesa')?.value.trim();
+  get numeroMesa(): number {
+    return this.form.get('numeroMesa')?.value;
   }
   get tipoMesa(): string {
-    return this.tipomesa;
+    return this.form.get('tipoMesa')?.value;
   }
 
   ngOnInit() {}
@@ -73,48 +71,33 @@ export class AgregarMesaComponent implements OnInit {
     this.comunicacionService.setFormMesa(false);
   }
 
-  async tomarFoto(index: number, origen: CameraSource) {
+  async tomarFoto() {
     const image = await Camera.getPhoto({
       quality: 90,
       allowEditing: true,
       resultType: CameraResultType.Uri,
-      source: origen,
+      source: CameraSource.Camera,
     });
 
-    this.fotoMesa[index].urlFoto = image.webPath;
-    this.fotoMesa[index].formato = image.format;
+    this.fotoMesa.urlFoto = image.webPath;
+    this.fotoMesa.formato = image.format;
   }
 
   async agregarMesa() {
     this.mostrarSpinner = true;
 
-    const { data, error: errorBusqueda } =
-      await this.dbService.buscarMesaPorNombre(this.numerMesa);
-
-    if (errorBusqueda) {
-      this.mostrarToast('Ocurrió un error inesperado', 'error');
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    if (data?.length > 0) {
-      this.mostrarToast('La mesa ya está registrado', 'error');
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    const { error: errorStorage, urls } = await this.subirFotos();
+    const { error: errorStorage, url } = await this.subirFoto();
     if (errorStorage) {
-      this.mostrarToast('No se pudieron subir las fotos', 'error');
+      this.ui.mostrarToast('No se pudieron subir las fotos', 'error');
       this.mostrarSpinner = false;
       return;
     }
 
     const mesa: Mesa = {
-      numero: this.numerMesa,
-      tipo: this.tipomesa,
-      cantComensales: this.cantidadComensales,
-      url_fotos: JSON.stringify(urls),
+      numero: Number(this.numeroMesa),
+      tipo: this.tipoMesa,
+      cantidad_comensales: Number(this.cantidadComensales),
+      url_foto: url || '',
       usuario_asignado: null,
       ocupada: false,
     };
@@ -124,60 +107,29 @@ export class AgregarMesaComponent implements OnInit {
     this.mostrarSpinner = false;
 
     if (errorDb) {
-      this.mostrarToast('No se pudo cargar la mesa', 'error');
+      this.ui.mostrarToast('No se pudo cargar la mesa', 'error');
       return;
     }
 
-    this.mostrarToast('La mesa se agregó correctamente');
+    this.ui.mostrarToast('La mesa se agregó correctamente');
 
     this.comunicacionService.setFormMesa(false);
   }
-  async mostrarActionSheet(index: number) {
-    const actionSheet = this.actionSheetCtrl.create({
-      header: 'Seleccionar origen',
-      buttons: [
-        {
-          text: 'Cámara',
-          handler: async () => {
-            await this.tomarFoto(index, CameraSource.Camera);
-          },
-        },
-      ],
-    });
 
-    (await actionSheet).present();
-  }
-
-  async subirFotos(): Promise<{ error?: any; urls?: string[] }> {
-    const urls: string[] = [];
-    for (let i = 0; i < this.fotoMesa.length; i++) {
-      const foto = this.fotoMesa[i];
-      const res = await fetch(foto.urlFoto!);
-      const blob = await res.blob();
-      const { error, url } = await this.storageService.guardarImagen(
-        blob,
-        `${this.numerMesa}-${i}`,
-        foto.formato!,
-        'productos/mesas'
-      );
-
-      if (error) {
-        return { error: error };
-      }
-      urls.push(url!);
+  async subirFoto() {
+    if (!this.fotoMesa.urlFoto) {
+      return { error: 'no hay foto' };
     }
 
-    return { urls: urls };
-  }
-  async mostrarToast(mensaje: string, tipo?: string) {
-    const toast = await this.toastCtrl.create({
-      message: mensaje,
-      duration: 5000,
-      position: 'top',
-      swipeGesture: 'vertical',
-      cssClass: tipo === 'error' ? '' : '',
-    });
+    const res = await fetch(this.fotoMesa.urlFoto);
+    const blob = await res.blob();
+    const { error, url } = await this.storageService.guardarImagen(
+      blob,
+      `Mesa-${this.numeroMesa}`,
+      this.fotoMesa.formato!,
+      'productos/mesas'
+    );
 
-    await toast.present();
+    return { error, url };
   }
 }

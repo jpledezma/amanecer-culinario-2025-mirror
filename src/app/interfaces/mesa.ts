@@ -2,8 +2,8 @@ export interface Mesa {
   id?: number;
   numero: number;
   tipo: string;
-  cantComensales: number;
-  url_fotos: string;
+  cantidad_comensales: number;
+  url_foto: string;
   usuario_asignado: string | null;
   ocupada: boolean;
 }
