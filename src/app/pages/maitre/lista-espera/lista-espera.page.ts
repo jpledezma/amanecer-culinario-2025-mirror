@@ -1,32 +1,169 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DbService } from 'src/app/services/db';
-import { IonicModule } from '@ionic/angular';
 import { CommonModule } from '@angular/common';
+import { UiService } from 'src/app/services/ui';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { RefresherCustomEvent } from '@ionic/core';
+import { Mesa } from 'src/app/interfaces/mesa';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
+import {
+  IonHeader,
+  IonCard,
+  IonCardHeader,
+  IonCardContent,
+  IonText,
+  IonButton,
+  IonModal,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonRefresherContent,
+  IonCardTitle,
+  IonRefresher,
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-lista-espera',
   templateUrl: './lista-espera.page.html',
   styleUrls: ['./lista-espera.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [
+    IonRefresher,
+    IonCardTitle,
+    IonRefresherContent,
+    IonList,
+    IonLabel,
+    IonItem,
+    IonContent,
+    IonTitle,
+    IonToolbar,
+    IonModal,
+    IonButton,
+    IonText,
+    IonCardContent,
+    IonCardHeader,
+    IonCard,
+    IonHeader,
+    CommonModule,
+    SpinnerComponent,
+  ],
 })
 export class ListaEsperaComponent implements OnInit {
   private db = inject(DbService);
+  ui = inject(UiService);
+  pushNotifications = inject(PushNotificationsService);
 
-  listaEspera: { usuario_id: string; created_at: string }[] = [];
+  listaEspera: any[];
+  mesasLibres: Mesa[];
 
-  constructor() {}
+  mostrarSpinner = false;
+  modalMesasAbierto = false;
+  clienteSeleccionado: any = null;
+
+  constructor() {
+    this.listaEspera = [];
+    this.mesasLibres = [];
+  }
 
   async ngOnInit() {
+    this.mostrarSpinner = true;
     await this.cargarListaEspera();
+    this.cargarMesas();
+    this.mostrarSpinner = false;
+  }
+
+  async recargarPagina(event: RefresherCustomEvent) {
+    await this.cargarListaEspera();
+    this.cargarMesas();
+    event.target.complete();
+  }
+
+  async recargarMesas() {
+    this.mostrarSpinner = true;
+    await this.cargarMesas();
+    this.mostrarSpinner = false;
+  }
+
+  abrirModalMesas(cliente: any) {
+    this.modalMesasAbierto = true;
+    this.clienteSeleccionado = cliente;
+  }
+
+  cerrarModalMesas() {
+    this.modalMesasAbierto = false;
+    this.clienteSeleccionado = null;
   }
 
   async cargarListaEspera() {
     const { data, error } = await this.db.traerListaEspera();
     if (error) {
-      console.error('Error al traer la lista de espera:', error);
-    } else if (data) {
-      this.listaEspera = data;
+      this.ui.mostrarToast(
+        'No se puede ver la lista de espera. Ocurrió un error inesperado',
+        'error'
+      );
+      return;
     }
+
+    this.listaEspera = data || [];
+  }
+
+  async cargarMesas() {
+    const { data, error } = await this.db.traerMesas();
+    if (error || !data) {
+      this.ui.mostrarToast('No se pudieron obtener las mesas', 'error');
+      return;
+    }
+
+    this.mesasLibres = data.filter(
+      (mesa) => mesa.ocupada === false && mesa.usuario_asignado === null
+    );
+  }
+
+  async asignarMesa(mesa: Mesa) {
+    const nombre = this.clienteSeleccionado.usuario.nombre;
+    const apellido = this.clienteSeleccionado.usuario.apellido;
+    const confirmacion = await this.ui.mostrarActionSheetAceptarCancelar(
+      `¿Desea asignar esta mesa a ${nombre} ${apellido}`,
+      'success'
+    );
+
+    if (confirmacion !== true) {
+      return;
+    }
+
+    this.mostrarSpinner = true;
+    const respuesta = await this.db.asignarMesa(
+      this.clienteSeleccionado.usuario_id,
+      mesa.numero
+    );
+    this.mostrarSpinner = false;
+
+    if (respuesta.listaError || respuesta.mesaError || respuesta.usuarioError) {
+      this.ui.mostrarToast(
+        'Ocurrió un error. No se pudo asignar la mesa',
+        'error'
+      );
+      return;
+    }
+
+    this.ui.mostrarToast('La mesa se asignó correctamente', 'exito');
+    this.cargarListaEspera();
+    this.cargarMesas();
+    this.enviarNotificacion(
+      this.clienteSeleccionado.usuario.token_push,
+      mesa.numero
+    );
+    this.cerrarModalMesas();
+  }
+
+  enviarNotificacion(token: string, numeroMesa: number) {
+    this.pushNotifications.enviarNotificacion({
+      tokenDispositivo: token,
+      titulo: 'Mesa asignada',
+      cuerpo: 'Se te asignó la mesa N° ' + numeroMesa,
+    });
   }
 }

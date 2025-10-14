@@ -168,34 +168,35 @@ export class DbService {
   async traerListaEspera() {
     const { data, error } = await this.supabase
       .from('lista_espera')
-      .select('usuario_id, created_at')
+      .select(
+        `usuario_id, 
+        created_at, 
+        usuario:usuarios(nombre, apellido, url_foto, token_push)`
+      )
       .order('created_at', { ascending: true });
 
     return { data, error };
   }
 
   async asignarMesa(usuarioId: string, numeroMesa: number) {
-    const { data: mesaData, error: mesaError } = await this.supabase
+    const { error: mesaError } = await this.supabase
       .from('mesas')
       .update({ usuario_asignado: usuarioId })
       .eq('numero', numeroMesa);
 
-    const { data: usuarioData, error: usuarioError } = await this.supabase
+    const { error: usuarioError } = await this.supabase
       .from('usuarios')
       .update({ mesa: numeroMesa })
       .eq('id', usuarioId);
 
-    const { data: listaData, error: listaError } = await this.supabase
+    const { error: listaError } = await this.supabase
       .from('lista_espera')
       .delete()
       .eq('usuario_id', usuarioId);
 
     return {
-      mesaData,
-      usuarioData,
       mesaError,
       usuarioError,
-      listaData,
       listaError,
     };
   }

@@ -4,17 +4,69 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="lista-espera-container">
-  <div *ngIf="listaEspera.length === 0" class="empty">
-    No hay usuarios en la lista de espera
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <h1>Lista de espera</h1>
+  <img src="../../../../assets/logo.png" alt="logo" class="logo">
+  <div class="lista-espera">
+    @for (cliente of this.listaEspera; track cliente.created_at) {
+    <ion-card class="card">
+      <ion-card-header>
+        <ion-card-title>{{ cliente.usuario.nombre }} {{ cliente.usuario.apellido
+          }}</ion-card-title>
+      </ion-card-header>
+      <img [src]="cliente.usuario.url_foto" alt="foto del usuario">
+      <ion-card-content>
+        <ion-text>
+          <p>Ingreso al restaurante:</p>
+          <p> {{ cliente.created_at | date : "dd/MM - hh:mm a" }} </p>
+        </ion-text>
+      </ion-card-content>
+      <ion-button (click)="abrirModalMesas(cliente)" color="secondary" expand="block" fill="outline" shape="round">
+        Asignar mesa
+      </ion-button>
+    </ion-card>
+    }
+    @empty {
+    <h2 class="vacio">La lista de espera está vacía</h2>
+    }
   </div>
-
-  <ion-card *ngFor="let item of listaEspera" class="lista-espera-card">
-    <ion-card-header>
-      <ion-card-title>Usuario ID: {{ item.usuario_id }}</ion-card-title>
-      <ion-card-subtitle>
-        Fecha de ingreso: {{ item.created_at | date : "short" }}
-      </ion-card-subtitle>
-    </ion-card-header>
-  </ion-card>
 </ion-content>
+
+<!-- Sala de chat del cliente -->
+<ion-modal [isOpen]="this.modalMesasAbierto">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Chat de consultas</ion-title>
+        <ion-button (click)="cerrarModalMesas()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <ion-button (click)="recargarMesas()" class="recargar-mesas" fill="clear">
+        Recargar
+      </ion-button>
+      <ion-list>
+        @for (mesa of this.mesasLibres; track mesa.id) {
+        <ion-item lines="full">
+          <ion-label>Mesa {{mesa.numero}}</ion-label>
+          <ion-label>{{mesa.tipo}}, {{mesa.cantidad_comensales}} sillas</ion-label>
+          <ion-button (click)="asignarMesa(mesa)" color="secondary" fill="outline" slot="end">
+            Asignar
+          </ion-button>
+        </ion-item>
+        }
+      </ion-list>
+    </ion-content>
+    @if (this.mostrarSpinner) {
+    <app-spinner></app-spinner>
+    }
+  </ng-template>
+</ion-modal>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}
