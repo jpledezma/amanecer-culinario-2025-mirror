@@ -160,26 +160,9 @@ export class DbService {
     return error;
   }
 
-  async getMesas() {
+  async traerMesas() {
     const { data, error } = await this.supabase.from('mesas').select('*');
-
-    if (error) {
-      return [];
-    }
-    return data;
-  }
-
-  async getMesasDisponibles() {
-    const { data, error } = await this.supabase
-      .from('mesas')
-      .select('*')
-      .is('usuario_asignado', null);
-
-    if (error) {
-      return [];
-    }
-
-    return data as Mesa[];
+    return { data: data as Mesa[], error };
   }
 
   async traerListaEspera() {

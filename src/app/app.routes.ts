@@ -181,13 +181,6 @@ export const routes: Routes = [
             (m) => m.ListaEsperaComponent
           ),
       },
-      {
-        path: 'asignarMesa',
-        loadComponent: () =>
-          import('./pages/maitre/asignar-mesa/asignar-mesa.component').then(
-            (m) => m.AsignarMesaComponent
-          ),
-      },
     ],
   },
   {

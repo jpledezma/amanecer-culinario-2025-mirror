@@ -7,7 +7,7 @@ import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 import { AgregarClienteComponent } from 'src/app/components/forms/agregar-cliente/agregar-cliente.component';
-import { VerMesasComponent } from 'src/app/components/forms/ver-mesas/ver-mesas.component';
+import { VerMesasComponent } from 'src/app/components/ver-mesas/ver-mesas.component';
 
 @Component({
   selector: 'app-maitre',
