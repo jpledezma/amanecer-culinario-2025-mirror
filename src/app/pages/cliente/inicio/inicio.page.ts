@@ -13,9 +13,16 @@ import {
   IonToolbar,
   IonTitle,
   IonContent,
+  IonIcon,
+  IonRefresher,
+  IonRefresherContent,
 } from '@ionic/angular/standalone';
+import { RefresherCustomEvent } from '@ionic/core';
+import { addIcons } from 'ionicons';
+import { qrCode } from 'ionicons/icons';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { UiService } from 'src/app/services/ui';
+import { ScanService } from 'src/app/services/scan';
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -33,10 +40,13 @@ interface FlagsBotones {
   styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
   imports: [
+    IonRefresherContent,
+    IonRefresher,
     IonContent,
     IonTitle,
     IonToolbar,
     IonHeader,
+    IonIcon,
     CommonModule,
     SpinnerComponent,
   ],
@@ -46,6 +56,7 @@ export class InicioClientePage implements OnInit {
   db = inject(DbService);
   auth = inject(AuthService);
   ui = inject(UiService);
+  scan = inject(ScanService);
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
 
@@ -54,6 +65,7 @@ export class InicioClientePage implements OnInit {
   estadoCliente: EstadoCliente = 'inicio-sesion';
 
   constructor() {
+    addIcons({ qrCode });
     this.botones = {
       sumarseListaEspera: false,
       verOpiniones: false,
@@ -144,27 +156,8 @@ export class InicioClientePage implements OnInit {
 
   async ngOnInit() {
     this.mostrarSpinner = true;
-    const enListaEspera = await this.comprobarEstadoListaEspera();
-    if (enListaEspera) {
-      this.clienteState.setEstado('lista-espera');
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    const { mesaAsignada, mesaOcupada } = await this.comprobarMesaAsignada();
-    if (mesaOcupada) {
-      this.clienteState.setEstado('mesa-ocupada');
-    } else if (mesaAsignada) {
-      this.clienteState.setEstado('mesa-asignada');
-      this.mostrarSpinner = false;
-      return;
-    } else {
-      this.clienteState.setEstado('inicio-sesion');
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    //comprobar el pedido
+    await this.comprobarEstado();
+    this.mostrarSpinner = false;
   }
 
   get vistaPrevia(): boolean {
@@ -179,7 +172,35 @@ export class InicioClientePage implements OnInit {
     return sinAccion;
   }
 
+  async recargarPagina(event: RefresherCustomEvent) {
+    this.mostrarSpinner = true;
+    await this.comprobarEstado();
+    this.mostrarSpinner = false;
+    event.target.complete();
+  }
+
   // Comprobar estados
+  async comprobarEstado() {
+    const enListaEspera = await this.comprobarEstadoListaEspera();
+    if (enListaEspera) {
+      this.clienteState.setEstado('lista-espera');
+      return;
+    }
+
+    const { mesaAsignada, mesaOcupada } = await this.comprobarMesaAsignada();
+    if (mesaOcupada) {
+      this.clienteState.setEstado('mesa-ocupada');
+    } else if (mesaAsignada) {
+      this.clienteState.setEstado('mesa-asignada');
+      return;
+    } else {
+      this.clienteState.setEstado('inicio-sesion');
+      return;
+    }
+
+    // comprobar pedido
+  }
+
   async comprobarEstadoListaEspera(): Promise<boolean> {
     this.mostrarSpinner = true;
     const { data, error } = await this.db.traerListaEspera();
@@ -188,8 +209,6 @@ export class InicioClientePage implements OnInit {
     let existe = false;
 
     if (error || data === null) {
-      console.log('ERROR');
-      console.log(error);
       this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       return existe;
     }
@@ -213,8 +232,6 @@ export class InicioClientePage implements OnInit {
     );
 
     if (error) {
-      console.log('ERROR');
-      console.log(error);
       this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       return { mesaAsignada: false, mesaOcupada: false };
     }
@@ -236,6 +253,14 @@ export class InicioClientePage implements OnInit {
   }
 
   async escanearInicio() {
+    const escaneo = await this.scan.escanearQR();
+    if (!escaneo) return;
+    if (escaneo !== 'Amanecer Culinario - Ingreso') {
+      this.ui.mostrarToast('QR inválido', 'error');
+      return;
+    }
+
+    this.ui.mostrarToast('Bienvenido a Amanecer Culinario', 'exito');
     this.clienteState.setEstado('lista-espera');
   }
 
@@ -253,9 +278,6 @@ export class InicioClientePage implements OnInit {
           'Ya está en la lista de espera. En breve le asignarán una mesa'
         );
       } else {
-        console.log('ERROR');
-        console.log(error);
-
         this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       }
       return;

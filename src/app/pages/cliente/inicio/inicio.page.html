@@ -5,11 +5,19 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
   @if (this.vistaPrevia) {
   <!-- BOTON GRANDE PARA ESCANEAR -->
-  <button (click)="escanearInicio()" class="item-contenido">
-    <h2>BOTON GRANDE</h2>
-  </button>
+  <div class="ingreso-previo">
+    <h1>Escanear entrada </h1>
+    <img src="../../../../assets/logo.png" alt="">
+    <button (click)="escanearInicio()">
+      <ion-icon name="qr-code" color="primary"></ion-icon>
+    </button>
+  </div>
   }
   @else {
   <div class="items">
@@ -27,7 +35,7 @@
     }
 
     @if (botones.verMenu) {
-    <button (click)="navegar('/')" class="item-contenido ver-menu">
+    <button (click)="navegar('/cliente/menu')" class="item-contenido ver-menu">
       <h2>Ver el menú</h2>
     </button>
     }

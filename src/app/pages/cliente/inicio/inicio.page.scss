@@ -30,3 +30,46 @@
 .lista-espera::before {
   background-image: url(../../../../assets/images/fila-espera.webp);
 }
+
+.escanear-mesa::before {
+  background-image: url(../../../../assets/images/qr.png);
+  background-size: auto 100% !important;
+  background-position: 95% 0 !important;
+  filter: brightness(0.7) !important;
+}
+
+.ingreso-previo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.ingreso-previo img {
+  width: 100px;
+  border-radius: 50%;
+}
+
+.ingreso-previo h1 {
+  text-transform: uppercase;
+  font-size: 30px;
+  margin-top: 30px;
+}
+
+.ingreso-previo button {
+  margin-top: 70px;
+  aspect-ratio: 1 / 1;
+  padding: 24px;
+  border: 2px solid var(--ion-color-primary);
+  border-radius: 20px;
+  background-color: #c2700522;
+  font-size: 30px;
+  text-transform: uppercase;
+  ion-icon {
+    font-size: 200px;
+  }
+  &:active {
+    background-color: #c2700544;
+  }
+}
