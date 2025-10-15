@@ -6,6 +6,7 @@ export interface Pedido {
   created_at: string;
   cocina_listo: boolean;
   bar_listo: boolean;
+  aprobacion_mozo: boolean;
   entregado: boolean;
   subtotal: number;
   descuento: number;

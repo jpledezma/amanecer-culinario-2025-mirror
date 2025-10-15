@@ -164,7 +164,7 @@
           </ion-item>
           <ion-button (click)="confirmarPedido()" expand="block" fill="clear" size="large" color="success"
             [disabled]="this.platosPedido().length === 0 && this.bebidasPedido().length === 0">
-            Confirmar pedido
+            {{this.paraModificar ? "Confirmar modificaciones" : "Confirmar pedido"}}
           </ion-button>
         </ion-list>
       </div>

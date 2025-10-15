@@ -114,6 +114,19 @@ export class DbService {
     return error;
   }
 
+  async modificarPedido(
+    idPedido: number,
+    productos: ProductosPedido,
+    subtotal: number
+  ) {
+    const { error } = await this.supabase
+      .from('pedidos')
+      .update({ productos, subtotal })
+      .eq('id', idPedido);
+
+    return error;
+  }
+
   async traerClientes(): Promise<{ data: Cliente[] | null; error: any }> {
     const { data, error } = await this.supabase
       .from('usuarios')

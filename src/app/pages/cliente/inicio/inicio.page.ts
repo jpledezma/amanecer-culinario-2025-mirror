@@ -23,6 +23,7 @@ import { qrCode } from 'ionicons/icons';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { UiService } from 'src/app/services/ui';
 import { ScanService } from 'src/app/services/scan';
+import { Pedido } from 'src/app/interfaces/pedido';
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -134,6 +135,18 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: true,
             verChatConsultas: true,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-confirmado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: false,
+            verChatConsultas: true,
             verJuegos: true,
             verCuenta: false,
           };
@@ -144,7 +157,7 @@ export class InicioClientePage implements OnInit {
             sumarseListaEspera: false,
             verOpiniones: true,
             escanearMesa: true,
-            verMenu: true,
+            verMenu: false,
             verChatConsultas: true,
             verJuegos: true,
             verCuenta: true,
@@ -198,7 +211,18 @@ export class InicioClientePage implements OnInit {
       return;
     }
 
-    // comprobar pedido
+    const { pedidoRealizado, pedidoConfirmado, pedidoEntregado } =
+      await this.comprobarPedido();
+
+    if (pedidoEntregado) {
+      this.clienteState.setEstado('pedido-entregado');
+    } else if (pedidoConfirmado) {
+      this.clienteState.setEstado('pedido-confirmado');
+    } else if (pedidoRealizado) {
+      this.clienteState.setEstado('pedido-realizado');
+    } else {
+      this.clienteState.setEstado('mesa-ocupada');
+    }
   }
 
   async comprobarEstadoListaEspera(): Promise<boolean> {
@@ -247,6 +271,34 @@ export class InicioClientePage implements OnInit {
     return { mesaAsignada: true, mesaOcupada: false };
   }
 
+  async comprobarPedido() {
+    const pedido = {
+      pedidoRealizado: false,
+      pedidoConfirmado: false,
+      pedidoEntregado: false,
+    };
+
+    const { data, error } = await this.db.traerPedidosUsuario(
+      this.auth.userDB()?.id || ''
+    );
+
+    if (error) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return pedido;
+    }
+
+    const pedidosUsuario = data as Pedido[];
+    const pedidoActual = pedidosUsuario.find((pedido) => pedido.pago == false);
+    if (!pedidoActual) {
+      return pedido;
+    }
+
+    pedido.pedidoRealizado = true;
+    pedido.pedidoConfirmado = pedidoActual.aprobacion_mozo;
+    pedido.pedidoEntregado = pedidoActual.entregado;
+
+    return pedido;
+  }
   // Acciones
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);

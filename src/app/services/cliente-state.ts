@@ -7,6 +7,7 @@ export type EstadoCliente =
   | 'mesa-asignada'
   | 'mesa-ocupada'
   | 'pedido-realizado'
+  | 'pedido-confirmado'
   | 'pedido-entregado';
 
 @Injectable({ providedIn: 'root' })

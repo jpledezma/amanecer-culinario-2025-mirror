@@ -30,6 +30,7 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { Router } from '@angular/router';
+import { Pedido } from 'src/app/interfaces/pedido';
 
 interface Producto {
   id: number;
@@ -85,6 +86,9 @@ export class MenuPage implements OnInit {
   productoSeleccionado?: Plato | Bebida;
   cantidadSeleccionada = 1;
 
+  paraModificar = false;
+  idPedidoParaModificar: number | null = null;
+
   constructor() {
     addIcons({ remove, add, trash });
   }
@@ -93,6 +97,7 @@ export class MenuPage implements OnInit {
     this.mostrarSpinner = true;
     this.platos = await this.db.obtenerPlatos();
     this.bebidas = await this.db.obtenerBebidas();
+    await this.comprobarPedidoExistente();
     this.mostrarSpinner = false;
   }
 
@@ -216,11 +221,20 @@ export class MenuPage implements OnInit {
 
     this.mostrarSpinner = true;
 
-    const error = await this.db.agregarPedido(
-      this.auth.userDB()!.id,
-      productos,
-      this.calcularTotal()
-    );
+    let error;
+    if (this.idPedidoParaModificar && this.idPedidoParaModificar !== null) {
+      error = await this.db.modificarPedido(
+        this.idPedidoParaModificar,
+        productos,
+        this.calcularTotal()
+      );
+    } else {
+      error = await this.db.agregarPedido(
+        this.auth.userDB()!.id,
+        productos,
+        this.calcularTotal()
+      );
+    }
 
     this.mostrarSpinner = false;
 
@@ -238,6 +252,27 @@ export class MenuPage implements OnInit {
       'exito'
     );
     this.router.navigateByUrl('/');
+  }
+
+  async comprobarPedidoExistente() {
+    const { data, error } = await this.db.traerPedidosUsuario(
+      this.auth.userDB()?.id || ''
+    );
+
+    const pedidosUsuario = data as Pedido[];
+    const pedidoActual = pedidosUsuario.find((pedido) => pedido.pago == false);
+    if (!pedidoActual) {
+      return;
+    }
+
+    this.paraModificar = true;
+    this.idPedidoParaModificar = pedidoActual.id;
+    this.ui.mostrarToast(
+      'Se cargó tu pedido actual. Puedes modificarlo como prefieras'
+    );
+
+    this.bebidasPedido.set(pedidoActual.productos.bar);
+    this.platosPedido.set(pedidoActual.productos.cocina);
   }
 
   async enviarNotificaciones() {
