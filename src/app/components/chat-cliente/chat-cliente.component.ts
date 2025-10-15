@@ -11,6 +11,7 @@ import {
   IonRow,
   IonCol,
   IonIcon,
+  IonFooter,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { send } from 'ionicons/icons';
@@ -24,6 +25,7 @@ import { DatePipe } from '@angular/common';
   templateUrl: './chat-cliente.component.html',
   styleUrls: ['./chat-cliente.component.scss'],
   imports: [
+    IonFooter,
     IonIcon,
     IonCol,
     IonRow,
@@ -49,9 +51,10 @@ export class ChatClienteComponent implements OnDestroy {
 
   constructor() {
     addIcons({ send });
-    this.dbService
-      .leerMensajesChatCliente(this.cliente()!.id)
-      .then((data) => this.mensajes.set([...data]));
+    this.dbService.leerMensajesChatCliente(this.cliente()!.id).then((data) => {
+      this.mensajes.set([...data]);
+      this.irAbajo();
+    });
 
     const canal = this.dbService.supabase.channel('table-db-changes');
 
@@ -85,6 +88,7 @@ export class ChatClienteComponent implements OnDestroy {
           ...mensajesViejos,
           nuevoMensaje,
         ]);
+        this.irAbajo();
       }
     );
 
@@ -93,6 +97,13 @@ export class ChatClienteComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.suscripcion.unsubscribe();
+  }
+
+  irAbajo() {
+    const contenedorMensajes = document.querySelector('.mensajes');
+    setTimeout(() => {
+      contenedorMensajes?.scroll({ top: 1000 });
+    }, 10);
   }
 
   async enviarMensaje() {

@@ -205,10 +205,8 @@ export class InicioClientePage implements OnInit {
       this.clienteState.setEstado('mesa-ocupada');
     } else if (mesaAsignada) {
       this.clienteState.setEstado('mesa-asignada');
-      return;
     } else {
       this.clienteState.setEstado('inicio-sesion');
-      return;
     }
 
     const { pedidoRealizado, pedidoConfirmado, pedidoEntregado } =
