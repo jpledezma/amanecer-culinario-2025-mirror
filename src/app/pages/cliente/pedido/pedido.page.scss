@@ -1,118 +1,130 @@
-.menu-content {
-  padding: 48px 24px; /* más espacio desde los bordes de la pantalla */
-  display: flex;
-  flex-direction: column;
-  gap: 40px; /* separación entre tarjetas */
-  background-color: #121212; /* fondo oscuro */
-}
-
-.menu-card {
-  position: relative;
-  background-color: #1e1e1e; /* fondo de la tarjeta */
-  border-radius: 20px;
-  padding: 32px; /* padding interno amplio */
-  border: 2px solid #ffcc00; /* borde dorado */
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+/* Estilos generales para el fondo, similar al menú */
+.fondo-oscuro {
+  --background: linear-gradient(to bottom right, #0d0d0d, #1b1b1b);
   color: #fff;
+  min-height: 100vh; /* Asegura que cubra toda la pantalla */
+}
+
+/* Contenedor principal del pedido, centrado como en el menú */
+.pedido-container {
   display: flex;
-  flex-direction: column;
-  gap: 20px; /* espacio entre elementos internos */
-  margin: 0 auto; /* centra la tarjeta horizontalmente */
-  max-width: 750px; /* ancho máximo en pantallas grandes */
-  min-height: 240px; /* altura mínima mayor para app */
-  transition: transform 0.2s, box-shadow 0.2s;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh; /* Similar al menú para centrar contenido */
 }
 
-.menu-card:hover {
-  transform: scale(1.02);
-  box-shadow: 0 10px 28px rgba(255, 204, 0, 0.5);
+/* Estilo de la tarjeta de pedido, inspirado en .card-producto del menú */
+.pedido-card {
+  background: linear-gradient(to bottom right, #1a1a1a, #121212); /* Gradiente oscuro como en el menú */
+  border: 2px solid #ffcc00; /* Borde dorado para acento */
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 6px 20px rgba(255, 204, 0, 0.3); /* Sombra suave y moderna */
+  width: 90%;
+  max-width: 600px;
+  text-align: center;
+  animation: fadeIn 0.6s ease-out; /* Animación de entrada */
+  transition: transform 0.2s; /* Transición para hover */
+  
 }
 
-.card-overlay h2 {
-  margin: 0;
-  font-size: 1.8rem;
-  color: #ffcc00; /* título dorado */
+.pedido-card h2 {
+  color: #ffcc00; /* Color dorado para títulos, similar al menú */
+  margin-bottom: 20px;
+  font-size: 1.6rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-.card-overlay p {
-  margin: 0;
+/* Estilo para los items del pedido, usando flexbox como en el menú */
+.pedido-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font-size: 1.1rem;
+  color: #e0e0e0; /* Texto claro para legibilidad */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* Línea separadora sutil */
+  padding: 12px 0; /* Espaciado como en el menú */
+  transition: background-color 0.3s; /* Transición para hover */
+  
 }
 
-.pedido-items-wrapper {
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 204, 0, 0.4);
-  display: flex;
-  flex-direction: column;
-  gap: 14px; /* mayor separación vertical entre items */
+/* Estilo para el resumen, destacado como en el menú */
+.resumen {
+  margin-top: 15px;
+  padding-top: 10px;
+  font-size: 1.5rem;
+  color: #fff;
+  
+  p {
+    display: flex;
+    justify-content: space-between; /* Alinear subtotal y total como en el menú */
+    font-weight: bold;
+    color: #ffcc00; /* Acento dorado para resaltar */
+    font-size: 1rem;
+  }
+  
+  strong {
+    color: #ffd700; /* Dorado más brillante para los valores */
+  }
+}
+
+/* Estilo del botón, similar a .btn-entrega del menú */
+.btn-entrega {
+  background-color: transparent;  /* Fondo transparente por defecto */
+  font-weight: bold;
+  font-size: 1rem;
+  padding: 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;  /* Mantiene la transición suave */
+  width: 100%;
+  margin-top: 20px;
+
 }
 
 .pedido-item {
   display: flex;
-  justify-content: space-between;
-  font-size: 1rem;
-}
-
-.total {
-  margin-top: 12px;
-  font-weight: bold;
-  font-size: 1.25rem;
-  text-align: right;
-  color: #ffcc00;
-}
-
-.menu-container {
-  display: flex;
-  flex-direction: column;
-  gap: 40px; /* separación vertical entre tarjetas */
-}
-.btn-entrega {
-  background-color: #1e1e1e;
-  border: 2px solid #ffcc00;
-  color: #ffcc00;
-  font-weight: bold;
-  padding: 0.6rem 1.5rem;
-  border-radius: 12px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  width: 90%;
-  text-align: center;
-}
-.btn-entrega:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  background-color: #2a2a2a;
-  color: #999;
-  border-color: #666;
-}
-
-.pedido-items-wrapper {
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between; /* Texto a la izquierda, emoji a la derecha */
   align-items: center;
-  gap: 0.6rem;
+  font-size: 1.1rem;
+  color: #e0e0e0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px 0;
+  transition: background-color 0.3s;
 }
 
-.entregado-texto {
+/* Emoji alineado a la derecha */
+.estado {
+  font-size: 1.1rem;
+  margin-left: 10px;
+}
+
+/* Estilos generales para ion-card, para mantener consistencia */
+ion-card {
+  background: linear-gradient(to bottom right, #1e1e2f, #1f1f1f); /* Gradiente como en el menú */
+  color: #fff;
+  border: 2px solid #d4af37; /* Borde dorado */
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+  transition: transform 0.2s;
+  
+}
+
+ion-card-title {
   font-weight: bold;
-  color: #ffcc00;
-  margin-bottom: 0.5rem;
-  text-transform: uppercase;
+  color: #ffd700; /* Dorado para títulos */
 }
 
-
-/* Responsive para móviles Android pequeños */
-@media (max-width: 480px) {
-  .menu-card {
-    padding: 28px;
-    min-height: 220px;
-    max-width: 100%;
+/* Animación de fadeIn, ya existente pero confirmada */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
   }
-
-  .menu-content {
-    padding: 32px 16px;
-    gap: 32px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

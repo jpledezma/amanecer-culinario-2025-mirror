@@ -130,13 +130,6 @@ export const routes: Routes = [
             (m) => m.PerfilPage
           ),
       },
-      {
-        path: 'cuenta',
-        loadComponent: () =>
-          import('./pages/cliente/cuenta/cuenta.page').then(
-            (m) => m.CuentaPage
-          ),
-      },
     ],
   },
   {

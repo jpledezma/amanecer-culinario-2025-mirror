@@ -280,7 +280,7 @@ export class DbService {
     return data;
   }
 
-  async actualizarEntregaMozo(idPedido: number, estado: boolean) {
+  async actualizarEntrega(idPedido: number, estado: boolean) {
     const { data, error } = await this.supabase
       .from('pedidos')
       .update({ entregado: estado })

@@ -55,10 +55,7 @@ export class VerPedidosComponent implements OnInit {
     this.router.navigate(['/mozo/inicio']);
   }
   async EntregarPedido(pedido: any) {
-    const actualizado = await this.dbService.actualizarEntregaMozo(
-      pedido.id,
-      true
-    );
+    const actualizado = await this.dbService.actualizarEntrega(pedido.id, true);
     this.noty.mostrarToast('Se entrego el pedido', 'exito', 2000);
   }
 }
