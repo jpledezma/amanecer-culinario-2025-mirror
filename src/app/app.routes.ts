@@ -137,6 +137,13 @@ export const routes: Routes = [
             (m) => m.CuentaPage
           ),
       },
+      {
+        path: 'opiniones-graficos',
+        loadComponent: () =>
+          import(
+            './pages/cliente/ver-graficos-encuesta/ver-graficos-encuesta.component'
+          ).then((m) => m.VerGraficosEncuestaComponent),
+      },
     ],
   },
   {
