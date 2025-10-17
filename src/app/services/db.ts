@@ -9,6 +9,7 @@ import { Cliente } from '../interfaces/cliente';
 import { ProductosPedido } from '../interfaces/productos-pedido';
 import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
+import { Pedido } from '../interfaces/pedido';
 
 @Injectable({
   providedIn: 'root',
@@ -121,7 +122,7 @@ export class DbService {
   ) {
     const { error } = await this.supabase
       .from('pedidos')
-      .update({ productos, subtotal })
+      .update({ productos, subtotal, aprobacion_mozo: null })
       .eq('id', idPedido);
 
     return error;
@@ -266,32 +267,22 @@ export class DbService {
     return { data, error };
   }
 
-  async actualizarAprobacionMozo(idPedido: number, estado: boolean) {
-    const { data, error } = await this.supabase
+  async actualizarAprobacionPedido(idPedido: number, estado: boolean) {
+    const { error } = await this.supabase
       .from('pedidos')
       .update({ aprobacion_mozo: estado })
-      .eq('id', idPedido)
-      .select();
+      .eq('id', idPedido);
 
-    if (error) {
-      return null;
-    }
-
-    return data;
+    return error;
   }
 
-  async actualizarEntregaMozo(idPedido: number, estado: boolean) {
+  async actualizarEntrega(idPedido: number, estado: boolean) {
     const { data, error } = await this.supabase
       .from('pedidos')
       .update({ entregado: estado })
-      .eq('id', idPedido)
-      .select();
+      .eq('id', idPedido);
 
-    if (error) {
-      return null;
-    }
-
-    return data;
+    return error;
   }
 
   async clienteConfirmaEntrega(idPedido: number, estado: boolean) {
@@ -308,20 +299,39 @@ export class DbService {
     return data;
   }
 
-  async verPedidosMozo() {
-    const { data, error } = await this.supabase
-      .from('pedidos')
-      .select('*')
-      .order('created_at', { ascending: false });
+  async traerPedidos() {
+    const { data, error } = await this.supabase.from('pedidos').select(
+      `
+      id,
+      usuario_id,
+      created_at,
+      productos,
+      subtotal,
+      descuento,
+      cocina_listo,
+      bar_listo,
+      aprobacion_mozo,
+      entregado,
+      pago,
+      usuario:usuarios(*)
+      `
+    );
 
-    if (error) {
-      return []; // <- importante: devuelve algo predecible aunque falle
-    }
-    return data.map((p) => ({
-      ...p,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos, // si ya es objeto, lo deja igual
-    }));
+    return { error, data: data as Pedido[] | null };
+  }
+
+  async confirmarPagoMozo(pedido: Pedido) {
+    const { error: errorMesa } = await this.supabase
+      .from('mesas')
+      .update({ usuario_asignado: null })
+      .eq('numero', pedido.usuario?.mesa);
+
+    const { error: errorUsuario } = await this.supabase
+      .from('usuarios')
+      .update({ mesa: null })
+      .eq('id', pedido.usuario?.id);
+
+    return { errorMesa, errorUsuario };
   }
 
   async actualizarPedidoPago(pedidoId: string, pago: boolean) {
