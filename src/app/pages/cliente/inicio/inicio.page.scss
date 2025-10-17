@@ -22,6 +22,12 @@
   background-position: 0% 45% !important;
 }
 
+.ver-mi-pedido::before {
+  background-image: url(../../../../assets/images/mi-pedido.jpg);
+  filter: brightness(0.6);
+  background-size: cover;
+  background-position: 0% 50% !important;
+}
 .ver-juegos::before {
   background-image: url(../../../../assets/images/juegos.jpg);
   background-position: 0% 60% !important;

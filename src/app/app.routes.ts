@@ -131,13 +131,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'cuenta',
-        loadComponent: () =>
-          import('./pages/cliente/cuenta/cuenta.page').then(
-            (m) => m.CuentaPage
-          ),
-      },
-      {
         path: 'opiniones-graficos',
         loadComponent: () =>
           import(
