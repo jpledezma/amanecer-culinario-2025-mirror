@@ -1,4 +1,5 @@
 import { ProductosPedido } from './productos-pedido';
+import { Usuario } from './usuario';
 
 export interface Pedido {
   id: number;
@@ -6,10 +7,11 @@ export interface Pedido {
   created_at: string;
   cocina_listo: boolean;
   bar_listo: boolean;
-  aprobacion_mozo: boolean;
+  aprobacion_mozo: boolean | null;
   entregado: boolean;
   subtotal: number;
   descuento: number;
   pago: boolean;
   productos: ProductosPedido;
+  usuario?: Usuario;
 }

@@ -22,7 +22,8 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver pedidos</ion-button>
+        <ion-button (click)="navegar('/mozo/pedidos')" expand="block" shape="round" fill="solid">
+          Ver pedidos</ion-button>
       </ion-menu-toggle>
 
       <ion-menu-toggle>
@@ -34,8 +35,8 @@
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
-          sesión</ion-button>
+        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">
+          Cerrar sesión</ion-button>
       </ion-menu-toggle>
     </div>
   </ion-content>
@@ -53,4 +54,3 @@
   </ion-header>
   <ion-router-outlet></ion-router-outlet>
 </ion-content>
-  

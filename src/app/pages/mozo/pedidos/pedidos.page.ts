@@ -1,0 +1,237 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  IonContent,
+  IonHeader,
+  IonFooter,
+  IonRefresherContent,
+  IonRefresher,
+  RefresherCustomEvent,
+  IonButton,
+  IonText,
+  IonAccordionGroup,
+  IonAccordion,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonSegment,
+  IonSegmentButton,
+  IonSegmentView,
+  IonSegmentContent,
+  IonToolbar,
+  IonIcon,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { checkmark, close } from 'ionicons/icons';
+import { Router } from '@angular/router';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { DbService } from 'src/app/services/db';
+import { UiService } from 'src/app/services/ui';
+import { Pedido } from 'src/app/interfaces/pedido';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
+import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
+
+@Component({
+  selector: 'app-pedidos',
+  templateUrl: './pedidos.page.html',
+  styleUrls: ['./pedidos.page.scss'],
+  standalone: true,
+  imports: [
+    IonIcon,
+    IonToolbar,
+    IonSegment,
+    IonSegmentButton,
+    IonListHeader,
+    IonList,
+    IonLabel,
+    IonItem,
+    IonAccordion,
+    IonAccordionGroup,
+    IonText,
+    IonButton,
+    IonRefresher,
+    IonRefresherContent,
+    CommonModule,
+    IonContent,
+    IonSegmentView,
+    IonSegmentContent,
+    IonHeader,
+    IonFooter,
+    SpinnerComponent,
+  ],
+})
+export class PedidosMozoPage implements OnInit {
+  uiService = inject(UiService);
+  dbService = inject(DbService);
+  pushNotifications = inject(PushNotificationsService);
+  router = inject(Router);
+
+  mostrarSpinner = false;
+
+  pedidos = signal<Pedido[]>([]);
+  pedidosSinAprobar = computed(() => this.filtrarPedidosSinAprobacion());
+  pedidosSinEntregar = computed(() => this.filtrarPedidosNoEntregados());
+  pedidosParaConfirmarPago = computed(() => this.filtrarPedidosPagos());
+
+  constructor() {
+    addIcons({ checkmark, close });
+  }
+
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    await this.traerPedidos();
+    this.mostrarSpinner = false;
+  }
+
+  async recargarPagina(event: RefresherCustomEvent) {
+    await this.traerPedidos();
+    event.target.complete();
+  }
+
+  async traerPedidos() {
+    const { data, error } = await this.dbService.traerPedidos();
+    if (error || data === null) {
+      this.uiService.mostrarToast('Ocurrió un error inesperado', 'error');
+      return;
+    }
+
+    this.pedidos.set(data);
+  }
+
+  filtrarPedidosSinAprobacion() {
+    return this.pedidos().filter((pedido) => pedido.aprobacion_mozo === null);
+  }
+
+  filtrarPedidosNoEntregados() {
+    return this.pedidos().filter(
+      (pedido) => pedido.aprobacion_mozo === true && pedido.entregado === false
+    );
+  }
+
+  filtrarPedidosPagos() {
+    return this.pedidos().filter(
+      (pedido) => pedido.pago === true && pedido.usuario?.mesa
+    );
+  }
+
+  async rechazarPedido(pedido: any) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea rechazar el pedido?',
+      'danger'
+    );
+
+    if (respuesta !== true) {
+      return;
+    }
+
+    this.mostrarSpinner = true;
+    const error = await this.dbService.actualizarAprobacionPedido(
+      pedido.id,
+      false
+    );
+    if (error) {
+      this.uiService.mostrarToast(
+        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
+        'error'
+      );
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    this.uiService.mostrarToast('Se rechazó el pedido', 'info', 2000);
+    await this.traerPedidos();
+    this.mostrarSpinner = false;
+  }
+
+  async aprobarrPedido(pedido: any) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea aprobar el pedido?',
+      'success'
+    );
+
+    if (respuesta !== true) {
+      return;
+    }
+
+    this.mostrarSpinner = true;
+    const error = await this.dbService.actualizarAprobacionPedido(
+      pedido.id,
+      true
+    );
+
+    if (error) {
+      this.uiService.mostrarToast(
+        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
+        'error'
+      );
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    this.uiService.mostrarToast('Se aprobó el pedido', 'exito', 2000);
+    await this.traerPedidos();
+    this.mostrarSpinner = false;
+  }
+
+  async confirmarPago(pedido: Pedido) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea confirmar el pago del pedido?',
+      'success'
+    );
+
+    if (respuesta !== true) {
+      return;
+    }
+
+    this.mostrarSpinner = true;
+    const { errorUsuario, errorMesa } = await this.dbService.confirmarPagoMozo(
+      pedido
+    );
+
+    if (errorMesa || errorUsuario) {
+      this.uiService.mostrarToast(
+        'No se pudo confirmar el pago. Ocurrió un error inesperado',
+        'error'
+      );
+      this.mostrarSpinner = false;
+      return;
+    }
+
+    this.enviarNotificacionesSupervisores(pedido);
+    this.uiService.mostrarToast('Se aprobó el pago', 'exito');
+    await this.traerPedidos();
+    this.mostrarSpinner = false;
+  }
+
+  calcularMinutosTranscurridos(pedido: Pedido): number {
+    const fechaPedido = new Date(pedido.created_at);
+    const timestampHoraActual = Date.now();
+    const diferencia_ms = timestampHoraActual - fechaPedido.getTime();
+    return Math.trunc(diferencia_ms / 1000 / 60);
+  }
+
+  async enviarNotificacionesSupervisores(pedido: Pedido) {
+    const { data, error } = await this.dbService.buscarTokensSupervisores();
+    if (error || !data) {
+      return;
+    }
+
+    for (const supervisor of data) {
+      if (supervisor.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: 'Un pago fue confirmado',
+          cuerpo: `Cliente: ${pedido.usuario?.nombre} ${
+            pedido.usuario?.apellido
+          }\n
+              Mesa: ${pedido.usuario?.mesa}
+              Importe: ${
+                pedido.subtotal - (pedido.subtotal * pedido.descuento) / 100
+              }`,
+          tokenDispositivo: supervisor.token_push,
+          data: { tipo: TipoNotificacion.MozoConfirmaPago },
+        });
+      }
+    }
+  }
+}

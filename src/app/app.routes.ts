@@ -199,8 +199,8 @@ export const routes: Routes = [
       {
         path: 'pedidos',
         loadComponent: () =>
-          import('./pages/mozo/ver-pedidos/ver-pedidos.component').then(
-            (m) => m.VerPedidosComponent
+          import('./pages/mozo/pedidos/pedidos.page').then(
+            (m) => m.PedidosMozoPage
           ),
       },
       {

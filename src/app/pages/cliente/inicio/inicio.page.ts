@@ -301,7 +301,7 @@ export class InicioClientePage implements OnInit {
     }
 
     pedido.pedidoRealizado = true;
-    pedido.pedidoConfirmado = pedidoActual.aprobacion_mozo;
+    pedido.pedidoConfirmado = pedidoActual.aprobacion_mozo ?? false;
     pedido.pedidoEntregado = pedidoActual.entregado;
 
     return pedido;
