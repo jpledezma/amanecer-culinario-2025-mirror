@@ -8,7 +8,8 @@ export type EstadoCliente =
   | 'mesa-ocupada'
   | 'pedido-realizado'
   | 'pedido-confirmado'
-  | 'pedido-entregado';
+  | 'pedido-entregado'
+  | 'cuenta-pedida';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteStateService {

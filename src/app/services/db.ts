@@ -148,6 +148,16 @@ export class DbService {
     return error;
   }
 
+  async buscarTokenMaitre() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'mozo')
+      .single();
+
+    return { data, error };
+  }
+
   async buscarTokensSupervisores() {
     const { data, error } = await this.supabase
       .from('usuarios')
@@ -215,7 +225,7 @@ export class DbService {
     };
   }
 
-  async verificarMesaAsignadaPorId(usuarioId: string) {
+  async buscarMesaAsignada(usuarioId: string) {
     const { data, error } = await this.supabase
       .from('mesas')
       .select('*')
@@ -226,6 +236,15 @@ export class DbService {
     }
 
     return { data: data[0] as Mesa | null, error };
+  }
+
+  async ocuparMesa(idMesa: number) {
+    const { error } = await this.supabase
+      .from('mesas')
+      .update({ ocupada: true })
+      .eq('id', idMesa);
+
+    return error;
   }
 
   async traerProductosPedido(sector: 'bar' | 'cocina') {

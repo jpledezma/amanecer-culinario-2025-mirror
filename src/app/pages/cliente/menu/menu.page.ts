@@ -31,6 +31,7 @@ import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { Router } from '@angular/router';
 import { Pedido } from 'src/app/interfaces/pedido';
+import { ClienteStateService } from 'src/app/services/cliente-state';
 
 interface Producto {
   id: number;
@@ -71,6 +72,7 @@ export class MenuPage implements OnInit {
   private ui = inject(UiService);
   private pushNotifications = inject(PushNotificationsService);
   private router = inject(Router);
+  private clientState = inject(ClienteStateService);
 
   mostrarSpinner = false;
   pedidoMostrado = false;
@@ -247,6 +249,7 @@ export class MenuPage implements OnInit {
     }
 
     this.enviarNotificaciones();
+    this.clientState.setEstado('pedido-realizado');
     this.ui.mostrarToast(
       'Se envió el pedido al mozo. En espera de confirmación',
       'exito'

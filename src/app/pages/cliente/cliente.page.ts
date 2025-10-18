@@ -50,14 +50,82 @@ export class ClientePage {
   auth = inject(AuthService);
   router = inject(Router);
   clienteState = inject(ClienteStateService);
-
-  estadoActual: EstadoCliente = 'inicio-sesion';
   comunicacionService = inject(ComunicacionComponentesService);
+
+  botones = {
+    verOpiniones: false,
+    verMenu: false,
+    verChatConsultas: false,
+    verJuegos: false,
+  };
 
   constructor() {
     addIcons({ closeOutline });
     this.clienteState.getEstado().subscribe((estado) => {
-      this.estadoActual = estado;
+      switch (estado) {
+        case 'inicio-sesion':
+          this.botones = {
+            verOpiniones: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+          };
+          break;
+
+        case 'lista-espera':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+          };
+          break;
+
+        case 'mesa-asignada':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: false,
+            verChatConsultas: false,
+            verJuegos: false,
+          };
+          break;
+
+        case 'mesa-ocupada':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: true,
+            verChatConsultas: true,
+            verJuegos: false,
+          };
+          break;
+
+        case 'pedido-realizado':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: true,
+            verChatConsultas: true,
+            verJuegos: false,
+          };
+          break;
+
+        case 'pedido-confirmado':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: false,
+            verChatConsultas: true,
+            verJuegos: true,
+          };
+          break;
+
+        case 'pedido-entregado':
+          this.botones = {
+            verOpiniones: true,
+            verMenu: false,
+            verChatConsultas: true,
+            verJuegos: true,
+          };
+          break;
+      }
     });
   }
 
@@ -65,10 +133,9 @@ export class ClientePage {
     this.router.navigateByUrl(ruta);
   }
 
-  cerrarSesion() {
+  async cerrarSesion() {
+    await this.auth.cerrarSesion();
     this.clienteState.setEstado('inicio-sesion');
-    localStorage.removeItem('descuentoGanadoSesion');
-    this.auth.cerrarSesion();
   }
 
   abrirChatCliente() {

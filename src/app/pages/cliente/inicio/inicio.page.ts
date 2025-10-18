@@ -24,6 +24,7 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 import { UiService } from 'src/app/services/ui';
 import { ScanService } from 'src/app/services/scan';
 import { Pedido } from 'src/app/interfaces/pedido';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -60,6 +61,7 @@ export class InicioClientePage implements OnInit {
   scan = inject(ScanService);
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
+  pushNotifications = inject(PushNotificationsService);
 
   mostrarSpinner = false;
   botones: FlagsBotones;
@@ -205,8 +207,10 @@ export class InicioClientePage implements OnInit {
       this.clienteState.setEstado('mesa-ocupada');
     } else if (mesaAsignada) {
       this.clienteState.setEstado('mesa-asignada');
+      return;
     } else {
       this.clienteState.setEstado('inicio-sesion');
+      return;
     }
 
     const { pedidoRealizado, pedidoConfirmado, pedidoEntregado } =
@@ -249,7 +253,7 @@ export class InicioClientePage implements OnInit {
     mesaAsignada: boolean;
     mesaOcupada: boolean;
   }> {
-    const { data: mesa, error } = await this.db.verificarMesaAsignadaPorId(
+    const { data: mesa, error } = await this.db.buscarMesaAsignada(
       this.auth.userDB()?.id || ''
     );
 
@@ -334,12 +338,18 @@ export class InicioClientePage implements OnInit {
     }
 
     this.ui.mostrarToast('Se sumó a la lista de espera', 'exito');
+    this.enviarNotificacionMaitre();
   }
 
-  escanearMesa() {
+  async escanearMesa() {
+    const idMesa = await this.validarMesaAsignada();
+    if (idMesa == null) {
+      return;
+    }
+
     switch (this.estadoCliente) {
       case 'mesa-asignada':
-        this.clienteState.setEstado('mesa-ocupada');
+        this.ocuparMesa(idMesa);
         break;
 
       case 'mesa-ocupada':
@@ -347,25 +357,86 @@ export class InicioClientePage implements OnInit {
         break;
 
       case 'pedido-realizado':
-        this.ui.mostrarToast('El pedido está en espera');
-        setTimeout(() => {
-          this.clienteState.setEstado('pedido-entregado');
-        }, 3000);
+        this.navegar('/cliente/pedido');
+        break;
+
+      case 'pedido-confirmado':
+        this.navegar('/cliente/pedido');
         break;
 
       case 'pedido-entregado':
-        this.ui.mostrarToast('El pedido fue entregado', 'exito');
+        this.navegar('/cliente/pedido');
         break;
+
       default:
         break;
     }
   }
 
-  hacerPedido() {
-    this.clienteState.setEstado('pedido-realizado');
-  }
-
   abrirChatCliente() {
     this.comunicacionService.setChatClienteAbierto(true);
+  }
+
+  async validarMesaAsignada(): Promise<number | null> {
+    this.mostrarSpinner = true;
+    const [lecturaQR, { data, error }] = await Promise.all([
+      this.scan.escanearQR(),
+      this.db.buscarMesaAsignada(this.auth.userDB()?.id || ''),
+    ]);
+    this.mostrarSpinner = false;
+
+    if (!lecturaQR) {
+      return null;
+    }
+
+    if (!data || error) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return null;
+    }
+
+    const mesaDb = data;
+    const [nombreRestaurante, idMesaEscaneada, numeroMesaEscaneada] =
+      lecturaQR.split('&');
+
+    if (
+      mesaDb.id !== +idMesaEscaneada ||
+      mesaDb.numero !== +numeroMesaEscaneada
+    ) {
+      this.ui.mostrarToast(
+        `Ésta no es tu mesa asignada.\nTu mesa es la número ${mesaDb.numero}`,
+        'error'
+      );
+      return null;
+    }
+
+    return mesaDb.id;
+  }
+
+  async ocuparMesa(idMesa: number) {
+    this.mostrarSpinner = true;
+    const errorOcuparMesa = await this.db.ocuparMesa(idMesa);
+    this.mostrarSpinner = false;
+
+    if (errorOcuparMesa) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return;
+    }
+    this.clienteState.setEstado('mesa-ocupada');
+    this.ui.mostrarToast('Mesa ocupada con éxito', 'exito');
+  }
+
+  async enviarNotificacionMaitre() {
+    const { data, error } = await this.db.buscarTokenMaitre();
+    if (error || !data) {
+      return;
+    }
+
+    this.pushNotifications.enviarNotificacion({
+      tokenDispositivo: data.token_push,
+      titulo: 'Nuevo cliente en la lista de espera',
+      cuerpo: `El cliente ${this.auth.userDB()?.nombre} ${
+        this.auth.userDB()?.apellido
+      } se sumó a la lista de espera`,
+    });
   }
 }
