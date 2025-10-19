@@ -211,13 +211,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'pagos',
-        loadComponent: () =>
-          import('./pages/mozo/pago-mozo/pago-mozo.component').then(
-            (m) => m.PagoMozoComponent
-          ),
-      },
-      {
         path: 'chat',
         loadComponent: () =>
           import('./pages/mozo/chat/chat.page').then((m) => m.ChatMozoPage),
