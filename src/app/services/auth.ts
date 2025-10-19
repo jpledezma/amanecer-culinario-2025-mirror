@@ -75,7 +75,7 @@ export class AuthService {
     dni: number,
     urlFoto: string,
     desdeCliente: boolean = true,
-    perfil: string = 'clienteR',
+    perfil: string = 'cliente_registrado',
     cuil: number | null = null
   ) {
     let sesionActual: Session | null = null;

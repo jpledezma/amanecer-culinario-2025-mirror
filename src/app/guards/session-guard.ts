@@ -12,7 +12,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
     bartender: 'bartender',
     maitre: 'maitre',
     cocinero: 'cocinero',
-    clienteR: 'cliente',
+    cliente_registrado: 'cliente',
     mozo: 'mozo',
   };
 
@@ -22,7 +22,6 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
   }
 
   const userDB = authService.userDB();
-  // console.log(userDB);
   const perfil = userDB!.perfil;
 
   router.navigateByUrl(routes[perfil]);

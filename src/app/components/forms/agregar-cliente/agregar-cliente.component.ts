@@ -145,7 +145,7 @@ export class AgregarClienteComponent {
       this.Dni,
       url,
       false,
-      'clienteR'
+      'cliente_registrado'
     );
 
     this.mostrarSpinner = false;

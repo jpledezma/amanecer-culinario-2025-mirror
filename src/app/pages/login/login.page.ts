@@ -127,7 +127,7 @@ export class LoginPage {
       return;
     }
 
-    if (usuario?.perfil === 'clienteR') {
+    if (usuario?.perfil === 'cliente_registrado') {
       if (usuario.aprobado === null) {
         this.uiService.mostrarToast('El usuario está pendiente de aprobación');
         this.mostrarSpinner = false;

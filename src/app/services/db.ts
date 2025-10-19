@@ -123,7 +123,7 @@ export class DbService {
       .select(
         'created_at, nombre, apellido, dni, email, edad, aprobado, url_foto, mesa'
       )
-      .eq('perfil', 'clienteR');
+      .eq('perfil', 'cliente_registrado');
 
     return { data, error };
   }
