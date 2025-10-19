@@ -20,6 +20,13 @@ export const routes: Routes = [
       import('./pages/registro/registro.page').then((m) => m.RegistroPage),
   },
   {
+    path: 'registro-anonimo',
+    loadComponent: () =>
+      import('./pages/registro-anonimo/registro-anonimo.page').then(
+        (m) => m.RegistroAnonimoPage
+      ),
+  },
+  {
     path: 'admin',
     loadComponent: () =>
       import('./pages/admin/admin.page').then((m) => m.AdminPage),
@@ -216,12 +223,5 @@ export const routes: Routes = [
           import('./pages/mozo/chat/chat.page').then((m) => m.ChatMozoPage),
       },
     ],
-  },
-  {
-    path: 'cliente-anonimo',
-    loadComponent: () =>
-      import(
-        './components/forms/cliente-anonimo/cliente-anonimo.component'
-      ).then((m) => m.ClienteAnonimoComponent),
   },
 ];

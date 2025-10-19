@@ -66,7 +66,6 @@ export class AuthService {
     };
   }
 
-  // TODO: manejar la creacion de usuarios desde otro perfil (admin, maitre)
   async crearCuenta(
     correo: string,
     contraseña: string,
@@ -132,6 +131,35 @@ export class AuthService {
     return null;
   }
 
+  async crearClienteAnonimo(
+    nombre: string,
+    apellido: string,
+    url_foto: string
+  ) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .insert([
+        {
+          nombre,
+          apellido,
+          url_foto,
+          perfil: 'cliente_anonimo',
+        },
+      ])
+      .select();
+
+    let sinDatosCreados = false;
+
+    if (data && data[0]) {
+      const usuarioCreado = data[0] as Usuario;
+      this.userDB.set(usuarioCreado);
+    } else {
+      sinDatosCreados = true;
+    }
+
+    return { error, sinDatosCreados };
+  }
+
   async iniciarSesion(email: string, password: string) {
     const { data, error } = await this.supabase.auth.signInWithPassword({
       email,
@@ -153,7 +181,7 @@ export class AuthService {
     const { error } = await this.supabase
       .from('usuarios')
       .update({ token_push: tokenPush })
-      .eq('email', this.userDB()?.email);
+      .eq('id', this.userDB()?.id);
 
     return error;
   }
@@ -162,7 +190,7 @@ export class AuthService {
     const { error } = await this.supabase
       .from('usuarios')
       .update({ token_push: null })
-      .eq('email', this.userDB()?.email);
+      .eq('id', this.userDB()?.id);
 
     return error;
   }

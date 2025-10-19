@@ -89,17 +89,6 @@ export class DbService {
     return { error };
   }
 
-  async agregarUsuarioAnonimo(usuario: { nombre: string; url_foto: string }) {
-    const { error } = await this.supabase.from('usuarios').insert([
-      {
-        nombre: usuario.nombre,
-        url_foto: usuario.url_foto,
-        perfil: 'ClienteA',
-      },
-    ]);
-    return error;
-  }
-
   async agregarPedido(
     userId: string,
     productos: ProductosPedido,

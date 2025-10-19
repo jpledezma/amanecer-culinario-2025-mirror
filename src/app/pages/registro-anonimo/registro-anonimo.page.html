@@ -1,0 +1,41 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Ingreso cliente anónimo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="main-content">
+    <ion-card>
+      <div class="titulo">
+        <img src="../../assets/logo.png" alt="Logo Amanecer Culinario">
+      </div>
+      <div class="form-wrapper">
+        <form [formGroup]="this.form">
+          <ion-input formControlName="nombre" label="Nombre:" fill="outline" labelPlacement="floating"
+            required></ion-input>
+          <ion-input formControlName="apellido" label="Apellido:" fill="outline" labelPlacement="floating"
+            required></ion-input>
+          <div class="foto-container" (click)="tomarFoto()" [style.border-width]="!fotoCliente.urlFoto ? '1px' : '0'">
+            @if (this.fotoCliente.urlFoto) {
+            <img [src]="this.fotoCliente.urlFoto" alt="Foto del cliente" />
+            }
+            @else {
+            <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
+            }
+          </div>
+          <ion-button (click)="ingresar()" [disabled]="!form.valid || !fotoCliente.urlFoto" expand="block" fill="solid"
+            shape="round">
+            Ingresar
+          </ion-button>
+          <a class="link" routerLink="/registro">¿Prefieres crear una cuenta? ¡Regístrate!</a>
+          <a class="link" routerLink="/login">¿Ya tienes una cuenta? ¡Inicia sesión!</a>
+        </form>
+      </div>
+    </ion-card>
+  </div>
+</ion-content>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

@@ -1,0 +1,55 @@
+.main-content {
+  height: 100%;
+  padding: 20px;
+  align-content: center;
+}
+
+ion-card {
+  margin: 0;
+  padding: 40px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-radius: 10px;
+}
+
+.titulo {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+  img {
+    width: 100px;
+    border-radius: 50%;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.foto-container {
+  border: 1px solid var(--ion-color-primary);
+  height: 150px;
+  width: 150px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 100%;
+}
+
+.foto-container img {
+  height: 100%;
+  width: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.link {
+  color: var(--ion-color-secondary);
+  font-size: 16px;
+}
