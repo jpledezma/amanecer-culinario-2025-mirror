@@ -24,6 +24,7 @@ import {
   IonCardTitle,
   IonRefresher,
 } from '@ionic/angular/standalone';
+import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 
 @Component({
   selector: 'app-lista-espera',
@@ -164,6 +165,7 @@ export class ListaEsperaComponent implements OnInit {
       tokenDispositivo: token,
       titulo: 'Mesa asignada',
       cuerpo: 'Se te asignó la mesa N° ' + numeroMesa,
+      data: { tipo: TipoNotificacion.ClienteAsignadoAMesa },
     });
   }
 }

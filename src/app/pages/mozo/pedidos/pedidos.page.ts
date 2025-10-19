@@ -115,7 +115,7 @@ export class PedidosMozoPage implements OnInit {
     );
   }
 
-  async rechazarPedido(pedido: any) {
+  async rechazarPedido(pedido: Pedido) {
     const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
       '¿Seguro que desea rechazar el pedido?',
       'danger'
@@ -140,11 +140,17 @@ export class PedidosMozoPage implements OnInit {
     }
 
     this.uiService.mostrarToast('Se rechazó el pedido', 'info', 2000);
+    this.pushNotifications.enviarNotificacion({
+      tokenDispositivo: pedido.usuario?.token_push || '',
+      titulo: 'Pedido rechazado',
+      cuerpo:
+        'Tu pedido fue rechazado. Puedes modificarlo y enviarlo nuevamente.',
+    });
     await this.traerPedidos();
     this.mostrarSpinner = false;
   }
 
-  async aprobarrPedido(pedido: any) {
+  async aprobarPedido(pedido: Pedido) {
     const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
       '¿Seguro que desea aprobar el pedido?',
       'success'
@@ -170,6 +176,14 @@ export class PedidosMozoPage implements OnInit {
     }
 
     this.uiService.mostrarToast('Se aprobó el pedido', 'exito', 2000);
+    this.pushNotifications.enviarNotificacion({
+      tokenDispositivo: pedido.usuario?.token_push || '',
+      titulo: 'Pedido aprobado',
+      cuerpo:
+        'Tu pedido fue aprobado. Te avisaremos cuando se encuentre listo.',
+    });
+    this.enviarNotificacionesBar(pedido);
+    this.enviarNotificacionesCocina(pedido);
     await this.traerPedidos();
     this.mostrarSpinner = false;
   }
@@ -230,6 +244,46 @@ export class PedidosMozoPage implements OnInit {
               }`,
           tokenDispositivo: supervisor.token_push,
           data: { tipo: TipoNotificacion.MozoConfirmaPago },
+        });
+      }
+    }
+  }
+
+  async enviarNotificacionesCocina(pedido: Pedido) {
+    const { data, error } = await this.dbService.buscarTokensCocineros();
+    if (!data || error) {
+      return;
+    }
+
+    for (const cocinero of data) {
+      if (cocinero.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: 'Nuevo pedido',
+          cuerpo: `Se aprobó un nuevo pedido, mesa ${
+            pedido.usuario?.mesa || 'desconocida'
+          }`,
+          tokenDispositivo: cocinero.token_push,
+          data: { tipo: TipoNotificacion.MozoConfirmaPedido },
+        });
+      }
+    }
+  }
+
+  async enviarNotificacionesBar(pedido: Pedido) {
+    const { data, error } = await this.dbService.buscarTokensBartenders();
+    if (!data || error) {
+      return;
+    }
+
+    for (const bartender of data) {
+      if (bartender.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: 'Nuevo pedido',
+          cuerpo: `Se aprobó un nuevo pedido, mesa ${
+            pedido.usuario?.mesa || 'desconocida'
+          }`,
+          tokenDispositivo: bartender.token_push,
+          data: { tipo: TipoNotificacion.MozoConfirmaPedido },
         });
       }
     }

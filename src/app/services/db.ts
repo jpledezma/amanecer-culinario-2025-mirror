@@ -141,7 +141,7 @@ export class DbService {
     const { data, error } = await this.supabase
       .from('usuarios')
       .select('token_push')
-      .eq('perfil', 'mozo')
+      .eq('perfil', 'maitre')
       .single();
 
     return { data, error };
@@ -443,6 +443,24 @@ export class DbService {
       .from('usuarios')
       .select('token_push')
       .eq('perfil', 'mozo');
+
+    return { data, error };
+  }
+
+  async buscarTokensCocineros() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'cocinero');
+
+    return { data, error };
+  }
+
+  async buscarTokensBartenders() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'bartender');
 
     return { data, error };
   }

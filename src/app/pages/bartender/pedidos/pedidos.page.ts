@@ -140,15 +140,37 @@ export class PedidosBarPage implements OnInit {
   }
 
   async enviarNotificacion(pedido: any) {
-    const { data, error } = await this.dbService.verEstadoPedido(pedido.id);
+    const { data: dataPedido, error } = await this.dbService.verEstadoPedido(
+      pedido.id
+    );
 
-    if (data && data.cocina_listo && data.bar_listo) {
-      this.pushNotifications.enviarNotificacion({
-        tokenDispositivo: pedido.usuario.token_push,
-        titulo: '¡Tu pedido está listo!',
-        cuerpo: 'En breve el mozo entregará tu pedido',
-        data: { tipo: TipoNotificacion.PedidoCompleto },
-      });
+    if (!dataPedido || !dataPedido.cocina_listo || !dataPedido.bar_listo) {
+      return;
+    }
+
+    this.pushNotifications.enviarNotificacion({
+      tokenDispositivo: pedido.usuario.token_push,
+      titulo: '¡Tu pedido está listo!',
+      cuerpo: 'En breve el mozo entregará tu pedido',
+      data: { tipo: TipoNotificacion.PedidoCompleto },
+    });
+
+    const { data: tokenMozos } = await this.dbService.buscarTokensMozos();
+    if (!tokenMozos) {
+      return;
+    }
+
+    for (const mozo of tokenMozos) {
+      if (mozo.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          titulo: 'Pedido completo',
+          cuerpo: `El pedido de la mesa ${
+            pedido.usuario?.mesa || 'desconocida'
+          } está listo para entregar`,
+          tokenDispositivo: mozo.token_push,
+          data: { tipo: TipoNotificacion.PedidoCompleto },
+        });
+      }
     }
   }
 }

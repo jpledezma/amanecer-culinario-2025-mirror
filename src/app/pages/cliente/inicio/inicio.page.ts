@@ -25,6 +25,7 @@ import { UiService } from 'src/app/services/ui';
 import { ScanService } from 'src/app/services/scan';
 import { Pedido } from 'src/app/interfaces/pedido';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
+import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -437,6 +438,7 @@ export class InicioClientePage implements OnInit {
       cuerpo: `El cliente ${this.auth.userDB()?.nombre} ${
         this.auth.userDB()?.apellido
       } se sumó a la lista de espera`,
+      data: { tipo: TipoNotificacion.ClienteEnListaEspera },
     });
   }
 }

@@ -60,7 +60,6 @@ export class PushNotificationsService {
         'Ocurrió un error inesperado. No se pudieron activar las notificaciones',
         'error'
       );
-      console.log('Error on registration: ' + JSON.stringify(error));
     });
 
     this.registrarEventosNotificaciones();
@@ -118,7 +117,39 @@ export class PushNotificationsService {
         this.router.navigateByUrl('/maitre/lista-espera');
         break;
       case TipoNotificacion.ClienteAsignadoAMesa:
-        // recargar la pagina
+        // esto recarga la página?
+        this.router.navigateByUrl('/');
+        break;
+      case TipoNotificacion.ConsultaCliente:
+        this.router.navigateByUrl('/mozo/chat');
+        break;
+      case TipoNotificacion.RespuestaConsulta:
+        // se podrá abrir el modal del chat?
+        break;
+      case TipoNotificacion.ClienteHacePedido:
+        this.router.navigateByUrl('/mozo/pedidos');
+        break;
+      case TipoNotificacion.MozoRechazaPedido:
+        // Nada que hacer
+        break;
+      case TipoNotificacion.MozoConfirmaPedido:
+        if (this.authService.userDB()?.perfil === 'cocinero') {
+          this.router.navigateByUrl('/cocinero/pedidos');
+        } else if (this.authService.userDB()?.perfil === 'bartender') {
+          this.router.navigateByUrl('/bartender/pedidos');
+        }
+        // recargar cliente
+        break;
+      case TipoNotificacion.PedidoCompleto:
+        if (this.authService.userDB()?.perfil === 'mozo') {
+          this.router.navigateByUrl('/mozo/pedidos');
+        }
+        break;
+      case TipoNotificacion.ClienteSolicitaCuenta:
+        //
+        break;
+      case TipoNotificacion.MozoConfirmaPago:
+        //
         break;
     }
   }
