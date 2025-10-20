@@ -162,7 +162,7 @@ export class DbService {
       .select('*')
       .eq('usuario_id', userId)
       .order('created_at', { ascending: false });
-    return { data, error };
+    return { data: data as Pedido[] | null, error };
   }
 
   async agregarListaEspera(usuario_id: string) {
@@ -293,18 +293,14 @@ export class DbService {
     return error;
   }
 
-  async clienteConfirmaEntrega(idPedido: number, estado: boolean) {
-    const { data, error } = await this.supabase
+  async confirmarEntregaPedido(idPedido: number) {
+    const { error } = await this.supabase
       .from('pedidos')
-      .update({ ConfirmacionCliente: estado })
+      .update({ entregado: true })
       .eq('id', idPedido)
       .select();
 
-    if (error) {
-      return null;
-    }
-
-    return data;
+    return error;
   }
 
   async traerPedidos() {

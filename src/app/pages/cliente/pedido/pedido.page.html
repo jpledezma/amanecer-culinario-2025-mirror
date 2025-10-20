@@ -4,53 +4,96 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="menu-content">
-  <div class="menu-container" *ngIf="pedidos.length > 0; else sinPedidos">
-    <div *ngFor="let pedido of pedidos; let i = index" class="menu-card single-card">
-      <div class="card-overlay">
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-        <h2>Pedido #{{ i + 1 }}</h2>
-        <p>Estado: <strong>{{ pedido.estado }}</strong></p>
-        <p>Fecha: {{ pedido.created_at | date:'short' }}</p>
-
-        <!-- Si el mozo rechazó el pedido -->
-        <div *ngIf="pedido.aprobacion_mozo === false" class="pedido-rechazado">
-          ❌ <strong>Tu pedido fue rechazado por el mozo.</strong><br />
-          <span>Por favor volvé al menú para modificarlo.</span>
-          <ion-button (click)="navegar('cliente/menu')" color="warning" expand="block"  class="btn-volver">
-            Volver al Menú
-          </ion-button>
-        </div>
-
-        <!-- Si el pedido no fue rechazado -->
-        <div *ngIf="pedido.aprobacion_mozo !== false" class="pedido-items-wrapper">
-          <div *ngFor="let item of pedido.pedido" class="pedido-item">
-            <span>{{ item }}</span>
-          </div>
-          <div class="total">Total: ${{ calcularTotal(pedido) }}</div>
-        </div>
-
-        <!-- Si el pedido ya fue entregado -->
-        <div *ngIf="pedido.entregado === true" class="pedido-items-wrapper">
-          <span class="entregado-texto">Pedido ya entregado</span>
-
-          <div *ngFor="let item of pedido.productosUnidos" class="pedido-item">
-            <span>{{ item.nombre }}</span>
-            <span>{{ item.cantidad }}</span>
-          </div>
-
-          <div class="total" >Total: ${{ calcularTotal(pedido) }}</div>
-
-          <button class="btn-entrega" (click)="ConfirmarEntrega(pedido)">Confirmar Entrega</button>
-        </div>
-
-      </div>
+  @if (this.pedidoActual) {
+  <div class="pedido">
+    <div class="header">
+      <h2>Mi pedido</h2>
+      <ion-item lines="none">
+        <p>Hora: {{pedidoActual.created_at | date: "hh:mm a"}}</p>
+        <ion-toggle slot="end" (ionChange)="this.toggleDetalle($event)">Ver detalles</ion-toggle>
+      </ion-item>
     </div>
-  </div>
 
-  <ng-template #sinPedidos>
-    <p style="text-align: center; margin-top: 2rem">
-      No tenés pedidos realizados.
-    </p>
-  </ng-template>
-</ion-content>
+    @if (this.mostrarDetallePedido) {
+    <div class="detalles">
+      <ion-list>
+        <ion-list-header>
+          <ion-label>Platos</ion-label>
+        </ion-list-header>
+        @for (plato of this.pedidoActual.productos.cocina; track $index) {
+        <ion-item>
+          <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
+        </ion-item>
+        }
+        <ion-list-header>
+          <ion-label>Bebidas</ion-label>
+        </ion-list-header>
+        @for (bebida of pedidoActual.productos.bar; track $index) {
+        <ion-item>
+          <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
+        </ion-item>
+        }
+      </ion-list>
+    </div>
+    }
+
+    @switch (this.estadoCliente) {
+    @case ("pedido-realizado") {
+    <ion-text color="primary" class="texto-info">
+      <p>En espera de aprobación</p>
+    </ion-text>
+    }
+    @case ("pedido-confirmado") {
+    <ion-text color="primary" class="texto-info">
+      <div class="estado-sectores">
+        Platos listos
+        <ion-icon slot="start" [name]="pedidoActual.cocina_listo ? 'checkmark' : 'close'"></ion-icon>
+      </div>
+      <div class="estado-sectores">
+        Bebidas listas
+        <ion-icon slot="start" [name]="pedidoActual.bar_listo ? 'checkmark' : 'close'"></ion-icon>
+      </div>
+    </ion-text>
+    @if (pedidoActual.cocina_listo && pedidoActual.bar_listo) {
+    <ion-button (click)="confirmarEntrega()" expand="block" shape="round" color="success" fill="outline" size="large">
+      Confirmar entrega
+    </ion-button>
+    }
+    @else {
+    <ion-text color="primary" class="texto-info">
+      <p>En preparación</p>
+    </ion-text>
+    }
+    }
+    @case ("pedido-entregado") {
+    <ion-text color="secondary" class="texto-info">
+      <p>Entregado</p>
+    </ion-text>
+    <ion-button (click)="pedirCuenta()" expand="block" shape="round" color="success" fill="outline" size="large">
+      Pedir la cuenta
+    </ion-button>
+    }
+    @case ("cuenta-pedida") {
+    <ion-text color="secondary" class="texto-info">
+      <p>Se pidió la cuenta al mozo</p>
+    </ion-text>
+    <ion-button (click)="navegar('/cliente/cuenta')" expand="block" shape="round" color="success" fill="outline"
+      size="large">
+      Ver la cuenta
+    </ion-button>
+    }
+    }
+  </div>
+  }
+  @else {
+  <h2>No hay ningún pedido</h2>
+  }
+
+  @if (this.mostrarSpinner) {
+  <app-spinner></app-spinner>
+  }

@@ -12,6 +12,7 @@ export interface Pedido {
   subtotal: number;
   descuento: number;
   pago: boolean;
+  pago_confirmacion: boolean;
   productos: ProductosPedido;
   usuario?: Usuario;
 }
