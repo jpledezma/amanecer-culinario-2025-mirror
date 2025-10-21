@@ -35,7 +35,6 @@ interface FlagsBotones {
   verChatConsultas: boolean;
   verJuegos: boolean;
   verCuenta: boolean;
-  verPedido: boolean;
 }
 
 @Component({
@@ -79,7 +78,6 @@ export class InicioClientePage implements OnInit {
       verChatConsultas: false,
       verJuegos: false,
       verCuenta: false,
-      verPedido: false,
     };
 
     this.clienteState.getEstado().subscribe((estado) => {
@@ -94,7 +92,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: false,
             verJuegos: false,
             verCuenta: false,
-            verPedido: false,
           };
           break;
 
@@ -107,7 +104,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: false,
             verJuegos: false,
             verCuenta: false,
-            verPedido: false,
           };
           break;
 
@@ -120,7 +116,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: false,
             verJuegos: false,
             verCuenta: false,
-            verPedido: false,
           };
           break;
 
@@ -133,7 +128,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: true,
             verJuegos: false,
             verCuenta: false,
-            verPedido: false,
           };
           break;
 
@@ -146,7 +140,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: true,
             verJuegos: false,
             verCuenta: false,
-            verPedido: true,
           };
           break;
 
@@ -159,7 +152,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: true,
             verJuegos: true,
             verCuenta: false,
-            verPedido: true,
           };
           break;
 
@@ -196,7 +188,6 @@ export class InicioClientePage implements OnInit {
             verChatConsultas: true,
             verJuegos: false,
             verCuenta: true,
-            verPedido: false,
           };
           break;
       }
