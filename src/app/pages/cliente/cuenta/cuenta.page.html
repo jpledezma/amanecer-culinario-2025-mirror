@@ -1,38 +1,66 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Cuenta</ion-title>
+    <h1>Cuenta</h1>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <ion-card *ngIf="pedido">
-    <ion-card-header color="primary">
-      <ion-card-title>Detalle del pedido</ion-card-title>
-    </ion-card-header>
+<ion-content [fullscreen]="true">
+  <ion-fab slot="fixed" vertical="top" horizontal="end">
+    <ion-fab-button (click)="escanearPropina()">
+      <ion-icon name="qr-code"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <div class="pedido">
+    <div class="header">
+      <h2>Cuenta</h2>
+    </div>
 
-    <ion-card-content>
-      <div *ngFor="let item of productosFlatten()" class="pedido-item">
-        <p>
-          {{ item.seccion | titlecase }}: {{ item.nombre }} x {{ item.cantidad
-          }}
-        </p>
+    <div class="detalles">
+      <div class="header-grid">
+        <h2>Detalle del pedido</h2>
       </div>
-
-      <div class="resumen">
-        <p>Subtotal: <strong>${{ subtotal }}</strong></p>
-        <p *ngIf="descuento !== 0">
-          Descuento:
-          <strong
-            >{{ descuento }}{{ [10,15,20].includes(descuento) ? '%' : ''
-            }}</strong
-          >
-        </p>
-        <p>Total a pagar: <strong>${{ total }}</strong></p>
+      <div class="productos">
+        @for (producto of this.productosPedido; track $index) {
+        <div class="nombre">
+          {{producto.nombre}} x {{producto.cantidad}}
+        </div>
+        <div class="precio">
+          ${{producto.cantidad * producto.precio}}
+        </div>
+        }
+        <div class="nombre subtotal">Subtotal</div>
+        <div class="precio subtotal">${{this.pedido?.subtotal}}</div>
+        <div class="nombre descuento">Descuento</div>
+        <div class="precio descuento">{{this.pedido?.descuento}}%</div>
+        <div class="nombre descuento">Propina</div>
+        <div class="precio descuento">{{this.propinaSeleccionada || 0}}%</div>
       </div>
+      <div class="total">
+        Total
+        <span>${{this.Total}}</span>
 
-      <ion-button expand="block" color="success" (click)="pagar()">
-        Pagar
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
+      </div>
+    </div>
+
+    @if (this.estadoCliente === "cuenta-pagada") {
+    <h2 class="info-estado">
+      Cuenta pagada<br>
+      En espera de confirmación
+    </h2>
+    }
+    @else {
+    <ion-button (click)="pagar()" [disabled]="this.propinaSeleccionada == undefined" color="secondary" expand="block"
+      size="large" shape="round">
+      Pagar cuenta
+    </ion-button>
+    }
+  </div>
 </ion-content>
+
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

@@ -9,7 +9,8 @@ export type EstadoCliente =
   | 'pedido-realizado'
   | 'pedido-confirmado'
   | 'pedido-entregado'
-  | 'cuenta-pedida';
+  | 'cuenta-pedida'
+  | 'cuenta-pagada';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteStateService {
@@ -21,5 +22,9 @@ export class ClienteStateService {
 
   setEstado(estado: EstadoCliente) {
     this.estado$.next(estado);
+  }
+
+  leerEstado() {
+    return this.estado$.getValue();
   }
 }

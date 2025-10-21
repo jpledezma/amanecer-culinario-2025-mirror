@@ -1,94 +1,217 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule, NgForOf, NgIf } from '@angular/common';
-import { IonicModule } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
+import {
+  IonContent,
+  IonHeader,
+  IonToolbar,
+  IonButton,
+  IonFooter,
+  IonFab,
+  IonFabButton,
+  IonIcon,
+} from '@ionic/angular/standalone';
+import { qrCode } from 'ionicons/icons';
+import { addIcons } from 'ionicons';
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
 import { Router } from '@angular/router';
 import { UiService } from 'src/app/services/ui';
+import { Pedido } from 'src/app/interfaces/pedido';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import {
+  ClienteStateService,
+  EstadoCliente,
+} from 'src/app/services/cliente-state';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
+import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
+import { ScanService } from 'src/app/services/scan';
+
+interface Producto {
+  nombre: string;
+  precio: number;
+  cantidad: number;
+}
 
 @Component({
   selector: 'app-cuenta',
   templateUrl: './cuenta.page.html',
   styleUrls: ['./cuenta.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonicModule, NgIf, NgForOf],
+  imports: [
+    IonIcon,
+    IonFabButton,
+    IonFab,
+    IonFooter,
+    CommonModule,
+    IonContent,
+    IonHeader,
+    IonToolbar,
+    IonButton,
+    SpinnerComponent,
+  ],
 })
 export class CuentaPage implements OnInit {
   db = inject(DbService);
   auth = inject(AuthService);
   router = inject(Router);
   ui = inject(UiService);
+  clientState = inject(ClienteStateService);
+  pushNotifications = inject(PushNotificationsService);
+  scan = inject(ScanService);
 
-  pedido: any = null;
-  subtotal: number = 0;
-  descuento: number = 0;
-  total: number = 0;
+  estadoCliente: EstadoCliente = 'cuenta-pedida';
+  pedido?: Pedido;
+  productosPedido: Producto[] = [];
+  propinaSeleccionada?: number;
+  mostrarSpinner = false;
 
-  ngOnInit() {
-    this.cargarPedido();
+  constructor() {
+    addIcons({ qrCode });
+    this.estadoCliente = this.clientState.leerEstado();
+  }
+
+  get Total() {
+    if (!this.pedido) {
+      return 0;
+    }
+
+    const descuento = (this.pedido.subtotal * this.pedido.descuento) / 100;
+    const propina =
+      (this.pedido.subtotal * (this.propinaSeleccionada || 0)) / 100;
+    const total = this.pedido.subtotal - descuento + propina;
+    return total;
+  }
+
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    await this.cargarPedido();
+    this.mostrarSpinner = false;
   }
 
   async cargarPedido() {
-    try {
-      const {
-        data: { user },
-      } = await this.auth.supabase.auth.getUser();
-      if (!user) return;
-
-      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
-        user.id
-      );
-      if (error) return;
-
-      // Tomar el pedido entregado y no pagado más reciente
-      const entregadoNoPagado = pedidos?.find(
-        (p: any) =>
-          (p.entregado === true || p.entregado === 'true') &&
-          (p.pago === false || p.pago === 'false')
-      );
-
-      if (entregadoNoPagado) {
-        this.pedido = entregadoNoPagado;
-
-        // Tomar subtotal y descuento de columnas
-        this.subtotal = Number(entregadoNoPagado.subtotal) || 0;
-        this.descuento = Number(entregadoNoPagado.descuento) || 0;
-
-        // Calcular total
-        if ([10, 15, 20].includes(this.descuento)) {
-          this.total = this.subtotal * (1 - this.descuento / 100);
-        } else {
-          this.total = this.subtotal - this.descuento;
-        }
-      }
-    } catch (err) {
-      console.error('Error al cargar pedido:', err);
+    const idUsuario = this.auth.userDB()?.id;
+    if (!idUsuario) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.router.navigateByUrl('/');
+      return;
     }
+
+    const [{ data: pedidos, error: errorPedidos }, platos, bebidas] =
+      await Promise.all([
+        this.db.traerPedidosUsuario(this.auth.userDB()?.id || ''),
+        this.db.obtenerPlatos(),
+        this.db.obtenerBebidas(),
+      ]);
+
+    if (errorPedidos || !pedidos || bebidas.length == 0 || platos.length == 0) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      this.router.navigateByUrl('/');
+      return;
+    }
+
+    this.pedido = pedidos.find((pedido) => pedido.pago_confirmacion !== true);
+
+    // Esto tiene pinta de ser muy ineficiente
+    const platosPedido = this.pedido!.productos.cocina.map((plato) => {
+      const precio = platos.find((p) => p.id === plato.id)?.precio;
+      return {
+        nombre: plato.nombre,
+        cantidad: plato.cantidad,
+        precio: precio || 0,
+      };
+    });
+
+    const bebidasPedido = this.pedido!.productos.bar.map((bebida) => {
+      const precio = bebidas.find((b) => b.id === bebida.id)?.precio;
+      return {
+        nombre: bebida.nombre,
+        cantidad: bebida.cantidad,
+        precio: precio || 0,
+      };
+    });
+
+    this.productosPedido = platosPedido.concat(bebidasPedido);
+  }
+
+  async escanearPropina() {
+    const lecturaQR = await this.scan.escanearQR();
+    if (!lecturaQR) {
+      return;
+    }
+
+    const valores = ['0%', '5%', '10%', '15%', '20%'];
+    if (!valores.includes(lecturaQR)) {
+      this.ui.mostrarToast('QR inválido', 'error');
+      return;
+    }
+
+    const propina = lecturaQR.replace('%', '');
+    this.propinaSeleccionada = Number(propina);
   }
 
   async pagar() {
-    if (!this.pedido) return;
-
-    try {
-      await this.db.actualizarPedidoPago(this.pedido.id, true);
-      this.ui.mostrarToast('Cuenta pagada con éxito', 'exito');
-      this.router.navigateByUrl('/cliente/inicio');
-    } catch (err) {
-      console.error('Error al pagar:', err);
-      this.ui.mostrarToast('Error al pagar la cuenta', 'error');
+    const respuesta = await this.ui.mostrarActionSheetAceptarCancelar(
+      '¿Seguro que desea pagar la cuenta?'
+    );
+    if (respuesta !== true) {
+      return;
     }
+    this.mostrarSpinner = true;
+    const error = await this.db.actualizarPedidoPago(0, true);
+    this.mostrarSpinner = false;
+    if (error) {
+      this.ui.mostrarToast(
+        'No se pudo pagar la cuenta. Ocurrió un error inesperado',
+        'error'
+      );
+      return;
+    }
+
+    this.enviarNotificaciones();
+    this.ui.mostrarToast(
+      'Se pagó la cuenta. En espera de confirmación del mozo',
+      'exito'
+    );
+    this.clientState.setEstado('cuenta-pagada');
+    this.estadoCliente = 'cuenta-pagada';
   }
 
-  // Retorna un array de objetos de todas las secciones para iterar en HTML
-  productosFlatten() {
-    if (!this.pedido || !this.pedido.productos) return [];
-    const resultado: any[] = [];
-    for (const seccion of Object.keys(this.pedido.productos)) {
-      const items = this.pedido.productos[seccion];
-      items.forEach((item: any) => {
-        resultado.push({ ...item, seccion });
+  async enviarNotificaciones() {
+    const [
+      { data: mozos, error: errorMozos },
+      { data: supervisores, error: errorSupervisores },
+    ] = await Promise.all([
+      this.db.buscarTokensMozos(),
+      this.db.buscarTokensSupervisores(),
+    ]);
+    if (errorMozos || errorSupervisores || !mozos || !supervisores) {
+      return;
+    }
+
+    for (const mozo of mozos) {
+      if (!mozo.token_push) {
+        continue;
+      }
+      const cliente = this.auth.userDB();
+      this.pushNotifications.enviarNotificacion({
+        titulo: `Pago realizado - Mesa ${cliente?.mesa || 'desconocida'}`,
+        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: ${this.Total}`,
+        tokenDispositivo: mozo.token_push,
+        data: { tipo: TipoNotificacion.ClientePagaCuenta },
       });
     }
-    return resultado;
+
+    for (const supervisor of supervisores) {
+      if (!supervisor.token_push) {
+        continue;
+      }
+      const cliente = this.auth.userDB();
+      this.pushNotifications.enviarNotificacion({
+        titulo: `Pago realizado - Mesa ${cliente?.mesa || 'desconocida'}`,
+        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: ${this.Total}`,
+        tokenDispositivo: supervisor.token_push,
+        data: { tipo: TipoNotificacion.ClientePagaCuenta },
+      });
+    }
   }
 }

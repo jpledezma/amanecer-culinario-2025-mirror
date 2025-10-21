@@ -163,6 +163,30 @@ export class InicioClientePage implements OnInit {
             verMenu: false,
             verChatConsultas: true,
             verJuegos: true,
+            verCuenta: false,
+          };
+          break;
+
+        case 'cuenta-pedida':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: false,
+            verChatConsultas: true,
+            verJuegos: true,
+            verCuenta: true,
+          };
+          break;
+
+        case 'cuenta-pagada':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: true,
+            verMenu: false,
+            verChatConsultas: true,
+            verJuegos: false,
             verCuenta: true,
           };
           break;
@@ -214,10 +238,12 @@ export class InicioClientePage implements OnInit {
       return;
     }
 
-    const { pedidoRealizado, pedidoConfirmado, pedidoEntregado } =
+    const { pedidoRealizado, pedidoConfirmado, pedidoEntregado, pedidoPago } =
       await this.comprobarPedido();
 
-    if (pedidoEntregado) {
+    if (pedidoPago) {
+      this.clienteState.setEstado('cuenta-pagada');
+    } else if (pedidoEntregado) {
       this.clienteState.setEstado('pedido-entregado');
     } else if (pedidoConfirmado) {
       this.clienteState.setEstado('pedido-confirmado');
@@ -279,6 +305,7 @@ export class InicioClientePage implements OnInit {
       pedidoRealizado: false,
       pedidoConfirmado: false,
       pedidoEntregado: false,
+      pedidoPago: false,
     };
 
     const { data, error } = await this.db.traerPedidosUsuario(
@@ -291,7 +318,9 @@ export class InicioClientePage implements OnInit {
     }
 
     const pedidosUsuario = data as Pedido[];
-    const pedidoActual = pedidosUsuario.find((pedido) => pedido.pago == false);
+    const pedidoActual = pedidosUsuario.find(
+      (pedido) => pedido.pago_confirmacion == false
+    );
     if (!pedidoActual) {
       return pedido;
     }
@@ -299,9 +328,11 @@ export class InicioClientePage implements OnInit {
     pedido.pedidoRealizado = true;
     pedido.pedidoConfirmado = pedidoActual.aprobacion_mozo ?? false;
     pedido.pedidoEntregado = pedidoActual.entregado;
+    pedido.pedidoPago = pedidoActual.pago;
 
     return pedido;
   }
+
   // Acciones
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
@@ -367,6 +398,14 @@ export class InicioClientePage implements OnInit {
 
       case 'pedido-entregado':
         this.navegar('/cliente/pedido');
+        break;
+
+      case 'cuenta-pedida':
+        this.navegar('/cliente/pedido');
+        break;
+
+      case 'cuenta-pagada':
+        this.navegar('/cliente/cuenta');
         break;
 
       default:

@@ -9,5 +9,6 @@ export enum TipoNotificacion {
   MozoRechazaPedido = 'mozoRechazaPedido',
   PedidoCompleto = 'pedidoCompleto',
   ClienteSolicitaCuenta = 'clienteSolicitaCuenta',
+  ClientePagaCuenta = 'clientePagaCuenta',
   MozoConfirmaPago = 'mozoConfirmaPago',
 }

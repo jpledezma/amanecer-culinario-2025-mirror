@@ -27,6 +27,11 @@
   background-position: 0% 60% !important;
 }
 
+.ver-cuenta::before {
+  background-image: url(../../../../assets/images/pago.jpg);
+  background-position: 0% 60% !important;
+}
+
 .lista-espera::before {
   background-image: url(../../../../assets/images/fila-espera.webp);
 }

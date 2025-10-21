@@ -338,7 +338,7 @@ export class DbService {
     return { errorMesa, errorUsuario };
   }
 
-  async actualizarPedidoPago(pedidoId: string, pago: boolean) {
+  async actualizarPedidoPago(pedidoId: number, pago: boolean) {
     const { error } = await this.supabase
       .from('pedidos')
       .update({ pago })

@@ -1,18 +1,82 @@
-.pedido-item {
-  padding: 8px 0;
-  border-bottom: 1px solid #ddd;
-  font-size: 16px;
-}
-
-.resumen {
-  margin-top: 15px;
-  font-size: 18px;
-
-  p {
-    margin: 5px 0;
+ion-fab-button {
+  --background: #000;
+  --border-radius: 15px;
+  --color: var(--ion-color-secondary);
+  --border-radius: 15px;
+  --box-shadow: 0px 0px 8px var(--ion-color-secondary);
+  ion-icon {
+    font-size: 32px;
   }
 }
 
-.boton-pagar {
-  margin-top: 20px;
+.pedido {
+  margin: 48px 20px;
+  padding: 24px 16px;
+  border: 1px solid var(--ion-color-secondary);
+  border-radius: 10px;
+  background: linear-gradient(to right, #101010, #1c1c1c);
+  box-shadow: 0 0 7px var(--ion-color-secondary);
+}
+
+.header {
+  h2 {
+    margin: 0;
+    text-align: center;
+    color: var(--ion-color-primary);
+    font-size: 32px;
+  }
+}
+
+.detalles {
+  margin: 20px 0;
+}
+
+.header-grid {
+  text-align: center;
+  font-size: 20px;
+  background-color: rgb(129, 65, 0);
+  border-radius: 10px 10px 0 0;
+  h2 {
+    padding: 10px;
+    margin: 0;
+  }
+}
+
+.productos {
+  padding: 12px;
+  max-height: 400px;
+  overflow: scroll;
+  display: grid;
+  grid-template-columns: 70% 30%;
+  row-gap: 8px;
+  border: 1px solid rgb(167, 83, 0);
+  border-radius: 0 0 10px 10px;
+  font-size: 18px;
+  div {
+    padding: 10px 0;
+  }
+  .precio {
+    text-align: right;
+  }
+}
+
+.subtotal,
+.descuento {
+  font-size: 20px;
+  color: var(--ion-color-primary);
+  row-gap: 0;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 10px;
+  font-size: 24px;
+  text-transform: uppercase;
+  color: var(--ion-color-secondary);
+}
+
+.info-estado {
+  text-align: center;
+  color: var(--ion-color-secondary);
 }
