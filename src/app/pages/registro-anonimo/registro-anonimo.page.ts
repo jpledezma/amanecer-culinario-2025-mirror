@@ -134,6 +134,10 @@ export class RegistroAnonimoPage {
       return;
     }
 
+    localStorage.setItem(
+      'usuario_anonimo',
+      JSON.stringify(this.authService.userDB())
+    );
     this.uiService.mostrarToast('Bienvenido a Amanecer Culinario');
     this.form.reset();
     this.fotoCliente = { urlFoto: undefined };

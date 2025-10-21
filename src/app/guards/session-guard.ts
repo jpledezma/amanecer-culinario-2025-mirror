@@ -13,11 +13,28 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
     maitre: 'maitre',
     cocinero: 'cocinero',
     cliente_registrado: 'cliente',
+    cliente_anonimo: 'cliente',
     mozo: 'mozo',
   };
 
   const session = await authService.checkSession();
   if (!session) {
+    let existeClienteAnonimo;
+    try {
+      const usuarioStr = localStorage.getItem('usuario_anonimo');
+      const usuario = JSON.parse(usuarioStr!);
+      if (usuario) {
+        authService.userDB.set(usuario);
+        existeClienteAnonimo = true;
+      } else {
+        existeClienteAnonimo = false;
+      }
+    } catch (error) {
+      existeClienteAnonimo = false;
+    }
+    if (!existeClienteAnonimo) {
+      router.navigateByUrl('login');
+    }
     router.navigateByUrl('login');
   }
 
