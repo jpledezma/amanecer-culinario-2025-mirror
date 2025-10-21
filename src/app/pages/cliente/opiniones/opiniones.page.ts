@@ -15,6 +15,11 @@ import {
   IonButton,
   IonModal,
   IonIcon,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardSubtitle,
+  IonCardContent,
 } from '@ionic/angular/standalone';
 
 @Component({
@@ -50,39 +55,28 @@ export class OpinionesPage implements OnInit {
   apto_agregar_opinion = false;
 
   async ngOnInit() {
-    try {
-      this.opiniones = await this.db.obtenerOpiniones();
+    await this.recargarOpiniones();
+    await this.verificarPermisoOpinion();
+  }
 
-      const {
-        data: { user },
-      } = await this.auth.supabase.auth.getUser();
-
-      if (!user) {
-        this.apto_agregar_opinion = false;
-        return;
-      }
-      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
-        user.id
-      );
-
-      if (error) {
-        this.apto_agregar_opinion = false;
-        return;
-      }
-
-      if (!pedidos || pedidos.length === 0) {
-        this.apto_agregar_opinion = false;
-        return;
-      }
-
-      const pedidoEntregado = pedidos.some(
-        (pedido: any) =>
-          pedido.entregado === true || pedido.entregado === 'true'
-      );
-      this.apto_agregar_opinion = pedidoEntregado;
-    } catch (err) {
+  async verificarPermisoOpinion() {
+    const {
+      data: { user },
+    } = await this.auth.supabase.auth.getUser();
+    if (!user) {
       this.apto_agregar_opinion = false;
+      return;
     }
+
+    const { data: pedidos, error } = await this.db.traerPedidosUsuario(user.id);
+    if (error || !pedidos || pedidos.length === 0) {
+      this.apto_agregar_opinion = false;
+      return;
+    }
+
+    this.apto_agregar_opinion = pedidos.some(
+      (pedido: any) => pedido.entregado === true || pedido.entregado === 'true'
+    );
   }
 
   abrirFormOpinion() {
@@ -108,14 +102,26 @@ export class OpinionesPage implements OnInit {
   }
 
   siguientePagina() {
-    if (this.paginaActual < this.totalPaginas()) {
-      this.paginaActual++;
-    }
+    if (this.paginaActual < this.totalPaginas()) this.paginaActual++;
   }
 
   paginaAnterior() {
-    if (this.paginaActual > 1) {
-      this.paginaActual--;
-    }
+    if (this.paginaActual > 1) this.paginaActual--;
+  }
+
+  /** Devuelve las claves del JSON de puntuaciones */
+  obtenerClavesPuntuaciones(puntuaciones: Record<string, number>): string[] {
+    return Object.keys(puntuaciones);
+  }
+
+  /** Formatea las claves del JSON para mostrar títulos legibles */
+  formatearClave(key: string): string {
+    const mapa: Record<string, string> = {
+      limpieza: 'Limpieza',
+      atencion: 'Atención',
+      precio: 'Precio',
+      satisfaccion: 'Satisfacción general',
+    };
+    return mapa[key] || key;
   }
 }

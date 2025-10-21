@@ -1,11 +1,4 @@
-import {
-  Component,
-  inject,
-  Output,
-  EventEmitter,
-  effect,
-  OnInit,
-} from '@angular/core';
+import { Component, inject, Output, EventEmitter, OnInit } from '@angular/core';
 import {
   FormGroup,
   FormControl,
@@ -19,7 +12,6 @@ import {
   IonButton,
   IonIcon,
   IonSpinner,
-  IonItem,
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { addIcons } from 'ionicons';
@@ -47,6 +39,17 @@ export class AgregarOpinionComponent implements OnInit {
   form: FormGroup;
   mostrarSpinner = false;
 
+  preguntas = [
+    { key: 'limpieza', texto: '¿Qué tan limpia te pareció el restaurante?' },
+    { key: 'atencion', texto: '¿Cómo calificarías la atención del personal?' },
+    { key: 'precio', texto: '¿Qué tan justo te pareció el precio?' },
+    { key: 'satisfaccion', texto: '¿Qué tan satisfecho estás en general?' },
+  ];
+
+  valores = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  puntuaciones: { [key: string]: number } = {};
+  preguntaActual = 0;
+
   @Output() cerrarForm = new EventEmitter<void>();
 
   db = inject(DbService);
@@ -57,9 +60,9 @@ export class AgregarOpinionComponent implements OnInit {
     this.form = new FormGroup({
       opinion: new FormControl('', [
         Validators.required,
-        Validators.pattern('^[a-zA-Zá-źÁ-ŹñÑ ]*$'),
+        Validators.pattern('^[a-zA-Zá-źÁ-ŹñÑ .,!?]*$'),
         Validators.minLength(10),
-        Validators.maxLength(40),
+        Validators.maxLength(200),
       ]),
       estrellas: new FormControl('', [
         Validators.required,
@@ -68,16 +71,31 @@ export class AgregarOpinionComponent implements OnInit {
       ]),
     });
   }
+
   ngOnInit(): void {
     console.log(this.auth.checkSession());
   }
 
+  seleccionarValor(preguntaKey: string, valor: number) {
+    this.puntuaciones[preguntaKey] = valor;
+  }
+
+  get puntuacionesCompletas(): boolean {
+    return this.preguntas.every((p) => this.puntuaciones[p.key] !== undefined);
+  }
+
+  preguntaSiguiente() {
+    if (this.preguntaActual < this.preguntas.length - 1) this.preguntaActual++;
+  }
+
+  preguntaAnterior() {
+    if (this.preguntaActual > 0) this.preguntaActual--;
+  }
+
   async registrarOpinion() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || !this.puntuacionesCompletas) return;
     if (!this.auth.userDB()) {
       console.error('usuario no cargado aún');
-      console.log(this.auth.userDB());
-
       return;
     }
 
@@ -87,11 +105,14 @@ export class AgregarOpinionComponent implements OnInit {
       const opinionData = {
         nombre: this.auth.userDB()!.nombre,
         apellido: this.auth.userDB()!.apellido,
-        ...this.form.value, // opinión y estrellas
+        ...this.form.value,
+        puntuaciones: this.puntuaciones,
       };
 
       await this.db.agregarOpinion(opinionData);
       this.form.reset();
+      this.puntuaciones = {};
+      this.preguntaActual = 0;
     } catch (err) {
       console.error('Error agregando opinión:', err);
     } finally {

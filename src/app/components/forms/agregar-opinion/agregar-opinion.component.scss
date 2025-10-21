@@ -1,27 +1,119 @@
-ion-input {
-  --highlight-height: 2px;
-}
-
-.btn-registrar {
-  font-weight: bold;
-  font-size: 16px;
+.form-container {
+  background: #121212;
   color: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
-ion-spinner {
-  margin-right: 10px;
-}
-
-.stars {
+.form-title {
   display: flex;
-  gap: 5px;
-  margin: 10px 0;
-  font-size: 1.5rem;
-  cursor: pointer;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+
+  ion-icon {
+    font-size: 36px;
+    color: var(--ion-color-primary);
+  }
 }
 
-ion-icon[name="star"] {
-  transition: color 0.2s;
+ion-input {
+  --background: #1e1e1e;
+  --color: #fff;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  padding: 12px;
+  font-size: 16px;
 }
+
+.aclaracion {
+  text-align: center;
+  color: #b0b0b0;
+  font-size: 13px;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.pregunta-card {
+  background: #1f1f1f;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.pregunta-card label {
+  display: block;
+  color: #ddd;
+  font-size: 15px;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+
+  ion-button {
+    min-width: 36px;
+    height: 36px;
+    font-size: 14px;
+    border-radius: 18px;
+    padding: 0 12px;
+    --background: #444;
+    color: #fff;
+    --ripple-color: var(--ion-color-primary);
+    font-weight: 500;
+    transition: all 0.2s ease;
+
+    &.seleccionado {
+      background: var(--ion-color-warning); // naranja
+      color: #000;                          // contraste
+      font-weight: 600;
+      border: 2px solid var(--ion-color-warning);
+    }
+
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+}
+
+/* Navegación Anterior/Siguiente */
+.navegacion {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+
+  ion-button {
+    font-weight: 500;
+    padding: 0 16px;
+    --background: transparent;
+    color: #ccc;
+    transition: all 0.2s ease;
+
+    &:enabled {
+      border-color: var(--ion-color-warning);
+      color: var(--ion-color-warning);
+    }
+
+    &:hover:enabled {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    &:disabled {
+      border-color: #666;
+      color: #666;
+      opacity: 0.6;
+    }
+  }
+}
+
+
 
 
