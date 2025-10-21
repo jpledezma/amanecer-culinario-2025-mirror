@@ -14,7 +14,8 @@
         </span>
       </div>
       <p class="opinion-texto">{{ op.opinion }}</p>
-      <small class="opinion-fecha">{{ op.created_at | date:'short' }}</small>
+
+      <small class="opinion-fecha">{{ op.created_at | date: 'short' }}</small>
     </div>
   </div>
 
@@ -31,16 +32,16 @@
     </ion-button>
   </div>
 
-  <!-- Botón visible siempre pero habilitado solo si puede agregar opinión -->
+  <!-- Botón solo visible si puede agregar opinión -->
   <ion-button
+    *ngIf="apto_agregar_opinion"
     (click)="abrirFormOpinion()"
     expand="block"
     color="primary"
     class="btn-agregar"
-    [disabled]="!apto_agregar_opinion"
-    [title]="apto_agregar_opinion ? '' : 'Todavía no puedes agregar opiniones porque no tienes pedidos entregados.'"
   >
-    <ion-icon name="add-circle-outline"></ion-icon> Agregar opinión
+    <ion-icon name="add-circle-outline"></ion-icon>
+    Agregar opinión
   </ion-button>
 
   <ion-modal [isOpen]="mostrarFormOpinion">
