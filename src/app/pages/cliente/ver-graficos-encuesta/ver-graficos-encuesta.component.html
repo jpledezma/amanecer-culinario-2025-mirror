@@ -1,0 +1,22 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Resultados de Encuestas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-segment value="bar" (ionChange)="cambiarTipo($any($event.detail.value))">
+    <ion-segment-button value="pie">TORTA</ion-segment-button>
+    <ion-segment-button value="bar">BARRA</ion-segment-button>
+    <ion-segment-button value="line">LINEAL</ion-segment-button>
+  </ion-segment>
+
+  <div class="grafico-container">
+  <canvas
+  baseChart
+  [data]="chartData"
+  [type]="tipoGrafico"
+  [options]="chartOptions"
+></canvas>
+</div>
+</ion-content>

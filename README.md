@@ -184,3 +184,33 @@ Puntos 9A,11,12,15,20,21
 20. (En proceso ⏳) El cliente accede a las encuesetas >> Asignado a Diego
 21. (En proceso ⏳) El cliente solicita la cuenta >> Asignado a Diego
 22. (En proceso ⏳) El mozo confirma el pago y se libera la mesa >> Asignado a Aaron
+
+
+
+
+
+## Estado al 18/10
+
+1. (Corregido ✅) Agregar un empleado >> Diego 
+2. (Corregido ✅) Agregar un nuevo plato >> Juan
+3. (Corregido ✅) Agregar una nueva bebida >> Juan
+4. (Listo para enviar 🎞️) Agregar una mesa >> Aaron
+5. (Corregido ✅) Crear un cliente >> Juan , Aaron y Diego
+6. (Corregido ✅) Ver clientes pendientes de aprobacion >> Juan
+7. (Corregido ✅) Rechazar un cliente >> Juan
+8. (Corregido ✅) Aprobar un cliente  >> Juan
+9. (Corregido ✅) Ingresar como cliente anonimo  >> Diego
+   9A. (Enviado para revision 🚧) Ingreso del cliente registrado/anonimo al local >> Asignado a Diego
+10. (Enviado para revision 🚧) El maitre asigna una mesa al cliente >> Asignado a Aaron
+11. (Enviado para revision 🚧 ) El cliente carga el qr de la mesa y ve el menú >> Asignado a Diego
+12. (Enviado para revision 🚧) El cliente hace el pedido >> Asignado a Diego
+13. (Listo para enviar 🎞️) El mozo rechaza el pedido, el cliente lo modifica >> Asignado a Aaron
+14. (Listo para enviar 🎞️) El mozo confirma el pedido y se envia a la sección correspondiente >> Asignado a Aaron
+15. (Listo para enviar 🎞️) El cliente accede a los juegos en busca de descuentos >> Asignado a Diego
+16. (Listo para enviar 🎞️) La cocina recibe el pedido >> Juan
+17. (Listo para enviar 🎞️) El bar recibe el pedido >> Juan
+18. (Listo para enviar 🎞️) La cocina y bar avisan cuando estén listos los pedidos >> Juan
+19. (Listo para enviar 🎞️) El mozo entrega el pedido >> Asignado a Aaron
+20. (Listo para enviar 🎞️) El cliente accede a las encuesetas >> Asignado a Diego
+21. (Listo para enviar 🎞️) El cliente solicita la cuenta >> Asignado a Diego
+22. (En proceso ⏳) El mozo confirma el pago y se libera la mesa >> Asignado a Aaron
