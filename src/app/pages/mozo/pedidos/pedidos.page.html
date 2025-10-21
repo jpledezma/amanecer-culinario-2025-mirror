@@ -191,7 +191,14 @@
                 <ion-label>Descuento: {{pedido.descuento}}%</ion-label>
               </ion-item>
               <ion-item>
-                <ion-label>Total: ${{pedido.subtotal - pedido.subtotal * pedido.descuento / 100}}</ion-label>
+                <ion-label>Propina: {{pedido.propina}}%</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label color="secondary" style="font-size: 20px;">
+                  Total: ${{pedido.subtotal -
+                  pedido.subtotal * pedido.descuento / 100 +
+                  pedido.subtotal * pedido.propina / 100}}
+                </ion-label>
               </ion-item>
             </ion-list>
             <ion-button (click)="confirmarPago(pedido)" color="success" expand="block" fill="clear">

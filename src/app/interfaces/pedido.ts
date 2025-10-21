@@ -11,6 +11,7 @@ export interface Pedido {
   entregado: boolean;
   subtotal: number;
   descuento: number;
+  propina: number;
   pago: boolean;
   pago_confirmacion: boolean;
   productos: ProductosPedido;

@@ -312,11 +312,13 @@ export class DbService {
       productos,
       subtotal,
       descuento,
+      propina,
       cocina_listo,
       bar_listo,
       aprobacion_mozo,
       entregado,
       pago,
+      pago_confirmacion,
       usuario:usuarios(*)
       `
     );
@@ -327,7 +329,7 @@ export class DbService {
   async confirmarPagoMozo(pedido: Pedido) {
     const { error: errorMesa } = await this.supabase
       .from('mesas')
-      .update({ usuario_asignado: null })
+      .update({ usuario_asignado: null, ocupada: false })
       .eq('numero', pedido.usuario?.mesa);
 
     const { error: errorUsuario } = await this.supabase
@@ -335,13 +337,22 @@ export class DbService {
       .update({ mesa: null })
       .eq('id', pedido.usuario?.id);
 
-    return { errorMesa, errorUsuario };
+    const { error: errorPedido } = await this.supabase
+      .from('pedidos')
+      .update({ pago_confirmacion: true })
+      .eq('id', pedido.id);
+
+    return { errorMesa, errorUsuario, errorPedido };
   }
 
-  async actualizarPedidoPago(pedidoId: number, pago: boolean) {
+  async actualizarPedidoPago(
+    pedidoId: number,
+    pago: boolean,
+    propina: number = 0
+  ) {
     const { error } = await this.supabase
       .from('pedidos')
-      .update({ pago })
+      .update({ pago, propina })
       .eq('id', pedidoId);
 
     return error;

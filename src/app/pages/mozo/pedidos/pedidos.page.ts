@@ -111,7 +111,7 @@ export class PedidosMozoPage implements OnInit {
 
   filtrarPedidosPagos() {
     return this.pedidos().filter(
-      (pedido) => pedido.pago === true && pedido.usuario?.mesa
+      (pedido) => pedido.pago === true && pedido.pago_confirmacion === false
     );
   }
 
@@ -199,11 +199,10 @@ export class PedidosMozoPage implements OnInit {
     }
 
     this.mostrarSpinner = true;
-    const { errorUsuario, errorMesa } = await this.dbService.confirmarPagoMozo(
-      pedido
-    );
+    const { errorUsuario, errorMesa, errorPedido } =
+      await this.dbService.confirmarPagoMozo(pedido);
 
-    if (errorMesa || errorUsuario) {
+    if (errorMesa || errorUsuario || errorPedido) {
       this.uiService.mostrarToast(
         'No se pudo confirmar el pago. Ocurrió un error inesperado',
         'error'
@@ -231,17 +230,20 @@ export class PedidosMozoPage implements OnInit {
       return;
     }
 
+    const total =
+      pedido.subtotal -
+      (pedido.subtotal * pedido.descuento) / 100 +
+      (pedido.subtotal * pedido.propina) / 100;
+
+    let mensaje = `Cliente: ${pedido.usuario?.nombre} ${pedido.usuario?.apellido}\n`;
+    mensaje += `Mesa: ${pedido.usuario?.mesa}\n`;
+    mensaje += `Importe: $${total}\n`;
+
     for (const supervisor of data) {
       if (supervisor.token_push) {
         this.pushNotifications.enviarNotificacion({
           titulo: 'Un pago fue confirmado',
-          cuerpo: `Cliente: ${pedido.usuario?.nombre} ${
-            pedido.usuario?.apellido
-          }\n
-              Mesa: ${pedido.usuario?.mesa}
-              Importe: ${
-                pedido.subtotal - (pedido.subtotal * pedido.descuento) / 100
-              }`,
+          cuerpo: mensaje,
           tokenDispositivo: supervisor.token_push,
           data: { tipo: TipoNotificacion.MozoConfirmaPago },
         });

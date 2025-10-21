@@ -140,23 +140,24 @@ export class ListaEsperaComponent implements OnInit {
       this.clienteSeleccionado.usuario_id,
       mesa.numero
     );
-    this.mostrarSpinner = false;
 
     if (respuesta.listaError || respuesta.mesaError || respuesta.usuarioError) {
       this.ui.mostrarToast(
         'Ocurrió un error. No se pudo asignar la mesa',
         'error'
       );
+      this.mostrarSpinner = false;
       return;
     }
 
-    this.ui.mostrarToast('La mesa se asignó correctamente', 'exito');
-    this.cargarListaEspera();
-    this.cargarMesas();
+    await this.cargarListaEspera();
+    await this.cargarMesas();
+    this.mostrarSpinner = false;
     this.enviarNotificacion(
       this.clienteSeleccionado.usuario.token_push,
       mesa.numero
     );
+    this.ui.mostrarToast('La mesa se asignó correctamente', 'exito');
     this.cerrarModalMesas();
   }
 

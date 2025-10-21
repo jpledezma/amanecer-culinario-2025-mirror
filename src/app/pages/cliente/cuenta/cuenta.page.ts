@@ -157,7 +157,11 @@ export class CuentaPage implements OnInit {
       return;
     }
     this.mostrarSpinner = true;
-    const error = await this.db.actualizarPedidoPago(0, true);
+    const error = await this.db.actualizarPedidoPago(
+      this.pedido?.id || 0,
+      true,
+      this.propinaSeleccionada
+    );
     this.mostrarSpinner = false;
     if (error) {
       this.ui.mostrarToast(
