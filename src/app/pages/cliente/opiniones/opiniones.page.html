@@ -83,16 +83,41 @@
   <div *ngIf="vistaActual === 'resultados'">
 
     <!-- Selector de categoría a graficar -->
-    <ion-segment value="limpieza" (ionChange)="generarGraficos($any($event.detail.value))">
-      <ion-segment-button value="precio"><ion-label>Precio</ion-label></ion-segment-button>
-      <ion-segment-button value="atencion"><ion-label>Atención</ion-label></ion-segment-button>
-      <ion-segment-button value="limpieza"><ion-label>Limpieza</ion-label></ion-segment-button>
-      <ion-segment-button value="satisfaccion"><ion-label>Satisfacción</ion-label></ion-segment-button>
-      <ion-segment-button value="estrellas"><ion-label>Estrellas</ion-label></ion-segment-button>
-    </ion-segment>
+    <ion-segment 
+  value="limpieza" 
+  (ionChange)="generarGraficos($any($event.detail.value))"
+  class="segment-categorias"
+>
+
+  <ion-segment-button value="precio">
+    <span class="emoji">💸</span>
+    <span class="texto">Precio</span>
+  </ion-segment-button>
+
+  <ion-segment-button value="atencion">
+    <span class="emoji">🧑‍🍳</span>
+    <span class="texto">Atención</span>
+  </ion-segment-button>
+
+  <ion-segment-button value="limpieza">
+    <span class="emoji">🧽</span>
+    <span class="texto">Limpieza</span>
+  </ion-segment-button>
+
+  <ion-segment-button value="satisfaccion">
+    <span class="emoji">😄</span>
+    <span class="texto">Satisfacción</span>
+  </ion-segment-button>
+
+  <ion-segment-button value="estrellas">
+    <span class="emoji">⭐</span>
+    <span class="texto">Estrellas</span>
+  </ion-segment-button>
+
+</ion-segment>
 
     <!-- Selector del tipo de gráfico -->
-    <ion-segment value="bar" (ionChange)="cambiarTipo($any($event.detail.value))" class="tipoGrafico">
+    <ion-segment class="scroll-segment tipo-grafico" value="bar" (ionChange)="cambiarTipo($any($event.detail.value))" class="tipoGrafico">
       <ion-segment-button value="pie">TORTA</ion-segment-button>
       <ion-segment-button value="bar">BARRA</ion-segment-button>
       <ion-segment-button value="line">LINEAL</ion-segment-button>
