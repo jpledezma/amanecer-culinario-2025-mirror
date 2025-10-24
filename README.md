@@ -214,3 +214,65 @@ Puntos 9A,11,12,15,20,21
 20. (Listo para enviar 🎞️) El cliente accede a las encuesetas >> Asignado a Diego
 21. (Listo para enviar 🎞️) El cliente solicita la cuenta >> Asignado a Diego
 22. (En proceso ⏳) El mozo confirma el pago y se libera la mesa >> Asignado a Aaron
+
+
+
+## Semana 8 :
+
+Lopez Hoays Aaron
+Puntos 27,28,29
+24-10-2025
+30-10-2025
+
+---
+
+Ledezma Juan Pablo
+Puntos 31,23,22
+24-10-2025
+30-10-2025
+
+---
+
+Di Nallo Diego Tomas
+Puntos 24,25,26
+24-10-2025
+30-10-2025
+
+
+
+
+## Estado al 24/10
+
+1. (Corregido ✅) Agregar un empleado >> Diego 
+2. (Corregido ✅) Agregar un nuevo plato >> Juan
+3. (Corregido ✅) Agregar una nueva bebida >> Juan
+4. (Listo para enviar 🎞️) Agregar una mesa >> Aaron
+5. (Corregido ✅) Crear un cliente >> Juan , Aaron y Diego
+6. (Corregido ✅) Ver clientes pendientes de aprobacion >> Juan
+7. (Corregido ✅) Rechazar un cliente >> Juan
+8. (Corregido ✅) Aprobar un cliente  >> Juan
+9. (Corregido ✅) Ingresar como cliente anonimo  >> Diego
+   9A. (Enviado para revision 🚧) Ingreso del cliente registrado/anonimo al local >> Asignado a Diego
+10. (Enviado para revision 🚧) El maitre asigna una mesa al cliente >> Asignado a Aaron
+11. (Enviado para revision 🚧 ) El cliente carga el qr de la mesa y ve el menú >> Asignado a Diego
+12. (Enviado para revision 🚧) El cliente hace el pedido >> Asignado a Diego
+13. (Listo para enviar 🎞️) El mozo rechaza el pedido, el cliente lo modifica >> Asignado a Aaron
+14. (Listo para enviar 🎞️) El mozo confirma el pedido y se envia a la sección correspondiente >> Asignado a Aaron
+15. (Listo para enviar 🎞️) El cliente accede a los juegos en busca de descuentos >> Asignado a Diego
+16. (Listo para enviar 🎞️) La cocina recibe el pedido >> Juan
+17. (Listo para enviar 🎞️) El bar recibe el pedido >> Juan
+18. (Listo para enviar 🎞️) La cocina y bar avisan cuando estén listos los pedidos >> Juan
+19. (Listo para enviar 🎞️) El mozo entrega el pedido >> Asignado a Aaron
+20. (Listo para enviar 🎞️) El cliente accede a las encuesetas >> Asignado a Diego
+21. (Listo para enviar 🎞️) El cliente solicita la cuenta >> Asignado a Diego
+22. (Listo para enviar 🎞️) El mozo confirma el pago y se libera la mesa >> Asignado a Aaron
+    22Extra (En proceso ⏳) Elaboracion de factura. >> Asignado a Juan
+23. (En proceso ⏳) Inicio de sesion mediante redes sociales >> Asignado a Juan
+24. (En proceso ⏳) Hacer dos reservas mediante un cliente registrado >> Asignado a Diego
+25. (En proceso ⏳) Confirmacion o rechazo de reservas >> Asignado a Diego
+26. (En proceso ⏳) Asigancion exclusiva de mesa y periodo de 45 min >> Asignado a Diego
+27. (En proceso ⏳) Realizar un pedido por delivery >> Asignado a Aaron
+28. (En proceso ⏳) Confirmar o rechazar el pedido por delivery >> Asignado a Aaron
+29. (En proceso ⏳) El delivery confirma la recepcion del pedido >> Asignado a Aaron
+30. (Para hacer 📝) El delivery entrega el pedido
+31. (En proceso ⏳) Adaptación del menú para que: (acelerómetro y giroscopio) >> Asignado a Juan
