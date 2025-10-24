@@ -2,25 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ChartData, ChartType, ChartOptions } from 'chart.js';
+import { NgChartsModule } from 'ng2-charts';
 import { DbService } from 'src/app/services/db';
 import { Opinion } from 'src/app/interfaces/opinion';
 import { AgregarOpinionComponent } from 'src/app/components/forms/agregar-opinion/agregar-opinion.component';
 import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonButton,
-  IonModal,
-  IonIcon,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardSubtitle,
-  IonCardContent,
-} from '@ionic/angular/standalone';
+
+import { IonicModule } from '@ionic/angular';
 
 @Component({
   selector: 'app-opiniones',
@@ -30,14 +20,9 @@ import {
   imports: [
     CommonModule,
     FormsModule,
-    IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-    IonButton,
-    IonModal,
-    IonIcon,
     AgregarOpinionComponent,
+    IonicModule,
+    NgChartsModule,
   ],
 })
 export class OpinionesPage implements OnInit {
@@ -48,15 +33,37 @@ export class OpinionesPage implements OnInit {
 
   opiniones: Opinion[] = [];
   mostrarFormOpinion = false;
+  categorias = ['Excelente', 'Muy Bueno', 'Bueno', 'Regular', 'Malo'];
+  valores = [0, 0, 0, 0, 0];
+  valoresPrecio = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  valoresAtencion = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  valoresSatisfaccion = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  valoresLimpieza = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+  tipoGrafico: ChartType = 'bar';
+
+  pieChartData!: ChartData<'pie'>;
+  barChartData!: ChartData<'bar'>;
+  lineChartData!: ChartData<'line'>;
 
   paginaActual = 1;
   itemsPorPagina = 3;
 
   apto_agregar_opinion = false;
+  vistaActual: any;
+  conteos = {
+    precio: Array(10).fill(0),
+    atencion: Array(10).fill(0),
+    limpieza: Array(10).fill(0),
+    satisfaccion: Array(10).fill(0),
+  };
 
   async ngOnInit() {
+    this.vistaActual = 'opiniones';
     await this.recargarOpiniones();
     await this.verificarPermisoOpinion();
+    await this.cargarOpiniones();
+    this.generarGraficos('limpieza');
   }
 
   async verificarPermisoOpinion() {
@@ -123,5 +130,187 @@ export class OpinionesPage implements OnInit {
       satisfaccion: 'Satisfacción general',
     };
     return mapa[key] || key;
+  }
+
+  //opiniones: any[] = [];
+
+  get chartOptions(): ChartOptions {
+    const opcionesBase: ChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: '#ccc',
+            font: { size: 12 },
+          },
+        },
+      },
+    };
+
+    if (this.tipoGrafico === 'bar' || this.tipoGrafico === 'line') {
+      return {
+        ...opcionesBase,
+        scales: {
+          x: {
+            ticks: {
+              color: '#ccc',
+              font: { size: 11 },
+              maxRotation: 0,
+              minRotation: 0,
+            },
+            grid: {
+              color: 'rgba(255,255,255,0.1)',
+            },
+          },
+          y: {
+            ticks: {
+              color: '#ccc',
+              font: { size: 11 },
+              precision: 0,
+            },
+            grid: {
+              color: 'rgba(255,255,255,0.1)',
+            },
+          },
+        },
+      };
+    }
+
+    // Grafico de torta
+    if (this.tipoGrafico === 'pie') {
+      return {
+        ...opcionesBase,
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              color: '#ccc',
+              boxWidth: 12,
+            },
+          },
+        },
+      };
+    }
+
+    return opcionesBase;
+  }
+
+  constructor() {}
+
+  async cargarOpiniones() {
+    try {
+      const opiniones = await this.db.obtenerOpiniones();
+      console.log('Distribución de opiniones antes de :', opiniones);
+      this.opiniones = opiniones ?? [];
+      this.conteos = {
+        precio: Array(10).fill(0),
+        atencion: Array(10).fill(0),
+        limpieza: Array(10).fill(0),
+        satisfaccion: Array(10).fill(0),
+      };
+
+      this.opiniones.forEach((op) => {
+        const estrellas = Number(op.estrellas);
+        const punt = op.puntuaciones ?? {};
+        const precio = Number(punt['precio'] ?? 0);
+        const atencion = Number(punt['atencion'] ?? 0);
+        const limpieza = Number(punt['limpieza'] ?? 0);
+        const satisfaccion = Number(punt['satisfaccion'] ?? 0);
+        if (precio >= 1 && precio <= 10) this.conteos.precio[precio]++;
+        if (atencion >= 1 && atencion <= 10) this.conteos.atencion[atencion]++;
+        if (limpieza >= 1 && limpieza <= 10) this.conteos.limpieza[limpieza]++;
+        if (satisfaccion >= 1 && satisfaccion <= 10)
+          this.conteos.satisfaccion[satisfaccion]++;
+
+        if (estrellas >= 1 && estrellas <= 5) {
+          this.valores[5 - estrellas]++;
+        }
+        console.log(this.conteos.precio);
+      });
+
+      console.log('Distribución de opiniones:', this.valores);
+    } catch (error) {
+      console.error('Error al cargar opiniones:', error);
+    }
+  }
+
+  generarGraficos(
+    tipo: 'precio' | 'atencion' | 'limpieza' | 'satisfaccion' | 'estrellas'
+  ) {
+    const coloresBase = [
+      '#c0392b',
+      '#7f8c8d',
+      '#d35400',
+      '#1abc9c',
+      '#9b59b6',
+      '#e74c3c',
+      '#e67e22',
+      '#3498db',
+      '#f1c40f',
+      '#2ecc71',
+    ];
+    let datos: number[] = [];
+    let colores = [...coloresBase];
+    if (tipo === 'estrellas') {
+      this.categorias = ['Excelente', 'Muy Bueno', 'Bueno', 'Regular', 'Malo'];
+      colores = ['#2ecc71', '#f1c40f', '#3498db', '#e67e22', '#e74c3c'];
+      datos = this.valores;
+    } else {
+      this.categorias = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+      datos = this.conteos[tipo];
+    }
+
+    this.pieChartData = {
+      labels: this.categorias,
+      datasets: [
+        {
+          data: [...datos],
+          backgroundColor: colores,
+        },
+      ],
+    };
+
+    this.barChartData = {
+      labels: this.categorias,
+      datasets: [
+        {
+          label: 'Satisfacción del Cliente',
+          data: [...datos],
+          backgroundColor: colores,
+        },
+      ],
+    };
+
+    this.lineChartData = {
+      labels: this.categorias,
+      datasets: [
+        {
+          label: 'Evolución de Opiniones',
+          data: [...datos],
+          borderColor: '#ff7f11',
+          fill: false,
+          tension: 0.3,
+        },
+      ],
+    };
+  }
+
+  get chartData(): ChartData {
+    switch (this.tipoGrafico) {
+      case 'pie':
+        return this.pieChartData;
+      case 'bar':
+        return this.barChartData;
+      case 'line':
+        return this.lineChartData;
+      default:
+        return this.barChartData;
+    }
+  }
+
+  cambiarTipo(tipo: ChartType | undefined) {
+    if (!tipo) return;
+    this.tipoGrafico = tipo;
   }
 }
