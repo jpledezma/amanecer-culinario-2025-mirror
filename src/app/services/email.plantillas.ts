@@ -1,3 +1,49 @@
+function crearPlantillaFactura(
+  nombre: string,
+  urlFactura: string,
+  total: number
+) {
+  const fechaActual = new Date();
+  const añoActual = fechaActual.getFullYear();
+  const fecha = `${fechaActual.getDate()}/${
+    fechaActual.getMonth() + 1
+  }/${añoActual}`;
+  const hora = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
+
+  return `
+  <div style="max-width:600px;margin:0 auto;padding:20px;background:#fdf5c4;
+  border:1px solid #e5e7eb;border-radius:8px;
+  font-family:Arial,Helvetica,sans-serif;color:#424242;">
+    <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo" 
+    style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
+
+    <h2 style="margin:0 0 12px 0;font-size:20px;color:#613605; text-align: center;">
+      Pago confirmado
+    </h2>
+
+    <p style="margin:0 0 16px 0;line-height:1.5;">
+    Hola <strong>${nombre}</strong>,<br>
+    Hemos confirmado un pago de $${total} el día ${fecha}, a las ${hora} hs.
+    </p>  
+
+    <a style="margin:0 0 16px 0;line-height:1.5;font-size:18px" href="${urlFactura}">
+    Puedes ver la factura accediendo a este enlace.
+    </a>
+
+    <br>
+  
+    <p style="margin:0 0 16px 0;line-height:1.5;">
+      Si crees que se trata de un error, 
+      responde a este correo o contacta con la administración del restaurante.
+    </p>
+
+    <p style="margin:20px 0 0 0;font-size:12px;color:#9e4816;">
+      © ${añoActual} Amanecer Culinario. Todos los derechos reservados.
+    </p>
+  </div>
+  `;
+}
+
 function crearPlantillaAprobado(nombre: string) {
   const añoActual = new Date().getFullYear();
   return `
@@ -59,4 +105,8 @@ function crearPlantillaRechazado(nombre: string) {
   `;
 }
 
-export { crearPlantillaAprobado, crearPlantillaRechazado };
+export {
+  crearPlantillaAprobado,
+  crearPlantillaRechazado,
+  crearPlantillaFactura,
+};

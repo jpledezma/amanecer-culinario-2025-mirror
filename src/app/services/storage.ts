@@ -30,4 +30,21 @@ export class StorageService {
 
     return { error: error, url: url?.data.publicUrl };
   }
+
+  async guardarPDF(
+    pdf: Blob,
+    nombre: string,
+    bucket: string
+  ): Promise<{ error?: any; url?: string }> {
+    const { data, error } = await this.supabase.storage
+      .from(bucket)
+      .upload(nombre, pdf, { contentType: 'application/pdf' });
+
+    let url;
+    if (data) {
+      url = this.supabase.storage.from(bucket).getPublicUrl(data.path);
+    }
+
+    return { error: error, url: url?.data.publicUrl };
+  }
 }
