@@ -25,8 +25,13 @@
           <p>Las credenciales ingresadas son incorrectas</p>
         </ion-text>
         }
-        <ion-button (click)="login()" [disabled]="!form.valid" expand="block" fill="solid" shape="round">
+        <ion-button (click)="login()" [disabled]="!form.valid" expand="block" fill="solid" shape="round"
+          class="btn-login">
           Iniciar sesión
+        </ion-button>
+        <ion-button (click)="loginGoogle()" expand="block" fill="solid" shape="round" class="btn-login google">
+          <span class="img-google"></span>
+          Continuar con Google
         </ion-button>
         <a class="link" routerLink="/registro">¿No tienes cuenta? ¡Regístrate!</a>
       </form>

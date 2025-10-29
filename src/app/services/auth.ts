@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { createClient, Session, SupabaseClient } from '@supabase/supabase-js';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 import { Router } from '@angular/router';
 import { Usuario } from '../interfaces/usuario';
 
@@ -170,12 +171,45 @@ export class AuthService {
     return { data, error };
   }
 
+  async iniciarSesionGoogle(): Promise<boolean> {
+    let email: string | null = null;
+    try {
+      const res = await SocialLogin.login({ provider: 'google', options: {} });
+      if (res.result.responseType === 'online') {
+        email = res.result.profile.email;
+      }
+    } catch (_) {}
+
+    if (email === null) {
+      return false;
+    }
+
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('*')
+      .eq('email', email);
+
+    if (error || !data || data.length === 0) {
+      return false;
+    }
+
+    const usuario = data[0];
+
+    this.userDB.set(usuario);
+    localStorage.setItem('usuario_anonimo', JSON.stringify(usuario));
+
+    return true;
+  }
+
   async cerrarSesion() {
     await this.removerTokenPush();
     await this.supabase.auth.signOut();
     localStorage.removeItem('usuario_anonimo');
     this.userDB.set(null);
     this.router.navigateByUrl('/');
+    try {
+      SocialLogin.logout({ provider: 'google' });
+    } catch (_) {}
   }
 
   async registrarTokenPush(tokenPush: string | null) {
