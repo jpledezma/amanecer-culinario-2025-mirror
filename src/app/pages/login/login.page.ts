@@ -161,6 +161,20 @@ export class LoginPage {
     this.form.reset();
   }
 
+  async loginGoogle() {
+    this.mostrarSpinner = true;
+    const exito = await this.authService.iniciarSesionGoogle();
+    this.mostrarSpinner = false;
+    if (!exito) {
+      this.uiService.mostrarToast('No se pudo encontrar el usuario', 'error');
+      return;
+    }
+
+    this.authService.registrarTokenPush(this.pushNotifications.token);
+    this.router.navigateByUrl('/');
+    this.form.reset();
+  }
+
   cargarInicioRapido() {
     if (this.rolSeleccionado === null) return;
     const datos = this.accesosRapidos[this.rolSeleccionado];

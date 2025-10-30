@@ -3,9 +3,11 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   crearPlantillaAprobado,
+  crearPlantillaFactura,
   crearPlantillaRechazado,
 } from './email.plantillas';
 import { Cliente } from '../interfaces/cliente';
+import { Usuario } from '../interfaces/usuario';
 
 @Injectable({
   providedIn: 'root',
@@ -43,6 +45,34 @@ export class EmailService {
     );
     const peticion = this.http.post(this.url, {
       sujeto: 'Cliente Amanecer Culinario',
+      cuerpo: mensaje,
+      destino: cliente.email,
+    });
+
+    try {
+      const respuesta: any = await firstValueFrom(peticion);
+      if (respuesta.status === 'OK') {
+        return { error: false };
+      }
+
+      return { error: true };
+    } catch (err) {
+      return { error: true };
+    }
+  }
+
+  async enviarEmailFactura(
+    cliente: Usuario,
+    urlFactura: string,
+    total: number
+  ) {
+    const mensaje = crearPlantillaFactura(
+      `${cliente.nombre} ${cliente.apellido}`,
+      urlFactura,
+      total
+    );
+    const peticion = this.http.post(this.url, {
+      sujeto: 'Factura del pedido',
       cuerpo: mensaje,
       destino: cliente.email,
     });

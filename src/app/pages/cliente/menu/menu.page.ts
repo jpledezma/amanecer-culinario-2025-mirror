@@ -1,4 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -32,6 +39,7 @@ import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { Router } from '@angular/router';
 import { Pedido } from 'src/app/interfaces/pedido';
 import { ClienteStateService } from 'src/app/services/cliente-state';
+import { Motion } from '@capacitor/motion';
 
 interface Producto {
   id: number;
@@ -66,7 +74,7 @@ interface Producto {
     SpinnerComponent,
   ],
 })
-export class MenuPage implements OnInit {
+export class MenuPage implements OnInit, OnDestroy {
   private db = inject(DbService);
   private auth = inject(AuthService);
   private ui = inject(UiService);
@@ -76,6 +84,16 @@ export class MenuPage implements OnInit {
 
   mostrarSpinner = false;
   pedidoMostrado = false;
+  detectarMovimiento = {
+    horizontal: true,
+    vertical: true,
+    cortoDerecha: true,
+    cortoIzquierda: true,
+  };
+  timeouts: {
+    izquierda?: NodeJS.Timeout;
+    derecha?: NodeJS.Timeout;
+  } = {};
 
   platos: Plato[] = [];
   bebidas: Bebida[] = [];
@@ -100,11 +118,115 @@ export class MenuPage implements OnInit {
     this.platos = await this.db.obtenerPlatos();
     this.bebidas = await this.db.obtenerBebidas();
     await this.comprobarPedidoExistente();
+    this.agregarListenerMovimientos();
     this.mostrarSpinner = false;
+  }
+
+  ngOnDestroy() {
+    Motion.removeAllListeners();
   }
 
   mostrarPedido(mostrar: boolean) {
     this.pedidoMostrado = mostrar;
+  }
+
+  cambiarFoto(direccion: 'derecha' | 'izquierda') {
+    const contenedoresFotos = document.querySelectorAll('.carrousel');
+    contenedoresFotos.forEach((contenedor) => {
+      const scrollActual = contenedor.scrollLeft;
+      const anchoImagen = contenedor.clientWidth;
+      const desplazamiento =
+        direccion === 'derecha' ? anchoImagen : -anchoImagen;
+
+      contenedor.scroll({
+        left: scrollActual + desplazamiento,
+        behavior: 'smooth',
+      });
+    });
+  }
+
+  cambiarProducto(direccion: 'arriba' | 'abajo' | 'inicio') {
+    const contenedoresProductos = document.querySelectorAll('.productos');
+    // Lo pordía separar para cada uno, pero meh...
+    contenedoresProductos.forEach((contenedor) => {
+      const scrollActual = contenedor.scrollTop;
+      const alturaCard = contenedor.clientHeight;
+      let posicion;
+      if (direccion === 'arriba') {
+        posicion = scrollActual - alturaCard;
+      } else if (direccion === 'abajo') {
+        posicion = scrollActual + alturaCard;
+      } else {
+        posicion = 0;
+      }
+
+      contenedor.scroll({
+        top: posicion,
+        behavior: 'smooth',
+      });
+    });
+  }
+
+  agregarListenerMovimientos() {
+    Motion.addListener('orientation', (event) => {
+      // Vertical
+      if (event.beta > -5 && event.beta < 5) {
+        this.detectarMovimiento.vertical = true;
+      }
+
+      if (event.beta > 30 && this.detectarMovimiento.vertical) {
+        this.cambiarProducto('abajo');
+        this.detectarMovimiento.vertical = false;
+      }
+
+      if (event.beta < -30 && this.detectarMovimiento.vertical) {
+        this.cambiarProducto('arriba');
+        this.detectarMovimiento.vertical = false;
+      }
+
+      // Horizontal
+      if (event.gamma > -5 && event.gamma < 5) {
+        this.detectarMovimiento.horizontal = true;
+      }
+
+      if (event.gamma > 30 && this.detectarMovimiento.horizontal) {
+        this.cambiarFoto('derecha');
+        this.detectarMovimiento.horizontal = false;
+      }
+
+      if (event.gamma < -30 && this.detectarMovimiento.horizontal) {
+        this.cambiarFoto('izquierda');
+        this.detectarMovimiento.horizontal = false;
+      }
+
+      if (event.gamma < -15 && this.detectarMovimiento.cortoIzquierda) {
+        this.timeouts.izquierda = setTimeout(() => {
+          this.detectarMovimiento.cortoIzquierda = true;
+          this.detectarMovimiento.cortoDerecha = true;
+        }, 500);
+        this.detectarMovimiento.cortoIzquierda = false;
+        if (
+          !this.detectarMovimiento.cortoDerecha &&
+          !this.detectarMovimiento.cortoIzquierda
+        ) {
+          this.cambiarProducto('inicio');
+        }
+      }
+
+      if (event.gamma > 15 && this.detectarMovimiento.cortoDerecha) {
+        this.timeouts.izquierda = setTimeout(() => {
+          this.detectarMovimiento.cortoDerecha = true;
+          this.detectarMovimiento.cortoIzquierda = true;
+        }, 500);
+        this.detectarMovimiento.cortoDerecha = false;
+        if (
+          !this.detectarMovimiento.cortoDerecha &&
+          !this.detectarMovimiento.cortoIzquierda
+        ) {
+          this.cambiarProducto('inicio');
+        }
+      }
+    });
   }
 
   aumentarCantidad() {

@@ -3,6 +3,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashComponent } from './components/splash/splash.component';
 import { PushNotificationsService } from './services/push-notifications';
+import { SocialLogin } from '@capgo/capacitor-social-login';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,12 @@ export class AppComponent {
 
   constructor() {
     this.configureStatusBar();
+    SocialLogin.initialize({
+      google: {
+        webClientId:
+          '35861135285-6ii4h19md4l0nd21qahtuc5qurvvqli5.apps.googleusercontent.com',
+      },
+    });
     setTimeout(() => {
       this.showSplashComponent = false;
       this.pushNotificationService.registrarNotificaciones();

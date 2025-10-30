@@ -31,6 +31,10 @@ import { UiService } from 'src/app/services/ui';
 import { Pedido } from 'src/app/interfaces/pedido';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
+import { EmailService } from 'src/app/services/email';
+import { crearFacturaPDF } from 'src/app/utils/factura';
+import { StorageService } from 'src/app/services/storage';
+import { DatosFactura } from 'src/app/interfaces/datos-factura';
 
 @Component({
   selector: 'app-pedidos',
@@ -66,6 +70,8 @@ export class PedidosMozoPage implements OnInit {
   dbService = inject(DbService);
   pushNotifications = inject(PushNotificationsService);
   router = inject(Router);
+  emailService = inject(EmailService);
+  storageService = inject(StorageService);
 
   mostrarSpinner = false;
 
@@ -199,6 +205,15 @@ export class PedidosMozoPage implements OnInit {
     }
 
     this.mostrarSpinner = true;
+
+    const { url, error: errorFactura } = await this.generarFactura(pedido);
+
+    if (errorFactura || !url) {
+      this.uiService.mostrarToast('No se pudo generar la factura.', 'error');
+      this.mostrarSpinner = false;
+      return;
+    }
+
     const { errorUsuario, errorMesa, errorPedido } =
       await this.dbService.confirmarPagoMozo(pedido);
 
@@ -211,7 +226,17 @@ export class PedidosMozoPage implements OnInit {
       return;
     }
 
-    this.enviarNotificacionesSupervisores(pedido);
+    const total =
+      pedido.subtotal +
+      (pedido.propina * pedido.subtotal) / 100 -
+      (pedido.descuento * pedido.subtotal) / 100;
+
+    if (pedido.usuario?.email) {
+      this.emailService.enviarEmailFactura(pedido.usuario, url, total);
+    }
+
+    this.enviarNotificacionCliente(pedido, url);
+    this.enviarNotificacionesSupervisores(pedido, total);
     this.uiService.mostrarToast('Se aprobó el pago', 'exito');
     await this.traerPedidos();
     this.mostrarSpinner = false;
@@ -224,16 +249,11 @@ export class PedidosMozoPage implements OnInit {
     return Math.trunc(diferencia_ms / 1000 / 60);
   }
 
-  async enviarNotificacionesSupervisores(pedido: Pedido) {
+  async enviarNotificacionesSupervisores(pedido: Pedido, total: number) {
     const { data, error } = await this.dbService.buscarTokensSupervisores();
     if (error || !data) {
       return;
     }
-
-    const total =
-      pedido.subtotal -
-      (pedido.subtotal * pedido.descuento) / 100 +
-      (pedido.subtotal * pedido.propina) / 100;
 
     let mensaje = `Cliente: ${pedido.usuario?.nombre} ${pedido.usuario?.apellido}\n`;
     mensaje += `Mesa: ${pedido.usuario?.mesa}\n`;
@@ -289,5 +309,79 @@ export class PedidosMozoPage implements OnInit {
         });
       }
     }
+  }
+
+  async enviarNotificacionCliente(pedido: Pedido, urlFactura: string) {
+    const tokenDispositivo = pedido.usuario?.token_push;
+    if (!tokenDispositivo) {
+      return;
+    }
+
+    const titulo = 'Pago confirmado';
+    const data: any = { tipo: TipoNotificacion.MozoConfirmaPago };
+    let cuerpo: string;
+    if (pedido.usuario?.perfil === 'cliente_anonimo') {
+      data.url = urlFactura;
+      cuerpo = 'Toca esta notificación para ver la factura de tu pedido';
+    } else {
+      cuerpo = 'Te enviamos un correo electrónico con la factura de tu pedido';
+    }
+
+    const notificacion = { titulo, cuerpo, data, tokenDispositivo };
+    this.pushNotifications.enviarNotificacion(notificacion);
+  }
+
+  async generarFactura(pedido: Pedido) {
+    const datos = await this.filtrarDatosPedido(pedido);
+    const pdf = await crearFacturaPDF(datos);
+
+    const { error, url } = await this.storageService.guardarPDF(
+      pdf,
+      `factura_pedido-${pedido.id}.pdf`,
+      'facturas'
+    );
+
+    return { error, url };
+  }
+
+  async filtrarDatosPedido(pedido: Pedido): Promise<DatosFactura> {
+    const bebidas = await this.dbService.obtenerBebidas();
+    const platos = await this.dbService.obtenerPlatos();
+
+    const platosPedido = pedido.productos.cocina.map((plato) => {
+      const precio = platos.find((p) => p.id === plato.id)?.precio;
+      return {
+        nombre: plato.nombre,
+        cantidad: plato.cantidad,
+        precio: precio || 0,
+      };
+    });
+    const bebidasPedido = pedido.productos.bar.map((bebida) => {
+      const precio = bebidas.find((b) => b.id === bebida.id)?.precio;
+      return {
+        nombre: bebida.nombre,
+        cantidad: bebida.cantidad,
+        precio: precio || 0,
+      };
+    });
+
+    const idPedido = pedido.id;
+    const descuento = (pedido.subtotal * pedido.descuento) / 100;
+    const propina = (pedido.subtotal * pedido.propina) / 100;
+    const total = pedido.subtotal + propina - descuento;
+    const productos = bebidasPedido.concat(platosPedido);
+    const cliente = {
+      nombre: `${pedido.usuario?.nombre} ${pedido.usuario?.apellido}`,
+      dni: pedido.usuario?.dni,
+    };
+
+    return {
+      idPedido,
+      descuento,
+      propina,
+      total,
+      productos,
+      cliente,
+    };
   }
 }

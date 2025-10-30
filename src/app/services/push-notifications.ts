@@ -16,6 +16,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
 import { TipoNotificacion } from '../enums/tipo-notificacion';
+import { Browser } from '@capacitor/browser';
 
 @Injectable({
   providedIn: 'root',
@@ -93,7 +94,10 @@ export class PushNotificationsService {
     PushNotifications.addListener(
       'pushNotificationActionPerformed',
       (accion: ActionPerformedPush) => {
-        this.manejarToqueNotificaciones(accion.notification.data.tipo);
+        this.manejarToqueNotificaciones(
+          accion.notification.data.tipo,
+          accion.notification.data.url
+        );
       }
     );
 
@@ -101,12 +105,15 @@ export class PushNotificationsService {
     LocalNotifications.addListener(
       'localNotificationActionPerformed',
       (accion: ActionPerformedLocal) => {
-        this.manejarToqueNotificaciones(accion.notification.extra.data.tipo);
+        this.manejarToqueNotificaciones(
+          accion.notification.extra.data.tipo,
+          accion.notification.extra.data.url
+        );
       }
     );
   }
 
-  manejarToqueNotificaciones(tipo: TipoNotificacion) {
+  manejarToqueNotificaciones(tipo: TipoNotificacion, url?: string) {
     const perfil = computed(() => this.authService.userDB()?.perfil);
 
     switch (tipo) {
@@ -133,15 +140,15 @@ export class PushNotificationsService {
         // Nada que hacer
         break;
       case TipoNotificacion.MozoConfirmaPedido:
-        if (this.authService.userDB()?.perfil === 'cocinero') {
+        if (perfil() === 'cocinero') {
           this.router.navigateByUrl('/cocinero/pedidos');
-        } else if (this.authService.userDB()?.perfil === 'bartender') {
+        } else if (perfil() === 'bartender') {
           this.router.navigateByUrl('/bartender/pedidos');
         }
         // recargar cliente
         break;
       case TipoNotificacion.PedidoCompleto:
-        if (this.authService.userDB()?.perfil === 'mozo') {
+        if (perfil() === 'mozo') {
           this.router.navigateByUrl('/mozo/pedidos');
         }
         break;
@@ -149,7 +156,9 @@ export class PushNotificationsService {
         //
         break;
       case TipoNotificacion.MozoConfirmaPago:
-        //
+        if (perfil() === 'cliente_anonimo' && url) {
+          Browser.open({ url: url });
+        }
         break;
     }
   }
