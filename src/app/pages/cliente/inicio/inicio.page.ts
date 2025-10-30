@@ -65,6 +65,7 @@ export class InicioClientePage implements OnInit {
   pushNotifications = inject(PushNotificationsService);
 
   mostrarSpinner = false;
+  verDelivery: boolean;
   botones: FlagsBotones;
   estadoCliente: EstadoCliente = 'inicio-sesion';
 
@@ -79,9 +80,17 @@ export class InicioClientePage implements OnInit {
       verJuegos: false,
       verCuenta: false,
     };
+    this.verDelivery = false;
 
     this.clienteState.getEstado().subscribe((estado) => {
       this.estadoCliente = estado;
+      if (
+        this.auth.userDB() != null &&
+        estado !== 'inicio-sesion' &&
+        estado !== 'lista-espera'
+      ) {
+        this.verDelivery = true;
+      }
       switch (estado) {
         case 'inicio-sesion':
           this.botones = {

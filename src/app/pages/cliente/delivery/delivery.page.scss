@@ -1,0 +1,109 @@
+.productos {
+  scroll-snap-type: y mandatory;
+  padding: 0 20px;
+  overflow-y: scroll;
+  height: 100%;
+}
+
+.card-producto {
+  scroll-snap-align: center;
+  height: calc(100% - 2 * 30px);
+  margin: 50px 0;
+  background-image: linear-gradient(to bottom right, #101010, #1f1f1f);
+  box-shadow: var(--ion-color-primary) 0px 0px 10px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  * {
+    margin: 0;
+  }
+  .nombre-producto {
+    padding: 10px;
+  }
+  .descripcion-producto {
+    padding: 10px;
+    flex-grow: 1;
+  }
+  .precio-producto {
+    padding: 0 10px;
+    color: var(--ion-color-secondary);
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    span {
+      color: var(--ion-color-light);
+      font-weight: initial;
+    }
+  }
+}
+
+.descripcion-producto {
+  p {
+    text-align: justify;
+  }
+}
+
+.carrousel {
+  scroll-snap-type: x mandatory;
+  width: 100%;
+  aspect-ratio: 10 / 8;
+  display: flex;
+  overflow-x: scroll;
+}
+
+.carrousel .imagen-producto {
+  scroll-snap-align: center;
+  border-radius: 6px 6px 0 0;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.botones-card {
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .cantidad {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.controles-modal {
+  padding: 10px;
+  border-top: 1px solid #303030;
+  background-color: #141414;
+  display: flex;
+  justify-content: space-between;
+}
+
+.detalles-pedido {
+  ion-list-header,
+  .total ion-label {
+    font-size: 24px;
+  }
+}
+
+.eliminar {
+  font-size: 24px;
+}
+
+.total ion-button {
+  margin-top: 20px;
+}
+#map {
+  height: 300px;          /* o usa vh para que sea relativo a la pantalla */
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* Opcional: que Leaflet se muestre correctamente en Ionic */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+}

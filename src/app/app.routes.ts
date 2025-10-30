@@ -46,6 +46,13 @@ export const routes: Routes = [
             (m) => m.ClientesPage
           ),
       },
+      {
+        path: 'delvery',
+        loadComponent: () =>
+          import(
+            './pages/admin/administrar-delivery/administrar-delivery.page'
+          ).then((m) => m.AdministrarDeliveryPage),
+      },
     ],
   },
   {
@@ -151,6 +158,13 @@ export const routes: Routes = [
             './pages/cliente/ver-graficos-encuesta/ver-graficos-encuesta.component'
           ).then((m) => m.VerGraficosEncuestaComponent),
       },
+      {
+        path: 'delivery',
+        loadComponent: () =>
+          import('./pages/cliente/delivery/delivery.page').then(
+            (m) => m.DeliveryPage
+          ),
+      },
     ],
   },
   {
@@ -223,5 +237,34 @@ export const routes: Routes = [
           import('./pages/mozo/chat/chat.page').then((m) => m.ChatMozoPage),
       },
     ],
+  },
+  {
+    path: 'delivery',
+    loadComponent: () =>
+      import('./pages/delivery/delivery.page').then((m) => m.DeliveryPage),
+    children: [
+      { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+      {
+        path: 'inicio',
+        loadComponent: () =>
+          import('./pages/delivery/inicio/inicio.page').then(
+            (m) => m.InicioPage
+          ),
+      },
+    ],
+  },
+  {
+    path: 'delivery',
+    loadComponent: () =>
+      import('./pages/cliente/delivery/delivery.page').then(
+        (m) => m.DeliveryPage
+      ),
+  },
+  {
+    path: 'administrar-delivery',
+    loadComponent: () =>
+      import(
+        './pages/admin/administrar-delivery/administrar-delivery.page'
+      ).then((m) => m.AdministrarDeliveryPage),
   },
 ];

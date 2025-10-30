@@ -1,0 +1,61 @@
+ion-content {
+  --background: #0f0f0f;
+}
+
+/* Contenedor general */
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 12px;
+}
+
+/* Estilo común para los botones */
+.item-contenido {
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #ff7f32;
+  border-radius: 16px;
+  background-color: rgba(15, 15, 15, 0.7);
+  backdrop-filter: blur(3px);
+  text-align: left;
+  position: relative;
+  cursor: pointer;
+}
+
+.item-contenido h2 {
+  color: #ffffff;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0;
+  text-shadow: 0px 0px 4px #000;
+}
+
+/* Imagen derecha tipo icono para "perfil" */
+.ver-perfil::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+  //background-image: url('/assets/icon/perfil.png'); /* Cambialo por tu icono */
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+}
+
+/* Fondo oscuro de menú para "Pedidos" */
+.pedidos {
+  //background-image: url('https://i.ibb.co/f1z4SrM/menu-dark.jpg'); /* ejemplo */
+  background-size: cover;
+  background-position: center;
+}
+
+/* Fondo con cliente usando celular */
+.consultas {
+  //background-image: url('https://i.ibb.co/6Bzxr95/client-phone.jpg'); /* ejemplo */
+  background-size: cover;
+  background-position: center;
+}
