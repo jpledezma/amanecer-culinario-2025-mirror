@@ -14,26 +14,67 @@
   <ion-content>
     <div class="menu-buttons">
       <ion-menu-toggle>
-        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ver mi perfil</ion-button>
+        <ion-button
+          (click)="navegar('/')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Ver mi perfil</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="navegar('/')" expand="block" shape="round" fill="solid">Ir a inicio</ion-button>
+        <ion-button
+          (click)="navegar('/')"
+          expand="block"
+          shape="round"
+          fill="solid"
+          >Ir a inicio</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="navegar('admin/clientes')" expand="block" shape="round" fill="solid">
-          Ver clientes</ion-button>
+        <ion-button
+          (click)="navegar('admin/clientes')"
+          expand="block"
+          shape="round"
+          fill="solid"
+        >
+          Ver clientes</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="abrirFormEmpleado()" expand="block" shape="round" fill="solid">
-          Agregar un empleado</ion-button>
+        <ion-button
+          (click)="navegar('admin/reservas')"
+          expand="block"
+          shape="round"
+          fill="solid"
+        >
+          Ver reservas pendientes</ion-button
+        >
       </ion-menu-toggle>
 
       <ion-menu-toggle>
-        <ion-button (click)="cerrarSesion()" expand="block" shape="round" fill="outline" color="danger">Cerrar
-          sesión</ion-button>
+        <ion-button
+          (click)="abrirFormEmpleado()"
+          expand="block"
+          shape="round"
+          fill="solid"
+        >
+          Agregar un empleado</ion-button
+        >
+      </ion-menu-toggle>
+
+      <ion-menu-toggle>
+        <ion-button
+          (click)="cerrarSesion()"
+          expand="block"
+          shape="round"
+          fill="outline"
+          color="danger"
+          >Cerrar sesión</ion-button
+        >
       </ion-menu-toggle>
     </div>
   </ion-content>
@@ -56,11 +97,16 @@
 <!-- Formulario agregar empleado -->
 <ion-modal [isOpen]="this.comunicacionService.getFormEmpleadoAbierto()">
   <ng-template>
-
     <ion-header>
       <ion-toolbar>
         <ion-title>Agregar empleado</ion-title>
-        <ion-button (click)="cerrarFormEmpleado()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+        <ion-button
+          (click)="cerrarFormEmpleado()"
+          fill="clear"
+          color="danger"
+          slot="end"
+          >Cerrar</ion-button
+        >
       </ion-toolbar>
     </ion-header>
 
@@ -69,16 +115,20 @@
         <app-agregar-empleado></app-agregar-empleado>
       </div>
     </ion-content>
-
   </ng-template>
 </ion-modal>
 <ion-modal [isOpen]="this.comunicacionService.getFormMesa()">
   <ng-template>
-
     <ion-header>
       <ion-toolbar>
         <ion-title>Agregar Mesa</ion-title>
-        <ion-button (click)="cerrarForMesa()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+        <ion-button
+          (click)="cerrarForMesa()"
+          fill="clear"
+          color="danger"
+          slot="end"
+          >Cerrar</ion-button
+        >
       </ion-toolbar>
     </ion-header>
 
@@ -87,6 +137,5 @@
         <app-agregar-mesa></app-agregar-mesa>
       </div>
     </ion-content>
-
   </ng-template>
 </ion-modal>

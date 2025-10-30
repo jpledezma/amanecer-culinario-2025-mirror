@@ -10,11 +10,23 @@
       <h2>Mi perfil</h2>
     </button>
 
-    <button (click)="navegar('/admin/clientes')" class="item-contenido ver-clientes">
+    <button
+      (click)="navegar('/admin/clientes')"
+      class="item-contenido ver-clientes"
+    >
       <h2>Ver clientes pendientes</h2>
     </button>
+    <button
+      (click)="navegar('/admin/reservas')"
+      class="item-contenido ver-reservas"
+    >
+      <h2>Ver reservas pendientes</h2>
+    </button>
 
-    <button (click)="abrirFormEmpleado()" class="item-contenido agregar-empleado">
+    <button
+      (click)="abrirFormEmpleado()"
+      class="item-contenido agregar-empleado"
+    >
       <h2>Agregar un nuevo empleado</h2>
     </button>
     <button (click)="abrirFormMesa()" class="item-contenido agregar-mesa">

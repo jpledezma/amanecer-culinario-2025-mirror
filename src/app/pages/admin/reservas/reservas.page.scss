@@ -1,0 +1,147 @@
+h1 {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.vacio {
+  font-size: 18px;
+  color: var(--ion-color-secondary);
+}
+
+.reservas {
+  width: 100vw;
+  padding: 16px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.reserva {
+  padding: 10px;
+  width: 100%;
+  border: 1px solid var(--ion-color-secondary);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 16px;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  p {
+    margin: 0;
+    font-size: 18px;
+    margin-left: 2px;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+
+  ion-button {
+    margin-bottom: 6px;
+  }
+}
+
+.asignacion-mesa {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-height: 65vh;
+  overflow-y: auto;
+  background: var(--ion-background-color);
+  padding: 20px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.25);
+  animation: slideUp 0.3s ease-out;
+  z-index: 999;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.asignacion-mesa h2 {
+  text-align: center;
+  margin-bottom: 14px;
+  font-weight: bold;
+  color: var(--ion-color-primary);
+}
+
+.mesa-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.mesa-item {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 1px solid rgba(0,0,0,0.05);
+
+  transition: 0.2s;
+}
+
+.mesa-item:hover {
+  transform: scale(1.02);
+}
+
+.mesa-item p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.mesa-item.selected {
+  background: var(--ion-color-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+
+.accionesAsignacion {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 10px;
+}
+
+.accionesAsignacion ion-button {
+  flex: 1;
+  --border-radius: 12px;
+}
+
+ion-item.selected {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --color: white;
+  border-radius: 12px;
+  transition: 0.25s;
+  transform: scale(1.03);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+
+
+

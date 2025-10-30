@@ -50,10 +50,10 @@
 }
 
 .ingreso-previo {
-  height: 100%;
+  /* height: 100%; <--- ELIMINADO PARA PERMITIR EL FLUJO NORMAL */
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: center; /* Centra horizontalmente los elementos hijos */
   gap: 20px;
 }
 
@@ -84,3 +84,35 @@
     background-color: #c2700544;
   }
 }
+
+/* * ESTILOS DEL BOTÓN DE RESERVAS:
+* - Se agregó `margin: 0 auto;` para centrado adicional.
+* - Se quitó el `margin-top` grande para colocarlo justo debajo del QR.
+*/
+#boton-reservas {
+  --background: transparent;
+  --border-radius: 15px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --padding-top: 15px;
+  --padding-bottom: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 250px;
+  
+  
+  margin: 15px auto 0 auto; 
+  display: block;
+  width: 80%;
+  max-width: 350px;
+  
+  
+  color: var(--ion-color-warning);
+  border: 2px solid var(--ion-color-danger);
+  background-color: rgba(30, 30, 30, 0.8);
+  box-shadow: none;
+}
+
+

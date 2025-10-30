@@ -16,6 +16,7 @@ import {
   IonIcon,
   IonRefresher,
   IonRefresherContent,
+  IonButton,
 } from '@ionic/angular/standalone';
 import { RefresherCustomEvent } from '@ionic/core';
 import { addIcons } from 'ionicons';
@@ -43,6 +44,7 @@ interface FlagsBotones {
   styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
   imports: [
+    IonButton,
     IonRefresherContent,
     IonRefresher,
     IonContent,
@@ -63,6 +65,8 @@ export class InicioClientePage implements OnInit {
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
   pushNotifications = inject(PushNotificationsService);
+  perfilActual = {};
+  puedeReservar = false;
 
   mostrarSpinner = false;
   botones: FlagsBotones;
@@ -195,6 +199,7 @@ export class InicioClientePage implements OnInit {
   }
 
   async ngOnInit() {
+    await this.validarPoderReservar();
     this.mostrarSpinner = true;
     await this.comprobarEstado();
     this.mostrarSpinner = false;
@@ -479,5 +484,10 @@ export class InicioClientePage implements OnInit {
       } se sumó a la lista de espera`,
       data: { tipo: TipoNotificacion.ClienteEnListaEspera },
     });
+  }
+
+  async validarPoderReservar() {
+    const perfil = (await this.auth.obtenerValorPerfil())?.toLowerCase().trim();
+    this.puedeReservar = perfil === 'cliente_registrado';
   }
 }

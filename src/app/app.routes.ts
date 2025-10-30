@@ -46,6 +46,13 @@ export const routes: Routes = [
             (m) => m.ClientesPage
           ),
       },
+      {
+        path: 'reservas',
+        loadComponent: () =>
+          import('./pages/admin/reservas/reservas.page').then(
+            (m) => m.ReservasPage
+          ),
+      },
     ],
   },
   {
@@ -82,6 +89,11 @@ export const routes: Routes = [
           import('./pages/cliente/inicio/inicio.page').then(
             (m) => m.InicioClientePage
           ),
+      },
+      {
+        path: 'reservas',
+        loadComponent: () =>
+          import('./pages/reservas/reservas.page').then((m) => m.ReservasPage),
       },
       {
         path: 'menu',
