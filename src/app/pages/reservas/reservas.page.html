@@ -1,0 +1,62 @@
+<ion-content fullscreen>
+  <div class="reserva-centro">
+    <ion-card class="reserva-card">
+      <div class="reserva-titulo">
+        <img src="../../assets/logo.png" alt="Logo Amanecer Culinario" />
+        <h1>Reserva de mesa</h1>
+      </div>
+
+      <div class="reserva-form-wrapper">
+        <form [formGroup]="form">
+          <!-- Fecha -->
+          <ion-input
+            class="reserva-input"
+            formControlName="fecha"
+            label="Fecha:"
+            fill="outline"
+            type="date"
+            [min]="minFecha"
+            required
+          ></ion-input>
+
+          <!-- Hora -->
+          <ion-select
+            class="reserva-input"
+            formControlName="hora"
+            placeholder="Selecciona una hora"
+          >
+            <ion-select-option *ngFor="let h of horaOpciones" [value]="h">
+              {{ h }}
+            </ion-select-option>
+          </ion-select>
+
+          <!-- Comensales -->
+          <ion-input
+            class="reserva-input"
+            formControlName="comensales"
+            label="Comensales:"
+            fill="outline"
+            type="number"
+            min="1"
+            max="20"
+            required
+          ></ion-input>
+
+          <!-- Botón -->
+          <ion-button
+            class="reserva-button"
+            expand="block"
+            fill="solid"
+            shape="round"
+            (click)="crearReserva()"
+            [disabled]="!form.valid"
+          >
+            Confirmar Reserva
+          </ion-button>
+        </form>
+      </div>
+    </ion-card>
+  </div>
+</ion-content>
+
+<app-spinner *ngIf="mostrarSpinner"></app-spinner>

@@ -1,0 +1,59 @@
+.reserva-centro {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 20%;
+}
+
+.reserva-card {
+  width: 90%;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  border-radius: 18px;
+}
+
+.reserva-titulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  h1 {
+    font-size: 28px;
+    margin: 12px;
+    color: var(--ion-color-primary);
+    margin-top: 30px;
+  }
+
+  img {
+    width: 150px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+}
+
+.reserva-form-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.reserva-input {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --min-height: 70px;
+  font-size: 17px;
+  border-radius: 18px;
+  margin-top: 35px;
+  
+}
+
+.reserva-button {
+  margin-top: 45px;
+  height: 56px;
+  font-size: 18px;
+  border-radius: 16px;
+}
+
+

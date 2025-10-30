@@ -1,0 +1,97 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Reservas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <h1>Pendientes de aprobación</h1>
+
+  <div class="reservas">
+    @for (reserva of this.reservas; track reserva.id) {
+
+    <div class="reserva">
+      <div class="datos">
+        <p>
+          <strong>Nombre: </strong>{{reserva.usuarios?.nombre}}
+          {{reserva.usuarios?.apellido}}
+        </p>
+        <p><strong>Fecha:</strong> {{convertirBuenosAires(reserva.fecha)}}</p>
+        <p><strong>Comensales: </strong> {{reserva.cant_comensales}}</p>
+        <p *ngIf="reserva.id_mesa">
+          <strong>Mesa asignada:</strong> {{reserva.id_mesa}}
+        </p>
+      </div>
+
+      <div class="acciones">
+        <ion-button
+          (click)="preguntarRechazar(reserva)"
+          fill="outline"
+          shape="round"
+          color="danger"
+        >
+          <ion-icon size="large" slot="icon-only" name="close"></ion-icon>
+        </ion-button>
+
+        <ion-button
+          (click)="aceptarReserva(reserva)"
+          fill="outline"
+          shape="round"
+          color="success"
+        >
+          <ion-icon size="large" slot="icon-only" name="checkmark"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    } @empty {
+    <p class="vacio">No hay reservas pendientes</p>
+    }
+  </div>
+
+  <!-- PANEL DE ASIGNACION (aparece sobre el contenido) -->
+  <div class="asignacion-mesa" *ngIf="mesaAsignacionVisible">
+    <h2>Asignar mesa</h2>
+    <p>
+      <strong>Reserva de:</strong> {{reservaSeleccionada?.usuarios?.nombre}}
+      {{reservaSeleccionada?.usuarios?.apellido}}
+    </p>
+    <p><strong>Comensales:</strong> {{reservaSeleccionada?.cant_comensales}}</p>
+
+    <ion-list>
+      @for (mesa of this.mesasCompatibles; track mesa.id) {
+      <ion-item
+        (click)="seleccionarMesa(mesa)"
+        [class.selected]="mesaElegida?.id === mesa.id"
+      >
+        <ion-label>
+          Mesa #{{mesa.numero || mesa.id}} — Capacidad:
+          {{mesa.cantidad_comensales || mesa.capacidad}}
+        </ion-label>
+      </ion-item>
+      } @empty {
+      <p>No hay mesas disponibles para esta cantidad de comensales</p>
+      }
+    </ion-list>
+
+    <div class="accionesAsignacion">
+      <ion-button color="medium" (click)="cancelarAsignacion()"
+        >Cancelar</ion-button
+      >
+      <ion-button
+        color="success"
+        [disabled]="!mesaElegida"
+        (click)="confirmarAsignacion()"
+        >Confirmar</ion-button
+      >
+    </div>
+  </div>
+</ion-content>
+
+@if(this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}
