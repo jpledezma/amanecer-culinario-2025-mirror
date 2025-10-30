@@ -97,9 +97,26 @@ export class DbService {
   ) {
     const { error } = await this.supabase.from('pedidos').insert([
       {
-        usuario_id: userId,
+        id_usuario: userId,
         productos,
         subtotal,
+      },
+    ]);
+    return error;
+  }
+
+  async agregarPedidoDelivery(
+    userId: string,
+    productos: ProductosPedido,
+    subtotal: number,
+    direccion: [string, number, number]
+  ) {
+    const { error } = await this.supabase.from('delivery').insert([
+      {
+        id_usuario: userId,
+        productos,
+        subtotal,
+        direccion,
       },
     ]);
     return error;
@@ -113,6 +130,20 @@ export class DbService {
     const { error } = await this.supabase
       .from('pedidos')
       .update({ productos, subtotal, aprobacion_mozo: null })
+      .eq('id', idPedido);
+
+    return error;
+  }
+
+  async modificarPedidoDelivery(
+    idPedido: number,
+    productos: ProductosPedido,
+    subtotal: number,
+    direccion: [string, number, number]
+  ) {
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ productos, subtotal, aprobacion_mozo: null, direccion })
       .eq('id', idPedido);
 
     return error;
@@ -325,6 +356,54 @@ export class DbService {
     );
 
     return { error, data: data as Pedido[] | null };
+  }
+
+  async AprobacionPedidoDelivery(id: number, estado: boolean, tiempo: number) {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .update({ aprobado: estado, tiempo: tiempo })
+      .eq('id', id);
+
+    return error;
+  }
+
+  async traerPedidosDelivery() {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select(
+        `
+      id,
+      created_at,
+      id_usuario,
+      direccion,
+      productos,
+      subtotal,
+      aprobado,
+      cocina_listo,
+      bar_listo,
+      delivery_listo,
+      entregado,
+      pago,
+      confirmacion_pago
+    `
+      )
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al traer pedidos de delivery:', error.message);
+      return { error, data: null };
+    }
+
+    // Transformar el JSON si es necesario
+    const pedidos = (data ?? []).map((p) => ({
+      ...p,
+      direccion:
+        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
+      productos:
+        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
+    }));
+
+    return { error: null, data: pedidos };
   }
 
   async confirmarPagoMozo(pedido: Pedido) {

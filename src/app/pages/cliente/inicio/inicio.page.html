@@ -64,6 +64,12 @@
       <h2>Ver opiniones</h2>
     </button>
     }
+
+    @if (verDelivery) {
+    <button (click)="navegar('/cliente/delivery')" class="item-contenido ver-opiniones">
+      <h2>Pedir delivery</h2>
+    </button>
+    }
   </div>
   }
 </ion-content>

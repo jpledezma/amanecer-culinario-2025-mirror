@@ -91,6 +91,7 @@ export class LoginPage {
     { nombre: 'Mozo', correo: 'cristian@email.com', contraseña: 'cristian123' },
     { nombre: 'Maître', correo: 'pedro@email.com', contraseña: 'pedro123' },
     { nombre: 'Cliente', correo: 'lucas@email.com', contraseña: 'lucas123' },
+    { nombre: 'Delivery', correo: 'Rodri@email.com', contraseña: '12345678' },
   ];
 
   constructor() {
