@@ -1,8 +1,9 @@
 .agregar-bebida::before {
   background-image: url(../../../../assets/images/menu.webp);
+  background-position: 0% 0% !important;
 }
 
 .pedidos-pendientes::before {
   background-image: url(../../../../assets/images/bebidas.webp);
-  background-position: 0% 65% !important;
+  background-position: 0% 20% !important;
 }
