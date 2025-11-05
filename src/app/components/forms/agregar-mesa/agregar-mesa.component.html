@@ -10,7 +10,7 @@
     </ion-input>
 
     <ion-item lines="none">
-      <ion-label>Tipo de mesa</ion-label>
+      <ion-label style="text-align: center; font-size: 20px;">Tipo de mesa</ion-label>
     </ion-item>
 
     <ion-segment formControlName="tipoMesa" id="segment"> <!-- 👈 acá ya no va ngModel -->
@@ -28,7 +28,7 @@
     <div class="foto-container">
       <div class="foto" (click)="tomarFoto()" [style.border-width]="this.fotoMesa.urlFoto === undefined ? '1px' : '0'">
         @if (!fotoMesa.urlFoto) {
-        <ion-icon name="camera-outline" size="large" color="primary" class="icono"></ion-icon>
+        <ion-icon name="camera-outline" color="primary" class="icono"></ion-icon>
         }
         @else {
         <img [src]="this.fotoMesa.urlFoto" alt="Foto de la mesa">
