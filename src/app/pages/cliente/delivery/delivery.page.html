@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Delivery Activo</ion-title>
+    <ion-title>Repartidor Activo</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -69,31 +69,11 @@
 
   <!-- Vista Ubicación -->
   <ng-container *ngIf="vistaActual === 'ubicacion'">
-    <ion-item>
-      <ion-label position="stacked">Dirección (opcional si marcas en el mapa)</ion-label>
-      <ion-input
-        name="direccion"
-        [(ngModel)]="direccion"
-        placeholder="Calle 123, Ciudad">
-      </ion-input>
-    </ion-item>
-
     <div style="margin: 12px;">
       <strong>Seleccionar en el mapa:</strong>
     </div>
 
     <div #mapDiv style="height: 300px; width: 100%; border-radius: 12px; overflow: hidden;"></div>
-
-    <ion-list>
-      <ion-item>
-        <ion-label>Latitud</ion-label>
-        <ion-text>{{ latitud || '---' }}</ion-text>
-      </ion-item>
-      <ion-item>
-        <ion-label>Longitud</ion-label>
-        <ion-text>{{ longitud || '---' }}</ion-text>
-      </ion-item>
-    </ion-list>
 
     <ion-button expand="block" (click)="confirmarUbicacion()">
       Confirmar ubicación

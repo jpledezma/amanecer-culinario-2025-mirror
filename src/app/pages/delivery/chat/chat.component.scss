@@ -1,0 +1,161 @@
+.main-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  h1 {
+    padding: 10px 0;
+    text-align: center;
+  }
+}
+
+.wrapper-accordion {
+  flex-grow: 1;
+
+  h2 {
+    text-align: center;
+    font-size: 30px;
+    padding: 10px;
+  }
+}
+
+.header-accordion ion-label {
+  font-size: 18px;
+  padding: 6px;
+  display: flex;
+  gap: 16px;
+
+  span {
+    color: #75daec;
+  }
+}
+
+ion-accordion.accordion-expanding ion-item[slot="header"],
+ion-accordion.accordion-expanded ion-item[slot="header"] {
+  --background: #152b35;
+}
+
+// -------------------------------------------------
+// ESTILOS DEL CHAT
+// -------------------------------------------------
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #0e1c24;
+  border-radius: 0 0 10px 10px;
+  padding: 8px;
+}
+
+.mensajes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.mensaje {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #1d3f4e;
+  background-color: rgba(21, 43, 53, 0.25);
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.2s ease-in-out;
+
+  p {
+    margin: 4px 0;
+    line-height: 1.4;
+    color: #fff;
+  }
+
+  .fecha {
+    font-size: 11px;
+    color: var(--ion-color-light-shade);
+    text-align: right;
+    margin-top: 4px;
+  }
+}
+
+// MENSAJES DEL DELIVERY
+.mensaje.propietario {
+  align-self: flex-end;
+  background-color: #1c4f32;
+  border: 1px solid #2e714c;
+  color: #eaffea;
+
+  p {
+    color: #eaffea;
+  }
+
+  .fecha {
+    color: #b8e6c1;
+  }
+}
+
+// 💬 MENSAJES DEL CLIENTE
+.mensaje.cliente {
+  align-self: flex-start;
+  background-color: #152b35;
+  border: 1px solid #1d3f4e;
+  color: #d7f0fa;
+
+  p {
+    color: #d7f0fa;
+  }
+
+  .fecha {
+    color: #8fb3c3;
+  }
+}
+
+// -------------------------------------------------
+// INPUT Y ENVÍO DE MENSAJES
+// -------------------------------------------------
+.enviar-mensaje {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-top: 8px;
+  background-color: #111c21;
+  border-top: 1px solid #1d3f4e;
+  border-radius: 10px;
+}
+
+ion-textarea {
+  flex: 1;
+  --background: #0f2129;
+  --color: #fff;
+  --placeholder-color: #607b89;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 45px;
+}
+
+ion-button {
+  --border-radius: 50%;
+  height: 45px;
+  width: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// -------------------------------------------------
+// ANIMACIÓN SUAVE AL APARECER MENSAJES
+// -------------------------------------------------
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

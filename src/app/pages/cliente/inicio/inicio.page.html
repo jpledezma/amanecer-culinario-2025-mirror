@@ -67,7 +67,12 @@
 
     @if (verDelivery) {
     <button (click)="navegar('/cliente/delivery')" class="item-contenido ver-opiniones">
-      <h2>Pedir delivery</h2>
+      <h2>Pedir a domicilio</h2>
+    </button>
+    }
+     @if (verDelivery) {
+    <button (click)="navegar('/cliente/estado-delivery')" class="item-contenido ver-opiniones">
+      <h2>ver estado pedido</h2>
     </button>
     }
   </div>

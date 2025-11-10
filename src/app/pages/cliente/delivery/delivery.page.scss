@@ -1,109 +1,280 @@
+ion-toolbar {
+  --background: #222;
+  --color: #fff;
+  text-align: center;
+}
+
+ion-title {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+ion-content {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  background: #f9f9f9;
+}
+
+ion-segment {
+  margin: 10px 0;
+  --indicator-color: var(--ion-color-primary);
+  font-size: 1.1rem;
+}
+
+/* ==== PRODUCTOS ==== */
 .productos {
-  scroll-snap-type: y mandatory;
-  padding: 0 20px;
-  overflow-y: scroll;
-  height: 100%;
+  display: grid;
+  gap: 16px;
+  padding: 10px;
 }
 
 .card-producto {
-  scroll-snap-align: center;
-  height: calc(100% - 2 * 30px);
-  margin: 50px 0;
-  background-image: linear-gradient(to bottom right, #101010, #1f1f1f);
-  box-shadow: var(--ion-color-primary) 0px 0px 10px;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  * {
-    margin: 0;
-  }
-  .nombre-producto {
-    padding: 10px;
-  }
-  .descripcion-producto {
-    padding: 10px;
-    flex-grow: 1;
-  }
-  .precio-producto {
-    padding: 0 10px;
-    color: var(--ion-color-secondary);
-    font-weight: bold;
-    display: flex;
-    justify-content: space-between;
-    span {
-      color: var(--ion-color-light);
-      font-weight: initial;
-    }
-  }
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  transition: transform 0.2s ease;
 }
 
-.descripcion-producto {
-  p {
-    text-align: justify;
-  }
+.card-producto:active {
+  transform: scale(0.98);
 }
 
+/* Carrusel simple (imágenes apiladas verticalmente para móviles) */
 .carrousel {
-  scroll-snap-type: x mandatory;
-  width: 100%;
-  aspect-ratio: 10 / 8;
   display: flex;
-  overflow-x: scroll;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
 }
 
-.carrousel .imagen-producto {
-  scroll-snap-align: center;
-  border-radius: 6px 6px 0 0;
-  width: 100%;
+.imagen-producto {
   min-width: 100%;
-  height: 100%;
-  min-height: 100%;
+  height: 180px;
   background-size: cover;
   background-position: center;
+  scroll-snap-align: start;
+  border-bottom: 1px solid #eee;
 }
 
-.botones-card {
-  padding: 10px 20px;
+.nombre-producto {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 8px 12px 0;
+}
+
+.precio-producto {
+  color: #444;
+  margin: 6px 12px;
+  font-size: 1rem;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: space-between;
-  .cantidad {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
 }
 
-.controles-modal {
-  padding: 10px;
-  border-top: 1px solid #303030;
-  background-color: #141414;
-  display: flex;
-  justify-content: space-between;
+.precio-producto span {
+  font-size: 0.9rem;
+  color: #888;
 }
 
-.detalles-pedido {
-  ion-list-header,
-  .total ion-label {
-    font-size: 24px;
-  }
-}
-
-.eliminar {
-  font-size: 24px;
-}
-
-.total ion-button {
-  margin-top: 20px;
-}
-#map {
-  height: 300px;          /* o usa vh para que sea relativo a la pantalla */
-  width: 100%;
+ion-button {
+  margin: 8px 12px 12px;
+  font-size: 1rem;
   border-radius: 12px;
 }
 
-/* Opcional: que Leaflet se muestre correctamente en Ionic */
-.leaflet-container {
+/* ==== MAPA ==== */
+#mapDiv {
+  height: 280px;
   width: 100%;
-  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 12px 0;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+}
+
+ion-list {
+  background: transparent;
+  margin-top: 12px;
+}
+
+ion-item {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+/* ==== FOOTER ==== */
+ion-footer {
+  background: #222;
+  color: #fff;
+  padding: 12px;
+  position: sticky;
+  bottom: 0;
+}
+
+.controles-modal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.controles-modal h3 {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #4caf50;
+  margin: 0;
+}
+
+.controles-modal ion-button {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 500;
+  border-radius: 12px;
+}
+
+/* ==== MODAL ==== */
+.detalles-pedido {
+  padding: 12px;
+}
+
+ion-list-header {
+  background: #5f5656;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+
+ion-list-header ion-label {
+  font-weight: bold;
+}
+
+ion-item ion-label[slot='end'] {
+  font-weight: 600;
+  color: #333;
+}
+
+.eliminar {
+  font-size: 1.3rem;
+}
+
+ion-list.total {
+  margin-top: 12px;
+}
+
+ion-list.total ion-item {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+ion-list.total ion-label[color='secondary'] {
+  color: #4caf50 !important;
+}
+
+ion-button[color='success'] {
+  font-size: 1.2rem;
+  margin-top: 10px;
+  border-radius: 14px;
+}
+
+/* ==== SPINNER ==== */
+app-spinner {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ==== RESPONSIVE ==== */
+@media (min-width: 600px) {
+  .productos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .productos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* ==== MODAL DETALLES DEL PEDIDO ==== */
+.detalles-pedido {
+  background: #2b2b2b; /* fondo gris oscuro */
+  border-radius: 16px 16px 0 0;
+  padding: 16px;
+  color: #f4f4f4; /* texto claro */
+}
+
+/* Listas dentro del modal */
+.detalles-pedido ion-list {
+  background: #3a3a3a; /* gris más claro para separar del fondo */
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  margin-bottom: 16px;
+  padding-top: 4px;
+}
+
+/* Cabeceras (Platos / Bebidas) */
+.detalles-pedido ion-list-header {
+  --background: #ff0000;
+  border-radius: 8px 8px 0 0;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+}
+
+.detalles-pedido ion-list-header ion-label {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #fff;
+}
+
+/* Ítems dentro del pedido */
+.detalles-pedido ion-item {
+  --background: transparent;
+  --color: #f0f0f0;
+  font-size: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detalles-pedido ion-item ion-label {
+  color: #f0f0f0;
+}
+
+.detalles-pedido ion-item:last-child {
+  border-bottom: none;
+}
+
+/* Total al final */
+.detalles-pedido ion-list.total {
+  background: #444;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.detalles-pedido ion-list.total ion-item {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Botón de confirmar */
+.detalles-pedido ion-list.total ion-button {
+  font-size: 1.2rem;
+  margin-top: 12px;
+  border-radius: 14px;
+  --background: #28a745;
+  --background-activated: #218838;
+  --color: #fff;
+}
+
+/* Ícono de eliminar */
+.detalles-pedido .eliminar {
+  color: #ff5c5c;
+}
+
+/* Scroll del contenido del modal */
+.detalles-pedido ion-content {
+  --background: #2b2b2b;
 }

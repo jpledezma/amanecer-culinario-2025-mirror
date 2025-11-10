@@ -15,6 +15,7 @@ export const sessionGuard: CanActivateFn = async (route, state) => {
     cliente_registrado: 'cliente',
     cliente_anonimo: 'cliente',
     mozo: 'mozo',
+    delivery: 'delivery',
   };
 
   const session = await authService.checkSession();
