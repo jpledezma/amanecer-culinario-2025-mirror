@@ -54,10 +54,8 @@ export class ReservasPage {
 
   generarHorasDisponibles() {
     this.horaOpciones = [];
-    for (let h = 8; h <= 22; h++) {
+    for (let h = 8; h <= 23; h++) {
       this.horaOpciones.push(`${h.toString().padStart(2, '0')}:00`);
-      if (h !== 22)
-        this.horaOpciones.push(`${h.toString().padStart(2, '0')}:30`);
     }
   }
 
@@ -94,12 +92,15 @@ export class ReservasPage {
 
       if (error) {
         this.reservaFallida = true;
-        this.msjReservaFallida = 'No se pudo crear la reserva';
+        this.msjReservaFallida = 'No se pudo solicitar la reserva';
         this.form.get('hora')?.setValue('');
         return;
       }
 
-      this.uiService.mostrarToast('Reserva creada correctamente', 'exito');
+      this.uiService.mostrarToast(
+        'Reserva solicitada, en espera de confirmación',
+        'exito'
+      );
       this.form.reset();
       this.navegar('cliente/inicio');
     } catch (err) {
