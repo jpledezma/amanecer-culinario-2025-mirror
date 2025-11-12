@@ -1,6 +1,9 @@
 .selector-vista {
   display: flex;
   flex-wrap: wrap;
+  & > *:first-child {
+    width: 100%;
+  }
   & > * {
     flex-grow: 1;
   }

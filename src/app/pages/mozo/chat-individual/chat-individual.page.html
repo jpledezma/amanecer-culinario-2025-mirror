@@ -23,7 +23,7 @@
             <div class="header-mensaje">
               <img [src]="mensaje.usuario.url_foto" alt="">
               <span class="nombre-usuario">
-                {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
+                Mesa {{ mensaje.usuario.mesa || 'desconocida' }}:
               </span>
             </div>
             <p>{{ mensaje.mensaje }}</p>
