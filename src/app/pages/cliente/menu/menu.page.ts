@@ -102,6 +102,9 @@ export class MenuPage implements OnInit, OnDestroy {
   subtotal = computed(() => {
     return this.calcularTotal();
   });
+  tiempoEstimado = computed(() => {
+    return this.calcularTiempoEstimado();
+  });
 
   productoSeleccionado?: Plato | Bebida;
   cantidadSeleccionada = 1;
@@ -274,6 +277,30 @@ export class MenuPage implements OnInit, OnDestroy {
     }
 
     return total;
+  }
+
+  calcularTiempoEstimado() {
+    let tiempoMaximo = 0;
+
+    for (const bebidaPedido of this.bebidasPedido()) {
+      const datosBebida = this.bebidas.find(
+        (bebida) => bebida.id === bebidaPedido.id
+      );
+      if (datosBebida && datosBebida?.tiempo_elaboracion > tiempoMaximo) {
+        tiempoMaximo = datosBebida.tiempo_elaboracion;
+      }
+    }
+
+    for (const platoPedido of this.platosPedido()) {
+      const datosPlato = this.platos.find(
+        (plato) => plato.id === platoPedido.id
+      );
+      if (datosPlato && datosPlato?.tiempo_elaboracion > tiempoMaximo) {
+        tiempoMaximo = datosPlato.tiempo_elaboracion;
+      }
+    }
+
+    return tiempoMaximo;
   }
 
   agregarProducto(producto: Bebida | Plato, tipo: 'bebida' | 'plato') {

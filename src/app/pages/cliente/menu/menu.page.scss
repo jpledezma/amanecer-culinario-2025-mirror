@@ -19,6 +19,7 @@
   }
   .nombre-producto {
     padding: 10px;
+    font-size: 28px;
   }
   .descripcion-producto {
     padding: 10px;
@@ -28,11 +29,13 @@
     padding: 0 10px;
     color: var(--ion-color-secondary);
     font-weight: bold;
+    font-size: 22px;
     display: flex;
     justify-content: space-between;
     span {
       color: var(--ion-color-light);
       font-weight: initial;
+      font-size: 18px;
     }
   }
 }
@@ -40,6 +43,7 @@
 .descripcion-producto {
   p {
     text-align: justify;
+    font-size: 18px;
   }
 }
 

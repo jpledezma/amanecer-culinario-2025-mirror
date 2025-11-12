@@ -251,9 +251,16 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'chat',
+        path: 'chats',
         loadComponent: () =>
-          import('./pages/mozo/chat/chat.page').then((m) => m.ChatMozoPage),
+          import('./pages/mozo/chat/chats.page').then((m) => m.ChatsMozoPage),
+      },
+      {
+        path: 'chat/:id',
+        loadComponent: () =>
+          import('./pages/mozo/chat-individual/chat-individual.page').then(
+            (m) => m.ChatMozoPage
+          ),
       },
     ],
   },

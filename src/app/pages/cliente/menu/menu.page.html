@@ -28,7 +28,7 @@
             <div class="imagen-producto" [style.background-image]="`url(${plato.url_fotos[2]})`"></div>
           </div>
           <h2 class="nombre-producto">{{plato.nombre}}</h2>
-          <p class="precio-producto">Precio: ${{plato.precio}} <span>⏱{{plato.tiempo_elaboracion}} min</span></p>
+          <p class="precio-producto">Precio: ${{plato.precio}} <span>⏱{{plato.tiempo_elaboracion}} minutos</span></p>
           <div class="descripcion-producto">
             <p>{{plato.descripcion}}</p>
           </div>
@@ -158,6 +158,10 @@
 
         <!-- Total -->
         <ion-list class="total">
+          <ion-item lines="none">
+            <ion-label>Tiempo estimado</ion-label>
+            <ion-label slot="end">{{this.tiempoEstimado()}} minutos</ion-label>
+          </ion-item>
           <ion-item lines="none">
             <ion-label color="secondary">Total</ion-label>
             <ion-label slot="end" color="secondary">${{this.subtotal()}}</ion-label>

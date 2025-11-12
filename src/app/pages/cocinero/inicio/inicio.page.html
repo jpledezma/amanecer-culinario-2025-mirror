@@ -6,16 +6,16 @@
 
 <ion-content [fullscreen]="true">
   <div class="items">
-    <button (click)="navegar('/')" class="item-contenido ver-perfil">
-      <h2>Mi perfil</h2>
+    <button (click)="navegar('/cocinero/pedidos')" class="item-contenido pedidos-pendientes">
+      <h2>Pedidos pendientes</h2>
     </button>
 
     <button (click)="abrirFormPlato()" class="item-contenido agregar-plato">
-      <h2>Agregar un nuevo plato</h2>
+      <h2>Nuevo plato</h2>
     </button>
 
-    <button (click)="navegar('/cocinero/pedidos')" class="item-contenido pedidos-pendientes">
-      <h2>Pedidos pendientes</h2>
+    <button (click)="navegar('/')" class="item-contenido ver-perfil">
+      <h2>Mi perfil</h2>
     </button>
   </div>
 </ion-content>
