@@ -11,6 +11,8 @@ import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
 import { Pedido } from '../interfaces/pedido';
 import { Reservas } from '../interfaces/reservas';
+import { PushNotificationsService } from './push-notifications';
+import { TipoNotificacion } from '../enums/tipo-notificacion';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +20,7 @@ import { Reservas } from '../interfaces/reservas';
 export class DbService {
   authService = inject(AuthService);
   supabase: SupabaseClient;
+  pushService = inject(PushNotificationsService);
 
   constructor() {
     this.supabase = this.authService.supabase;
@@ -184,6 +187,16 @@ export class DbService {
       .from('usuarios')
       .select('token_push')
       .or('perfil.eq."dueño",perfil.eq."supervisor"');
+
+    return { data, error };
+  }
+
+  async buscarTokenCliente(idUsuario: string) {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('id', idUsuario)
+      .single();
 
     return { data, error };
   }
@@ -555,7 +568,7 @@ export class DbService {
   async insertarReserva(reserva: {
     id_usuario: string;
     fecha: string;
-    confirmada: boolean;
+    confirmada: boolean | null;
     id_mesa: number | null;
     cant_comensales: number;
   }) {
@@ -569,22 +582,34 @@ export class DbService {
       },
     ]);
 
+    if (!error) {
+      const { data, error: tokenErr } = await this.buscarTokensSupervisores();
+
+      if (!tokenErr && data) {
+        for (let usuario of data) {
+          if (!usuario.token_push) continue;
+
+          await this.pushService.enviarNotificacion({
+            tokenDispositivo: usuario.token_push,
+            titulo: 'Nueva reserva pendiente',
+            cuerpo: 'Hay una reserva esperando confirmación',
+            data: {
+              tipo: TipoNotificacion.ReservaPendiente,
+            },
+          });
+        }
+      }
+    }
+
     return { error };
   }
 
   async traerReservasPendientes() {
     const { data, error } = await this.supabase
       .from('reservas')
-      .select(
-        `
-      *,
-      usuarios:usuarios!id_usuario (
-        nombre,
-        apellido
-      )
-    `
-      )
-      .is('confirmada', null);
+      .select('*, usuarios(*)')
+      .is('confirmada', null)
+      .order('fecha', { ascending: true });
 
     return { data, error };
   }
@@ -616,7 +641,7 @@ export class DbService {
 
     const { error: err2 } = await this.supabase
       .from('mesas')
-      .update({ ocupada: true, usuario_asignado: null })
+      .update({ usuario_asignado: null })
       .eq('id', idMesa);
 
     if (err2) return { error: err2 };
@@ -624,7 +649,13 @@ export class DbService {
     return { error: null };
   }
 
-  async asignarYConfirmarReserva(idReserva: number, idMesa: number) {
+  async asignarYConfirmarReserva(
+    idReserva: number,
+    idMesa: number,
+    id_usuario: string,
+    fecha: string
+  ) {
+    // Confirmamos la reserva y asignamos mesa
     const { error: err1 } = await this.supabase
       .from('reservas')
       .update({ id_mesa: idMesa, confirmada: true })
@@ -632,9 +663,13 @@ export class DbService {
 
     if (err1) return { error: err1 };
 
+    // Actualizamos la mesa con datos del cliente
     const { error: err2 } = await this.supabase
       .from('mesas')
-      .update({ ocupada: true })
+      .update({
+        fecha_reserva: fecha,
+        id_cliente_reserva: id_usuario,
+      })
       .eq('id', idMesa);
 
     if (err2) return { error: err2 };

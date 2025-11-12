@@ -6,4 +6,6 @@ export interface Mesa {
   url_foto: string;
   usuario_asignado: string | null;
   ocupada: boolean;
+  fecha_reserva: Date | null;
+  id_cliente_reserva: number | null;
 }

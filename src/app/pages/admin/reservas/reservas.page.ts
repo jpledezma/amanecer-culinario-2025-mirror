@@ -13,6 +13,7 @@ import {
   IonItem,
   IonList,
   IonLabel,
+  ModalController,
 } from '@ionic/angular/standalone';
 
 import { DbService } from 'src/app/services/db';
@@ -20,11 +21,15 @@ import { UiService } from 'src/app/services/ui';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { addIcons } from 'ionicons';
 import { checkmark, close } from 'ionicons/icons';
+import { FormsModule } from '@angular/forms';
+import { EmailService } from 'src/app/services/email';
+import { RechazoModalComponent } from '../../../components/modals/rechazo-modal';
 
 @Component({
   selector: 'app-reservas',
   templateUrl: './reservas.page.html',
   styleUrls: ['./reservas.page.scss'],
+  providers: [ModalController],
   standalone: true,
   imports: [
     IonLabel,
@@ -40,11 +45,14 @@ import { checkmark, close } from 'ionicons/icons';
     IonRefresher,
     IonRefresherContent,
     SpinnerComponent,
+    FormsModule,
   ],
 })
 export class ReservasPage implements OnInit {
   dbService = inject(DbService);
   uiService = inject(UiService);
+  modalCtrl = inject(ModalController);
+  emailService = inject(EmailService);
 
   mostrarSpinner = false;
   reservas: any[] = [];
@@ -146,7 +154,9 @@ export class ReservasPage implements OnInit {
 
     const { error } = await this.dbService.asignarYConfirmarReserva(
       idReserva,
-      idMesa
+      idMesa,
+      this.reservaSeleccionada.id_usuario,
+      this.reservaSeleccionada.fecha
     );
 
     if (error) {
@@ -158,8 +168,15 @@ export class ReservasPage implements OnInit {
     await this.cargarReservas();
     this.mostrarSpinner = false;
     this.mesaAsignacionVisible = false;
+    await this.emailService.enviarCorreoConfirmacionReserva(
+      this.reservaSeleccionada,
+      this.mesaElegida,
+      this.reservaSeleccionada.usuarios
+    );
+
     this.reservaSeleccionada = null;
     this.mesaElegida = null;
+
     this.uiService.mostrarToast('Mesa asignada y reserva confirmada', 'exito');
   }
 
@@ -169,8 +186,9 @@ export class ReservasPage implements OnInit {
     this.mesaElegida = null;
   }
 
-  async rechazarReserva(reserva: any) {
+  async rechazarReserva(reserva: any, motivo: string) {
     this.mostrarSpinner = true;
+
     const errorDB = await this.dbService.cambiarEstadoReserva(reserva, false);
 
     if (errorDB) {
@@ -179,8 +197,14 @@ export class ReservasPage implements OnInit {
       return;
     }
 
+    await this.emailService.enviarCorreoRechazoReserva(
+      reserva,
+      motivo,
+      reserva.usuarios
+    );
+
     await this.cargarReservas();
-    this.uiService.mostrarToast('Reserva rechazada', 'exito');
+    this.uiService.mostrarToast('Reserva rechazada correctamente', 'exito');
     this.mostrarSpinner = false;
   }
 
@@ -202,7 +226,28 @@ export class ReservasPage implements OnInit {
     );
 
     if (respuesta === true) {
-      this.rechazarReserva(reserva);
+      this.abrirMotivoRechazo(reserva);
     }
+  }
+
+  async abrirMotivoRechazo(reserva: any) {
+    const modal = await this.modalCtrl.create({
+      component: RechazoModalComponent,
+      initialBreakpoint: 0.5,
+      breakpoints: [0, 0.5, 0.9],
+      backdropBreakpoint: 0.5,
+      cssClass: 'rechazo-reserva-modal',
+    });
+
+    await modal.present();
+
+    const { data } = await modal.onWillDismiss();
+
+    if (!data || data.trim() === '') {
+      this.uiService.mostrarToast('Debe indicar un motivo', 'error');
+      return;
+    }
+
+    this.rechazarReserva(reserva, data);
   }
 }

@@ -100,6 +100,8 @@ export class AgregarMesaComponent implements OnInit {
       url_foto: url || '',
       usuario_asignado: null,
       ocupada: false,
+      fecha_reserva: null,
+      id_cliente_reserva: null,
     };
 
     const errorDb = await this.dbService.agregarMesa(mesa);

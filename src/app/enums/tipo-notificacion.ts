@@ -11,4 +11,5 @@ export enum TipoNotificacion {
   ClienteSolicitaCuenta = 'clienteSolicitaCuenta',
   ClientePagaCuenta = 'clientePagaCuenta',
   MozoConfirmaPago = 'mozoConfirmaPago',
+  ReservaPendiente = 'ReservaPendiente',
 }

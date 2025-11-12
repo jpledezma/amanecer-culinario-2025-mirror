@@ -105,8 +105,63 @@ function crearPlantillaRechazado(nombre: string) {
   `;
 }
 
+function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
+  return `
+  <div style="
+    font-family: 'Poppins', sans-serif;
+    background: #fff5f3;
+    padding: 20px;
+    border-radius: 10px;
+    color: #333;
+  ">
+     <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo"
+      style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
+    <h2 style="color:#c62828;text-align:center;margin-top:10px">Reserva rechazada</h2>
+
+    <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
+    <p>Lamentamos informarte que tu reserva del día <strong>${new Date(
+      reserva.fecha
+    ).toLocaleString('es-AR')}</strong> ha sido rechazada.</p>
+
+    <p><strong>Motivo:</strong> ${motivo}</p>
+
+    <p style="margin-top:20px;font-size:0.9rem;color:#666">
+      Equipo de Amanecer Culinario
+    </p>
+  </div>`;
+}
+
+function crearPlantillaCorreoConfirmacionReserva(reserva: any, mesa: any) {
+  return `
+  <div style="
+    font-family: 'Poppins', sans-serif;
+    background: #e8fff3;
+    padding: 20px;
+    border-radius: 10px;
+    color: #333;
+  ">
+    <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo"
+      style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
+    <h2 style="color:#2e7d32;text-align:center;margin-top:10px">¡Reserva confirmada!</h2>
+
+    <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
+    <p>Tu reserva para el día <strong>${new Date(reserva.fecha).toLocaleString(
+      'es-AR'
+    )}</strong> ha sido confirmada ✅.</p>
+
+    <p><strong>Mesa asignada:</strong> ${mesa.numero}</p>
+    <p><strong>Capacidad:</strong> ${mesa.cantidad_comensales}</p>
+
+    <p style="margin-top:20px;font-size:0.9rem;color:#666">
+      ¡Te esperamos en Amanecer Culinario!
+    </p>
+  </div>`;
+}
+
 export {
   crearPlantillaAprobado,
   crearPlantillaRechazado,
   crearPlantillaFactura,
+  crearPlantillaCorreoRechazoReserva,
+  crearPlantillaCorreoConfirmacionReserva,
 };

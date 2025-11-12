@@ -144,4 +144,95 @@ ion-item.selected {
 }
 
 
+/* -------------------------------- */
+/* Estilos para el Panel de Rechazo */
+/* -------------------------------- */
+
+.rechazo-reserva-modal {
+    --background: var(--ion-color-light); 
+    --border-radius: 18px 18px 0 0; 
+
+    /* Usamos :host-context para apuntar al Ion-header dentro del modal si es necesario,
+       o apuntamos directamente al header para estilos que no sean de color */
+    .modal-wrapper > ion-header {
+        border-radius: 18px 18px 0 0;
+        overflow: hidden; 
+    }
+    
+    /* Contenedor del padding */
+    .ion-padding {
+        display: flex;
+        flex-direction: column;
+        gap: 0; 
+        padding-bottom: 30px; 
+    }
+    
+    /* Etiqueta del Motivo */
+    .motivo-label {
+        font-size: 16px;
+        color: var(--ion-color-dark-tint);
+        margin-bottom: 15px; 
+        margin-top: 0;
+    }
+
+    /* ------------------- */
+    /* Estilo del INPUT */
+    /* ------------------- */
+    .custom-input { 
+        width: 100%;
+        padding: 15px;
+        border-radius: 12px;
+        border: 2px solid var(--ion-color-danger); /* Borde danger */
+        margin-bottom: 30px; 
+        height: 50px; 
+        font-size: 16px;
+        box-sizing: border-box;
+
+        /* Estilo al enfocar */
+        &:focus {
+            outline: none;
+            border-color: var(--ion-color-danger-shade);
+            box-shadow: 0 0 0 3px rgba(var(--ion-color-danger-rgb), 0.3);
+        }
+    }
+
+    /* ------------------- */
+    /* Estilo de los BOTONES */
+    /* ------------------- */
+    .botones-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* Espacio visible entre los dos botones */
+    }
+    
+    .custom-button {
+        width: 100%;
+        height: 50px;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background-color 0.2s, opacity 0.2s;
+        margin: 0;
+    }
+
+    /* Botón "Enviar" (Color Danger) */
+    .btn-enviar {
+        background: var(--ion-color-danger);
+        color: white;
+        border: none;
+    }
+
+    /* Botón "Cancelar" (Color Medium Outline) */
+    .btn-cancelar {
+        background: transparent;
+        color: var(--ion-color-medium);
+        border: 2px solid var(--ion-color-medium);
+    }
+    
+    /* Estilos al presionar o pasar el mouse (opcional) */
+    .custom-button:active {
+        opacity: 0.8;
+    }
+}
+
 
