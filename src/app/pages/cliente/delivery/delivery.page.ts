@@ -187,34 +187,54 @@ export class DeliveryPage implements AfterViewChecked {
     this.map.invalidateSize();
   }
 
-  confirmarUbicacion() {
+  async confirmarUbicacion() {
     this.direccionConfirmada = true;
-    // Opcionalmente cambiar a la vista del menú después de confirmar
     this.vistaActual = 'menu';
-    console.log('Dirección escrita:', this.direccion);
-    console.log('Latitud:', this.latitud);
-    console.log('Longitud:', this.longitud);
 
-    // Verificamos que haya coordenadas y dirección
-    if (!this.direccion || !this.latitud || !this.longitud) {
+    // Verificamos que haya coordenadas
+    if (!this.latitud || !this.longitud) {
       this.ui.mostrarToast(
-        'Por favor, completá la dirección y seleccioná la ubicación en el mapa',
+        'Por favor, seleccioná la ubicación en el mapa',
         'error'
       );
       return;
     }
 
-    // Guardamos todo junto en un objeto o texto formateado
-    this.direccionFinal = {
-      direccion: this.direccion,
-      latitud: this.latitud,
-      longitud: this.longitud,
-    };
-    console.log('Dirección guardada:', this.direccionFinal);
-    this.direccionConfirmada = true;
-    this.ui.mostrarToast('Ubicación guardada con éxito 🚴‍♂️📦', 'exito');
+    try {
+      // 🔁 Obtener dirección automática (calle y número)
+      const url = `https://nominatim.openstreetmap.org/reverse?lat=${this.latitud}&lon=${this.longitud}&format=json&addressdetails=1`;
+      const response = await fetch(url);
+      const data = await response.json();
 
-    console.log('Dirección final guardada:', this.direccionFinal);
+      const calle = data.address?.road || '';
+      const numero = data.address?.house_number || '';
+      const ciudad =
+        data.address?.city || data.address?.town || data.address?.village || '';
+      const direccionMapa = [calle, numero, ciudad].filter(Boolean).join(' ');
+
+      // 🧩 Concatenar con la dirección que escribió el usuario
+      const direccionCombinada = [direccionMapa, ''].filter(Boolean).join(', ');
+
+      // Guardar todo junto
+      this.direccionFinal = {
+        direccion: direccionCombinada,
+        latitud: this.latitud,
+        longitud: this.longitud,
+      };
+
+      console.log('Dirección final guardada:', this.direccionFinal);
+      this.ui.mostrarToast(
+        'Pedido registrado con exito sera retirado en:' +
+          this.direccionFinal.direccion,
+        'exito'
+      );
+    } catch (error) {
+      console.error('Error al obtener dirección:', error);
+      this.ui.mostrarToast(
+        'No se pudo obtener la dirección. Intentá nuevamente.',
+        'error'
+      );
+    }
   }
 
   // ====================== CANTIDAD ======================

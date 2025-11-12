@@ -10,6 +10,7 @@ import {
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { IonicModule } from '@ionic/angular';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-administrar-delivery',
@@ -27,55 +28,107 @@ export class AdministrarDeliveryPage implements OnInit {
   productos: any[] = [];
   subtotal: number = 0;
   direccion: any = null;
+  pedidosDelivery: any[] = [];
+
+  private lugarLocal: L.LatLngExpression = [
+    -34.66251759431584, -58.36466224011462,
+  ];
+  private apiKey =
+    'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjdlMDU3MzM5MWEzNjQ3MmViNDAxZjJkMjc2MjI1MGZiIiwiaCI6Im11cm11cjY0In0=';
 
   dbService = inject(DbService);
   private ui = inject(UiService);
+  private http = inject(HttpClient);
+
   mostrarInputTiempo: boolean = false;
-  tiempoMinutos: any;
 
   constructor() {}
 
   async ngOnInit() {
-    await this.cargarPedido();
-    console.log('Hol' + this.pedido.id);
+    await this.cargarPedidosDelivery();
   }
 
-  async cargarPedido() {
-    const { data, error } = await this.dbService.traerPedidosDelivery();
+  async cargarPedidosDelivery() {
+    const { data, error } = await this.dbService.traerPedidosPendientesDuenio();
 
     if (error) {
-      console.error('Error al cargar pedido:', error);
+      console.error('Error al cargar pedidos:', error);
       return;
     }
 
     if (data && data.length > 0) {
-      // Tomamos el más reciente (primero en el array)
-      const pedido = data[0];
-      this.pedido = pedido;
-      this.subtotal = pedido.subtotal ?? 0;
-      this.direccion = pedido.direccion ?? {};
+      this.pedidosDelivery = await Promise.all(
+        data.map(async (pedido) => {
+          let productos: any[] = [];
+          if (pedido.productos) {
+            if (Array.isArray(pedido.productos)) {
+              productos = pedido.productos;
+            } else {
+              productos = Object.values(pedido.productos).flat();
+            }
+          }
 
-      // ✅ Corregido: combinar productos de todas las categorías (bar, cocina, etc.)
-      if (pedido.productos) {
-        if (Array.isArray(pedido.productos)) {
-          this.productos = pedido.productos;
-        } else {
-          this.productos = Object.values(pedido.productos).flat();
-        }
-      } else {
-        this.productos = [];
-      }
+          // Calcular tiempo y distancia entre el local y el destino
+          let tiempoEstimado = 0;
+          let distanciaKm = 0;
+
+          if (
+            pedido.direccion &&
+            Array.isArray(pedido.direccion) &&
+            pedido.direccion.length >= 3
+          ) {
+            const [, lat, lng] = pedido.direccion;
+            const resultado = await this.calcularDistanciaYTiempo(
+              this.lugarLocal as [number, number],
+              [lat, lng]
+            );
+
+            tiempoEstimado = resultado.duracionMin;
+            distanciaKm = resultado.distanciaKm;
+          }
+
+          return {
+            ...pedido,
+            productos,
+            subtotal: pedido.subtotal ?? 0,
+            direccion: pedido.direccion ?? {},
+            tiempoEstimado,
+            distanciaKm,
+          };
+        })
+      );
+
+      console.log('Pedidos de delivery cargados:', this.pedidosDelivery);
+    } else {
+      this.pedidosDelivery = [];
     }
   }
 
-  aceptarPedido() {
+  async calcularDistanciaYTiempo(
+    origen: [number, number],
+    destino: [number, number]
+  ): Promise<{ distanciaKm: number; duracionMin: number }> {
+    const url = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${this.apiKey}&start=${origen[1]},${origen[0]}&end=${destino[1]},${destino[0]}`;
+
     try {
-      //this.mostrarInputTiempo = true;
-      console.log('Hol' + this.pedido.id);
+      const res: any = await this.http.get(url).toPromise();
+      const segment = res.features[0].properties.segments[0];
+      const distanciaKm = +(segment.distance / 1000).toFixed(2);
+      const duracionMin = +(segment.duration / 60).toFixed(1);
+      return { distanciaKm, duracionMin };
+    } catch (error) {
+      console.error('Error al calcular ruta:', error);
+      return { distanciaKm: 0, duracionMin: 0 };
+    }
+  }
+
+  aceptarPedido(pedido: any) {
+    try {
+      console.log('Pedido aceptado:', pedido.tiempoEstimado);
       this.dbService.AprobacionPedidoDelivery(
-        this.pedido.id,
+        pedido.id,
         true,
-        this.tiempoMinutos
+        pedido.tiempoEstimado
       );
       this.ui.mostrarToast('Pedido aceptado con éxito', 'exito');
     } catch (error) {
@@ -83,16 +136,17 @@ export class AdministrarDeliveryPage implements OnInit {
       console.error('Error al aceptar el pedido:', error);
     }
   }
-  rechazarPedido() {
+
+  rechazarPedido(pedido: any) {
     try {
-      console.log('Hol' + this.pedido.id);
-      this.dbService.AprobacionPedidoDelivery(this.pedido.id, false, 0);
+      this.dbService.AprobacionPedidoDelivery(pedido.id, false, 0);
       this.ui.mostrarToast('Pedido rechazado con éxito', 'exito');
     } catch (error) {
       this.ui.mostrarToast('Error a la hora de rechazar el pedido', 'error');
       console.error('Error al aceptar el pedido:', error);
     }
   }
+
   confirmarTiempo() {
     throw new Error('Method not implemented.');
   }

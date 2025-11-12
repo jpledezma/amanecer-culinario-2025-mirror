@@ -177,6 +177,13 @@ export const routes: Routes = [
             (m) => m.DeliveryPage
           ),
       },
+      {
+        path: 'estado-delivery',
+        loadComponent: () =>
+          import(
+            './pages/cliente/verpedido-delivery/verpedido-delivery.component'
+          ).then((m) => m.VerpedidoDeliveryComponent),
+      },
     ],
   },
   {
@@ -263,20 +270,27 @@ export const routes: Routes = [
             (m) => m.InicioPage
           ),
       },
+      {
+        path: 'pedido',
+        loadComponent: () =>
+          import('./pages/delivery/pedido/pedido.component').then(
+            (m) => m.PedidoComponent
+          ),
+      },
+      {
+        path: 'mapa-entrega',
+        loadComponent: () =>
+          import('./pages/delivery/mapa-entrega/mapa-entrega.component').then(
+            (m) => m.MapaEntregaComponent
+          ),
+      },
+      {
+        path: 'chat',
+        loadComponent: () =>
+          import('./pages/delivery/chat/chat.component').then(
+            (m) => m.ChatComponent
+          ),
+      },
     ],
-  },
-  {
-    path: 'delivery',
-    loadComponent: () =>
-      import('./pages/cliente/delivery/delivery.page').then(
-        (m) => m.DeliveryPage
-      ),
-  },
-  {
-    path: 'administrar-delivery',
-    loadComponent: () =>
-      import(
-        './pages/admin/administrar-delivery/administrar-delivery.page'
-      ).then((m) => m.AdministrarDeliveryPage),
   },
 ];

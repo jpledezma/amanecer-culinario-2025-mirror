@@ -5,77 +5,61 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-card *ngIf="pedido" class="pedido-card">
-    <ion-card-header>
-      <ion-card-title>Pedido #{{ pedido.id }}</ion-card-title>
-      <ion-card-subtitle>{{ pedido.created_at | date: 'short' }}</ion-card-subtitle>
-    </ion-card-header>
+  <ion-segment-content id="delivery-aprobacion" class="seccion-pedidos">
+  <ion-text class="titulo">
+    <h2>Pedidos repartidor pendientes</h2>
+  </ion-text>
 
-    <ion-card-content>
-      <!-- Productos -->
-      <ion-list class="productos-list">
-        <ion-list-header>
-          <ion-label class="titulo-seccion">Productos</ion-label>
-        </ion-list-header>
-        <ion-item *ngFor="let p of productos">
-          <ion-label>
-            <h2>{{ p.nombre }}</h2>
-            <p>Cantidad: {{ p.cantidad }}</p>
-          </ion-label>
-        </ion-item>
-        <ion-item lines="full" class="total-item">
-          <ion-label color="secondary"><strong>Subtotal</strong></ion-label>
-          <ion-label slot="end" color="secondary">
-            <strong>${{ subtotal }}</strong>
-          </ion-label>
-        </ion-item>
-      </ion-list>
+  <ng-container *ngIf="pedidosDelivery.length > 0; else sinPedidos">
+    <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
+      <ion-card-header>
+        <ion-card-title>Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-card-title>
+        <ion-card-subtitle>{{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}</ion-card-subtitle>
+      </ion-card-header>
 
-      <!-- Dirección -->
-      <ion-list class="direccion-list">
-        <ion-list-header>
-          <ion-label class="titulo-seccion">Dirección</ion-label>
-        </ion-list-header>
-        <ion-item>
-          <ion-icon name="home-outline" slot="start" color="warning"></ion-icon>
-          <ion-label>
-            <p><strong>Dirección:</strong> {{ direccion?.[0] || 'No especificada' }}</p>
-            <p><strong>Latitud:</strong> {{ direccion?.[1] || '---' }}</p>
-            <p><strong>Longitud:</strong> {{ direccion?.[2] || '---' }}</p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
+      <ion-card-content>
+        <ion-list>
+          <ion-list-header>
+            <ion-label>Dirección</ion-label>
+          </ion-list-header>
+          <ion-item>
+            <ion-label>{{ pedido.direccion[0] ?? 'No especificada' }}</ion-label>
+          </ion-item>
 
-      <!-- Botones de acción -->
-      <div class="acciones">
-        <ion-button expand="block" color="medium" fill="outline" (click)="rechazarPedido()">
-          <ion-icon name="close-circle-outline" slot="start"></ion-icon>
-          Rechazar
-        </ion-button>
+          <ion-list-header>
+            <ion-label>Productos</ion-label>
+          </ion-list-header>
+          <ion-item *ngFor="let prod of pedido.productos">
+            <ion-label>
+              {{ prod.nombre }} × {{ prod.cantidad }}
+            </ion-label>
+          </ion-item>
 
-        <ion-button expand="block" color="warning" (click)="mostrarInputTiempo = true">
-          <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
-          Aceptar
-        </ion-button>
-      </div>
+          <ion-list-header>
+            <ion-label>Subtotal</ion-label>
+          </ion-list-header>
+          <ion-item>
+            <ion-label>${{ pedido.subtotal | number:'1.2-2' }}</ion-label>
+          </ion-item>
+        </ion-list>
 
-      <!-- Input de minutos (se muestra después de aceptar) -->
-      <div *ngIf="mostrarInputTiempo" class="tiempo-input" style="margin-top: 15px;">
-        <ion-item>
-          <ion-label position="floating">Tiempo estimado en minutos</ion-label>
-          <ion-input type="number" [(ngModel)]="tiempoMinutos"></ion-input>
-        </ion-item>
-        <ion-button expand="block" color="success" (click)="  aceptarPedido()">Confirmar tiempo</ion-button>
-      </div>
+        <div class="acciones">
+          <ion-button (click)="aceptarPedido(pedido)" color="success" expand="block" fill="solid">
+            Aprobar Repartidor
+          </ion-button>
+          <ion-button (click)="rechazarPedido(pedido)" color="danger" expand="block" fill="outline">
+            Rechazar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </ng-container>
 
-    </ion-card-content>
-  </ion-card>
+  <ng-template #sinPedidos>
+    <ion-text color="secondary" class="vacio">
+      <h2>No hay pedidos de repartidor pendientes</h2>
+    </ion-text>
+  </ng-template>
+</ion-segment-content>
 
-  <!-- Spinner de carga -->
-  <ion-card *ngIf="!pedido">
-    <ion-card-content class="ion-text-center">
-      <ion-spinner color="warning"></ion-spinner>
-      <p>Cargando pedido...</p>
-    </ion-card-content>
-  </ion-card>
 </ion-content>
