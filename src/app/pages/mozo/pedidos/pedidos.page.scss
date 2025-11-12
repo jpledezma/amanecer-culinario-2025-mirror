@@ -1,9 +1,6 @@
 .selector-vista {
   display: flex;
   flex-wrap: wrap;
-  & > *:first-child {
-    order: 2;
-  }
   & > * {
     flex-grow: 1;
   }

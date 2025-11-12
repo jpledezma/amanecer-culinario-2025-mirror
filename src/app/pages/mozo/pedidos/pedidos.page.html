@@ -5,12 +5,9 @@
 </ion-header>
 
 <ion-header>
-  <ion-segment class="selector-vista">
+  <ion-segment class="selector-vista" value="pendiente-aprobacion">
     <ion-segment-button value="pendiente-aprobacion" content-id="pendiente-aprobacion">
       <ion-label>Pendientes de aprobación</ion-label>
-    </ion-segment-button>
-    <ion-segment-button value="delivery-aprobacion" content-id="delivery-aprobacion">
-      <ion-label>Repartidor</ion-label>
     </ion-segment-button>
     <ion-segment-button value="sin-entregar" content-id="sin-entregar">
       <ion-label>Sin entregar</ion-label>
@@ -27,258 +24,199 @@
   </ion-refresher>
 
   <ion-segment-view class="main-content">
-
-    <!-- PEDIDOS NORMALES -->
+    <!-- Pedidos para aprobar -->
     <ion-segment-content id="pendiente-aprobacion" class="seccion-pedidos">
       <ion-text class="titulo">
         <h2>Pedidos pendientes de aprobación</h2>
       </ion-text>
 
       @if (this.pedidosSinAprobar().length > 0) {
-        <ion-accordion-group expand="inset">
-          @for (pedido of this.pedidosSinAprobar(); track pedido.id) {
-            <ion-accordion>
-              <ion-item slot="header" class="header-accordion">
-                <ion-label>
-                  <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
-                  {{pedido.created_at | date: "dd/MM/yyyy - HH:mm"}}
-                </ion-label>
+      <ion-accordion-group expand="inset">
+        @for (pedido of this.pedidosSinAprobar(); track pedido.id) {
+        <ion-accordion>
+          <ion-item slot="header" class="header-accordion">
+            <ion-label>
+              <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
+              {{pedido.created_at | date: "dd/MM/yyyy - HH:mm"}}
+            </ion-label>
+          </ion-item>
+          <div class="pedido" slot="content">
+            <ion-list>
+              <ion-list-header>
+                <ion-label>Platos</ion-label>
+              </ion-list-header>
+              @for (plato of pedido.productos.cocina; track $index) {
+              <ion-item>
+                <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
               </ion-item>
-              <div class="pedido" slot="content">
-                <ion-list>
-                  <ion-list-header>
-                    <ion-label>Platos</ion-label>
-                  </ion-list-header>
-                  @for (plato of pedido.productos.cocina; track $index) {
-                    <ion-item>
-                      <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
-                    </ion-item>
-                  }
-                  <ion-list-header>
-                    <ion-label>Bebidas</ion-label>
-                  </ion-list-header>
-                  @for (bebida of pedido.productos.bar; track $index) {
-                    <ion-item>
-                      <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
-                    </ion-item>
-                  }
-                  <ion-list-header>
-                    <ion-label>Detalles</ion-label>
-                  </ion-list-header>
-                  <ion-item lines="none">
-                    <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
-                  </ion-item>
-                </ion-list>
-                <ion-button (click)="aprobarPedido(pedido)" color="success" expand="block" fill="clear">
-                  Aprobar
-                </ion-button>
-                <ion-button (click)="rechazarPedido(pedido)" color="danger" expand="block" fill="clear">
-                  Rechazar
-                </ion-button>
-              </div>
-            </ion-accordion>
-          }
-        </ion-accordion-group>
-      } @else {
-        <ion-text color="secondary" class="vacio">
-          <h2>No hay pedidos pendientes</h2>
-        </ion-text>
+              }
+              <ion-list-header>
+                <ion-label>Bebidas</ion-label>
+              </ion-list-header>
+              @for (bebida of pedido.productos.bar; track $index) {
+              <ion-item>
+                <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
+              </ion-item>
+              }
+              <ion-list-header>
+                <ion-label>Detalles</ion-label>
+              </ion-list-header>
+              <ion-item lines="none">
+                <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
+              </ion-item>
+            </ion-list>
+            <ion-button (click)="aprobarPedido(pedido)" color="success" expand="block" fill="clear">
+              Aprobar
+            </ion-button>
+            <ion-button (click)="rechazarPedido(pedido)" color="danger" expand="block" fill="clear">
+              Rechazar
+            </ion-button>
+          </div>
+        </ion-accordion>
+        }
+      </ion-accordion-group>
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos pendientes</h2>
+      </ion-text>
       }
     </ion-segment-content>
 
-    <!-- 🚴‍♂️ PEDIDOS DELIVERY -->
-<ion-segment-content id="delivery-aprobacion" class="seccion-pedidos">
-  <ion-text class="titulo">
-    <h2>Pedidos Repartidorpendientes</h2>
-  </ion-text>
-
-  <ng-container *ngIf="pedidosDelivery?.length! > 0; else sinPedidos">
-    <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
-      <ion-card-header>
-        <ion-card-title>Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-card-title>
-        <ion-card-subtitle>{{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}</ion-card-subtitle>
-      </ion-card-header>
-
-      <ion-card-content>
-        <ion-list>
-          <ion-list-header>
-            <ion-label>Dirección</ion-label>
-          </ion-list-header>
-          <ion-item>
-            <ion-label>{{ pedido.direccion ?? 'No especificada' }}</ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Productos</ion-label>
-          </ion-list-header>
-          <ion-item *ngFor="let prod of pedido.productos">
-            <ion-label>
-              {{ prod.nombre }} × {{ prod.cantidad }}
-            </ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Subtotal</ion-label>
-          </ion-list-header>
-          <ion-item>
-            <ion-label>${{ pedido.subtotal | number:'1.2-2' }}</ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Detalles del cliente</ion-label>
-          </ion-list-header>
-          <ion-item lines="none">
-            <ion-label>{{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-label>
-          </ion-item>
-        </ion-list>
-
-        <div class="acciones">
-          <ion-button (click)="aprobarPedidoDelivery(pedido)" color="success" expand="block" fill="solid">
-            Aprobar Repartidor
-          </ion-button>
-          <ion-button (click)="rechazarPedidoDelivery(pedido)" color="danger" expand="block" fill="outline">
-            Rechazar
-          </ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  </ng-container>
-
-  <ng-template #sinPedidos>
-    <ion-text color="secondary" class="vacio">
-      <h2>No hay pedidos de repartidor pendientes</h2>
-    </ion-text>
-  </ng-template>
-</ion-segment-content>
-
-
-    <!-- 📦 SIN ENTREGAR -->
+    <!-- Pedidos sin entregar -->
     <ion-segment-content id="sin-entregar">
       <ion-text class="titulo">
         <h2>Pedidos sin entregar</h2>
       </ion-text>
 
       @if (this.pedidosSinEntregar().length > 0) {
-        <ion-accordion-group expand="inset">
-          @for (pedido of this.pedidosSinEntregar(); track pedido.id) {
-            <ion-accordion>
-              <ion-item slot="header" class="header-accordion">
-                <ion-label>
-                  <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
-                  {{pedido.created_at | date: "dd/MM - HH:mm"}}
-                </ion-label>
+      <ion-accordion-group expand="inset">
+        @for (pedido of this.pedidosSinEntregar(); track pedido.id) {
+        <ion-accordion>
+          <ion-item slot="header" class="header-accordion">
+            <ion-label>
+              <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
+              {{pedido.created_at | date: "dd/MM - HH:mm"}}
+            </ion-label>
+          </ion-item>
+          <div class="pedido" slot="content">
+            <ion-list>
+              <ion-list-header>
+                <ion-label>Platos</ion-label>
+              </ion-list-header>
+              @for (plato of pedido.productos.cocina; track $index) {
+              <ion-item>
+                <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
               </ion-item>
-              <div class="pedido" slot="content">
-                <ion-list>
-                  <ion-list-header>
-                    <ion-label>Platos</ion-label>
-                  </ion-list-header>
-                  @for (plato of pedido.productos.cocina; track $index) {
-                    <ion-item>
-                      <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
-                    </ion-item>
-                  }
-                  <ion-list-header>
-                    <ion-label>Bebidas</ion-label>
-                  </ion-list-header>
-                  @for (bebida of pedido.productos.bar; track $index) {
-                    <ion-item>
-                      <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
-                    </ion-item>
-                  }
-                  <ion-list-header>
-                    <ion-label>Detalles</ion-label>
-                  </ion-list-header>
-                  <ion-item>
-                    <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Listo en la cocina:</ion-label>
-                    <ion-icon slot="end" [name]="pedido.cocina_listo ? 'checkmark' : 'close'"
-                      [color]="pedido.cocina_listo ? 'success' : 'danger'"></ion-icon>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Listo en el bar:</ion-label>
-                    <ion-icon slot="end" [name]="pedido.bar_listo ? 'checkmark' : 'close'"
-                      [color]="pedido.bar_listo ? 'success' : 'danger'"></ion-icon>
-                  </ion-item>
-                  <ion-item lines="none">
-                    <ion-label>Tiempo transcurrido: {{calcularMinutosTranscurridos(pedido)}} minutos</ion-label>
-                  </ion-item>
-                </ion-list>
-                @if (pedido.cocina_listo && pedido.bar_listo) {
-                  <ion-text color="success" class="estado-pedido">
-                    <h3>¡Listo para entregar!</h3>
-                  </ion-text>
-                } @else {
-                  <ion-text color="warning" class="estado-pedido">
-                    <h3>Pendiente</h3>
-                  </ion-text>
-                }
-              </div>
-            </ion-accordion>
-          }
-        </ion-accordion-group>
-      } @else {
-        <ion-text color="secondary" class="vacio">
-          <h2>No hay pedidos pendientes</h2>
-        </ion-text>
+              }
+              <ion-list-header>
+                <ion-label>Bebidas</ion-label>
+              </ion-list-header>
+              @for (bebida of pedido.productos.bar; track $index) {
+              <ion-item>
+                <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
+              </ion-item>
+              }
+              <ion-list-header>
+                <ion-label>Detalles</ion-label>
+              </ion-list-header>
+              <ion-item>
+                <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label>Listo en la cocina:</ion-label>
+                <ion-icon slot="end" [name]="pedido.cocina_listo ? 'checkmark' : 'close'"
+                  [color]="pedido.cocina_listo ? 'success' : 'danger'"></ion-icon>
+              </ion-item>
+              <ion-item>
+                <ion-label>Listo en el bar:</ion-label>
+                <ion-icon slot="end" [name]="pedido.bar_listo ? 'checkmark' : 'close'"
+                  [color]="pedido.bar_listo ? 'success' : 'danger'"></ion-icon>
+              </ion-item>
+              <ion-item lines="none">
+                <ion-label>Tiempo transcurrido: {{calcularMinutosTranscurridos(pedido)}} minutos</ion-label>
+              </ion-item>
+            </ion-list>
+            @if (pedido.cocina_listo && pedido.bar_listo) {
+            <ion-text color="success" class="estado-pedido">
+              <h3>¡Listo para entregar!</h3>
+            </ion-text>
+            }
+            @else {
+            <ion-text color="warning" class="estado-pedido">
+              <h3>Pendiente</h3>
+            </ion-text>
+
+            }
+          </div>
+        </ion-accordion>
+        }
+      </ion-accordion-group>
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos pendientes</h2>
+      </ion-text>
       }
     </ion-segment-content>
 
-    <!-- 💰 CONFIRMAR PAGO -->
+    <!-- Pedidos para confirmar pago -->
     <ion-segment-content id="confirmar-pago">
       <ion-text class="titulo">
         <h2>Pedidos para confirmar pago</h2>
       </ion-text>
 
       @if (this.pedidosParaConfirmarPago().length > 0) {
-        <ion-accordion-group expand="inset">
-          @for (pedido of this.pedidosParaConfirmarPago(); track pedido.id) {
-            <ion-accordion>
-              <ion-item slot="header" class="header-accordion">
-                <ion-label>
-                  <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
-                  {{pedido.created_at | date: "dd/MM/yyyy - HH:mm"}}
+      <ion-accordion-group expand="inset">
+        @for (pedido of this.pedidosParaConfirmarPago(); track pedido.id) {
+        <ion-accordion>
+          <ion-item slot="header" class="header-accordion">
+            <ion-label>
+              <span>Mesa {{pedido.usuario?.mesa || 'desconocida'}}</span>
+              {{pedido.created_at | date: "dd/MM/yyyy - HH:mm"}}
+            </ion-label>
+          </ion-item>
+          <div class="pedido" slot="content">
+            <ion-list>
+              <ion-list-header>
+                <ion-label>Detalles</ion-label>
+              </ion-list-header>
+              <ion-item>
+                <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label>Subtotal: ${{pedido.subtotal}}</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label>Descuento: {{pedido.descuento}}%</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label>Propina: {{pedido.propina}}%</ion-label>
+              </ion-item>
+              <ion-item>
+                <ion-label color="secondary" style="font-size: 20px;">
+                  Total: ${{pedido.subtotal -
+                  pedido.subtotal * pedido.descuento / 100 +
+                  pedido.subtotal * pedido.propina / 100}}
                 </ion-label>
               </ion-item>
-              <div class="pedido" slot="content">
-                <ion-list>
-                  <ion-list-header>
-                    <ion-label>Detalles</ion-label>
-                  </ion-list-header>
-                  <ion-item>
-                    <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Subtotal: ${{pedido.subtotal}}</ion-label>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Descuento: {{pedido.descuento}}%</ion-label>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Propina: {{pedido.propina}}%</ion-label>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label color="secondary" style="font-size: 20px;">
-                      Total: ${{pedido.subtotal - pedido.subtotal * pedido.descuento / 100 + pedido.subtotal * pedido.propina / 100}}
-                    </ion-label>
-                  </ion-item>
-                </ion-list>
-                <ion-button (click)="confirmarPago(pedido)" color="success" expand="block" fill="clear">
-                  Confirmar pago
-                </ion-button>
-              </div>
-            </ion-accordion>
-          }
-        </ion-accordion-group>
-      } @else {
-        <ion-text color="secondary" class="vacio">
-          <h2>No hay pedidos pendientes</h2>
-        </ion-text>
+            </ion-list>
+            <ion-button (click)="confirmarPago(pedido)" color="success" expand="block" fill="clear">
+              Confirmar pago
+            </ion-button>
+          </div>
+        </ion-accordion>
+        }
+      </ion-accordion-group>
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos pendientes</h2>
+      </ion-text>
       }
     </ion-segment-content>
   </ion-segment-view>
+
 </ion-content>
 
 <ion-footer>
@@ -286,5 +224,5 @@
 </ion-footer>
 
 @if (this.mostrarSpinner) {
-  <app-spinner></app-spinner>
+<app-spinner></app-spinner>
 }
