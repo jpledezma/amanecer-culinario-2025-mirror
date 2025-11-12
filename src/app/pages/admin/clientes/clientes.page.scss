@@ -1,6 +1,6 @@
 h1 {
   text-align: center;
-  margin: 20px 0;
+  margin: 10px 0;
 }
 
 .vacio {
@@ -9,62 +9,44 @@ h1 {
 }
 
 .clientes {
-  width: 100vw;
-  padding: 16px;
-  border-radius: 20px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  padding: 10px 20px;
+  overflow-x: scroll;
+  scroll-snap-type: x mandatory;
 }
 
-.cliente {
-  padding: 10px;
+.clientes .card {
+  scroll-snap-align: center;
   width: 100%;
-  border: 1px solid var(--ion-color-secondary);
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: start;
-  gap: 16px;
-}
-
-.cliente .foto {
-  width: 110px;
-  aspect-ratio: 1 / 1;
-  border-radius: 35%;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: 50% 50%;
-  border: 1px solid var(--ion-color-medium);
-}
-
-.cliente .datos {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: start;
-  gap: 10px;
-  & > * {
-    padding: 0;
-    margin: 0;
+  min-width: 100%;
+  padding: 20px;
+  color: white;
+  ion-card-title {
+    font-size: 30px;
+    text-align: center;
   }
-  .nombre {
+  ion-card-content p {
     font-size: 18px;
   }
-  .email,
-  .dni {
-    font-size: 12px;
+  ion-button {
+    margin: 20px 10px;
+    --padding-top: 16px;
   }
 }
 
-.cliente .acciones {
+.clientes .card img {
+  width: 80%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+  margin: 16px auto;
+}
+
+.card .acciones {
   display: flex;
-  flex-direction: column;
-  margin-left: auto;
-  & > * {
-    & > * {
-      padding: 6px;
-    }
+  justify-content: space-between;
+  ion-icon {
+    font-size: 40px;
   }
 }
