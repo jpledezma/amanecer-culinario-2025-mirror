@@ -100,7 +100,7 @@ export class DbService {
   ) {
     const { error } = await this.supabase.from('pedidos').insert([
       {
-        id_usuario: userId,
+        usuario_id: userId,
         productos,
         subtotal,
       },
