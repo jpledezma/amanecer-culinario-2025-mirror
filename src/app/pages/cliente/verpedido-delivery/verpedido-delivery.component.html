@@ -15,117 +15,137 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-
   <!-- =======================
        🧾 VISTA PEDIDOS
   ======================== -->
-  <ng-container *ngIf="vistaActual === 'pedidos'">
-    <ion-list *ngIf="pedidosDelivery.length > 0; else sinPedidos">
+  @if (vistaActual === 'pedidos') { @if (pedidosDelivery.length > 0) {
+  <ion-list>
+    @for (pedido of pedidosDelivery; track pedido.id) {
+    <ion-card>
+      <ion-card-content>
+        <!-- Dirección -->
+        <p><strong>📍 Dirección:</strong> {{ pedido.direccion[0] }}</p>
 
-      <ion-card *ngFor="let pedido of pedidosDelivery">
-        <ion-card-content>
+        <!-- Productos -->
+        <div class="productos">
+          <p><strong>🍽️ Productos:</strong></p>
+          <ul>
+            @for (prod of pedido.productos; track prod.nombre) {
+            <li>{{ prod.nombre }} — x{{ prod.cantidad }}</li>
+            }
+          </ul>
+        </div>
 
-          <!-- Dirección -->
-          <p><strong>📍 Dirección:</strong> {{ pedido.direccion[0] }}</p>
+        <!-- Subtotal -->
+        <p><strong>💰 Subtotal:</strong> ${{ pedido.subtotal }}</p>
 
-          <!-- Productos -->
-          <div class="productos">
-            <p><strong>🍽️ Productos:</strong></p>
-            <ul>
-              <li *ngFor="let prod of pedido.productos">
-                {{ prod.nombre }} — x{{ prod.cantidad }}
-              </li>
-            </ul>
-          </div>
+        <!-- Tiempo y distancia -->
+        @if (pedido.tiempoEstimado) {
+        <p>
+          <strong>⏱️ Tiempo estimado:</strong> {{ pedido.tiempoEstimado }} min
+          @if (pedido.distanciaKm) {
+          <span>({{ pedido.distanciaKm }} km)</span>
+          }
+        </p>
+        }
 
-          <!-- Subtotal -->
-          <p><strong>💰 Subtotal:</strong> ${{ pedido.subtotal }}</p>
+        <hr />
 
-          <!-- Tiempo y distancia -->
-          <p *ngIf="pedido.tiempoEstimado">
-            <strong>⏱️ Tiempo estimado:</strong> {{ pedido.tiempoEstimado }} min
-            <span *ngIf="pedido.distanciaKm">({{ pedido.distanciaKm }} km)</span>
-          </p>
+        <!-- Estados -->
+        <div class="estados">
+          <p><strong>Estado del Pedido:</strong></p>
+          <ul>
+            <li [class.ok]="pedido.aprobado_duenio">Aprobado dueño</li>
+            <li [class.ok]="pedido.probado_mozo">Probado mozo</li>
+            <li [class.ok]="pedido.bar_listo">Bar listo</li>
+            <li [class.ok]="pedido.cocina_listo">Cocina lista</li>
+            <li [class.ok]="pedido.delivery_listo">Delivery listo</li>
+            <li [class.ok]="pedido.entregado">Entregado</li>
+            <li [class.ok]="pedido.pago">Pago realizado</li>
+          </ul>
+        </div>
 
-          <hr />
-
-          <!-- Estados -->
-          <div class="estados">
-            <p><strong>Estado del Pedido:</strong></p>
-            <ul>
-              <li [class.ok]="pedido.aprobado_duenio">Aprobado dueño</li>
-              <li [class.ok]="pedido.probado_mozo">Probado mozo</li>
-              <li [class.ok]="pedido.bar_listo">Bar listo</li>
-              <li [class.ok]="pedido.cocina_listo">Cocina lista</li>
-              <li [class.ok]="pedido.delivery_listo">Delivery listo</li>
-              <li [class.ok]="pedido.entregado">Entregado</li>
-              <li [class.ok]="pedido.pago">Pago realizado</li>
-            </ul>
-          </div>
-
-        </ion-card-content>
-      </ion-card>
-    </ion-list>
-
-    <ng-template #sinPedidos>
-      <div class="sin-pedidos">
-        <ion-icon name="restaurant-outline" size="large"></ion-icon>
-        <p>Usted no realizó ningún pedido o está en espera de aprobación.</p>
-      </div>
-    </ng-template>
-  </ng-container>
+        <!-- ✅ Botón Confirmar Entrega (solo si está listo para entregar) -->
+        @if (pedido.delivery_listo && !pedido.entregado) {
+        <div class="confirmacion-btn-container">
+          <button
+            id="confirmacion-entrega"
+            (click)="confirmarEntrega(pedido.id)"
+          >
+            Confirmar Entrega
+          </button>
+        </div>
+        }
+      </ion-card-content>
+    </ion-card>
+    }
+  </ion-list>
+  } @else {
+  <div class="sin-pedidos">
+    <ion-icon name="restaurant-outline" size="large"></ion-icon>
+    <p>Usted no realizó ningún pedido o está en espera de aprobación.</p>
+  </div>
+  } }
 
   <!-- =======================
        💬 VISTA CHAT
   ======================== -->
-  <ng-container *ngIf="vistaActual === 'chat'">
-    <div class="main-content">
-  <div class="mensajes">
-    <ion-grid>
-      @for (mensaje of this.mensajes(); track mensaje) {
-      <ion-row>
-        @if (mensaje.id_usuario === this.cliente()?.id) {
-        <ion-col offset="3" size="9" class="mensaje mensaje-cliente">
-          <p>{{ mensaje.mensaje }}</p>
-          <div class="footer-mensaje">
-            <span class="fecha">{{ mensaje.created_at | date:'dd/MM HH:mm' }}</span>
-          </div>
-        </ion-col>
+  @if (vistaActual === 'chat') {
+  <div class="main-content">
+    <div class="mensajes">
+      <ion-grid>
+        @for (mensaje of this.mensajes(); track mensaje) {
+        <ion-row>
+          @if (mensaje.id_usuario === this.cliente()?.id) {
+          <ion-col offset="3" size="9" class="mensaje mensaje-cliente">
+            <p>{{ mensaje.mensaje }}</p>
+            <div class="footer-mensaje">
+              <span class="fecha">
+                {{ mensaje.created_at | date : "dd/MM HH:mm" }}
+              </span>
+            </div>
+          </ion-col>
+          } @else {
+          <ion-col size="9" class="mensaje mensaje-mozo">
+            <div class="header-mensaje">
+              <img [src]="mensaje.usuario.url_foto" alt="" />
+              <span class="nombre-usuario">
+                {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
+              </span>
+            </div>
+            <p>{{ mensaje.mensaje }}</p>
+            <div class="footer-mensaje">
+              <span class="fecha">
+                {{ mensaje.created_at | date : "dd/MM - HH:mm" }}
+              </span>
+            </div>
+          </ion-col>
+          }
+        </ion-row>
         }
-        @else {
-        <ion-col size="9" class="mensaje mensaje-mozo">
-          <div class="header-mensaje">
-            <img [src]="mensaje.usuario.url_foto" alt="">
-            <span class="nombre-usuario">
-              {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
-            </span>
-          </div>
-          <p>{{ mensaje.mensaje }}</p>
-          <div class="footer-mensaje">
-            <span class="fecha">{{ mensaje.created_at | date:'dd/MM - HH:mm' }}</span>
-          </div>
-        </ion-col>
-        }
-      </ion-row>
-      }
-    </ion-grid>
-  </div>
-
-  <div class="footer">
-    <div class="controles">
-      <ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu consulta aquí"></ion-textarea>
-      <ion-button shape="round" fill="outline" color="success" (click)="enviarMensaje()"
-        [disabled]="!this.mensajeParaEnviar">
-        <ion-icon slot="icon-only" name="send"></ion-icon>
-      </ion-button>
+      </ion-grid>
     </div>
-    <ion-footer>
-      <p>
-        &nbsp;
-      </p>
-    </ion-footer>
-  </div>
-</div>
-  </ng-container>
 
+    <div class="footer">
+      <div class="controles">
+        <ion-textarea
+          [(ngModel)]="mensajeParaEnviar"
+          placeholder="Escribe tu consulta aquí"
+        ></ion-textarea>
+        <ion-button
+          shape="round"
+          fill="outline"
+          color="success"
+          (click)="enviarMensaje()"
+          [disabled]="!this.mensajeParaEnviar"
+        >
+          <ion-icon slot="icon-only" name="send"></ion-icon>
+        </ion-button>
+      </div>
+      <ion-footer>
+        <p>&nbsp;</p>
+      </ion-footer>
+    </div>
+  </div>
+  }
 </ion-content>

@@ -19,6 +19,8 @@ import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { DatePipe } from '@angular/common';
 import { addIcons } from 'ionicons';
+import { Router } from '@angular/router';
+import { ClienteStateService } from 'src/app/services/cliente-state';
 
 @Component({
   selector: 'app-verpedido-delivery',
@@ -29,14 +31,16 @@ import { addIcons } from 'ionicons';
 export class VerpedidoDeliveryComponent implements OnInit, OnDestroy {
   vistaActual = 'pedidos';
   pedidosDelivery: any[] = [];
-
+  private router = inject(Router);
   dbService = inject(DbService);
   authService = inject(AuthService);
   uiService = inject(UiService);
   pushNotifications = inject(PushNotificationsService);
+  clientState = inject(ClienteStateService);
 
   mensajes = signal<MensajeChat[]>([]);
   suscripcion!: RealtimeChannel;
+  mostrarSpinner = false;
 
   mensajeParaEnviar = '';
   cliente = computed(() => this.authService.userDB());
@@ -199,5 +203,32 @@ export class VerpedidoDeliveryComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+  async confirmarEntrega(idDelivery: number) {
+    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
+      '¿Seguro quieres confirmar la entrega del pedido?',
+      'success'
+    );
+    if (respuesta !== true) return;
+
+    const error = await this.dbService.confirmarEntregaDelivery(idDelivery);
+
+    if (error) {
+      this.uiService.mostrarToast(
+        'Ocurrió un error al confirmar la entrega',
+        'error'
+      );
+      return;
+    }
+
+    this.uiService.mostrarToast('Entrega confirmada correctamente', 'exito');
+    this.clientState.setEstado('pedido-entregado');
+
+    // 🔄 Actualizar el pedido localmente
+    const pedido = this.pedidosDelivery.find((p) => p.id === idDelivery);
+    if (pedido) pedido.entregado = true;
+
+    this.router.navigateByUrl('/cliente/inicio');
   }
 }

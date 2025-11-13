@@ -40,7 +40,7 @@ export class AgregarOpinionComponent implements OnInit {
   mostrarSpinner = false;
 
   preguntas = [
-    { key: 'limpieza', texto: '¿Qué tan limpia te pareció el restaurante?' },
+    { key: 'higiene', texto: '¿Cómo calificarías la higiene general?' },
     { key: 'atencion', texto: '¿Cómo calificarías la atención del personal?' },
     { key: 'precio', texto: '¿Qué tan justo te pareció el precio?' },
     { key: 'satisfaccion', texto: '¿Qué tan satisfecho estás en general?' },
