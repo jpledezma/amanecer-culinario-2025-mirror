@@ -10,5 +10,6 @@
 
 .lista-espera::before {
   background-image: url(../../../../assets/images/fila-espera.webp);
-  background-position: 0% -80% !important;
+  background-position: 0% 0% !important;
+  background-size: auto 100% !important;
 }

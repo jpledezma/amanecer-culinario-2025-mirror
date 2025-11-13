@@ -1,14 +1,11 @@
 .pedidos::before {
   background-image: url(../../../../assets/images/menu.webp);
   background-position: 0% 0% !important;
-}
-
-.pagos::before {
-  background-image: url(../../../../assets/images/pago.jpg);
-  background-position: 0% 50% !important;
+  background-size: auto 100% !important;
 }
 
 .consultas::before {
   background-image: url(../../../../assets/images/chat.webp);
-  background-position: 0% 50% !important;
+  background-position: 0% 0% !important;
+  background-size: auto 100% !important;
 }
