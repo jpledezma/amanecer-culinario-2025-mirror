@@ -47,7 +47,7 @@ export class OpinionesPage implements OnInit {
   lineChartData!: ChartData<'line'>;
 
   paginaActual = 1;
-  itemsPorPagina = 3;
+  itemsPorPagina = 4;
 
   apto_agregar_opinion = false;
   vistaActual: any;
