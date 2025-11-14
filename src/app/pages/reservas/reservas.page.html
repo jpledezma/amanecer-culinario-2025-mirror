@@ -8,7 +8,6 @@
 
       <div class="reserva-form-wrapper">
         <form [formGroup]="form">
-          <!-- Fecha -->
           <ion-input
             class="reserva-input"
             formControlName="fecha"
@@ -19,18 +18,19 @@
             required
           ></ion-input>
 
-          <!-- Hora -->
           <ion-select
             class="reserva-input"
             formControlName="hora"
+            label="Hora:"
+            fill="outline"
             placeholder="Selecciona una hora"
+            interface="alert"
           >
             <ion-select-option *ngFor="let h of horaOpciones" [value]="h">
               {{ h }}
             </ion-select-option>
           </ion-select>
 
-          <!-- Comensales -->
           <ion-input
             class="reserva-input"
             formControlName="comensales"
@@ -42,7 +42,6 @@
             required
           ></ion-input>
 
-          <!-- Botón -->
           <ion-button
             class="reserva-button"
             expand="block"
