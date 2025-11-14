@@ -125,6 +125,20 @@ export class DbService {
     return error;
   }
 
+  async actualizarPedidoDeliveryPago(
+    pedidoId: number,
+    pago: boolean,
+    propina: number = 0
+  ) {
+    console.log('soy elpedido id' + pedidoId);
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ pago, propina })
+      .eq('id', pedidoId);
+
+    return error;
+  }
+
   async modificarPedido(
     idPedido: number,
     productos: ProductosPedido,
@@ -374,7 +388,7 @@ export class DbService {
   async AprobacionPedidoDelivery(id: number, estado: boolean, tiempo: number) {
     const { data, error } = await this.supabase
       .from('delivery')
-      .update({ aprobado_duenio: estado, tiempo: tiempo })
+      .update({ aprobado_duenio: estado, tiempo: tiempo, probado_mozo: true })
       .eq('id', id);
 
     return error;
@@ -425,9 +439,6 @@ export class DbService {
       case 1:
         campo = 'bar_listo';
         break;
-      case 2:
-        campo = 'probado_mozo';
-        break;
       default:
         throw new Error('Tipo inválido');
     }
@@ -453,7 +464,9 @@ export class DbService {
     `
       )
       .eq('aprobado_duenio', true)
-      .is(campo, null)
+
+      .in(campo, [false, null])
+
       .order('created_at', { ascending: false });
 
     const { data, error } = await query;
@@ -472,6 +485,113 @@ export class DbService {
     }));
 
     return { error: null, data: pedidos };
+  }
+
+  async traerPedidosPendientesDePago() {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select(
+        `
+      id,
+      created_at,
+      id_usuario,
+      direccion,
+      productos,
+      subtotal,
+      aprobado_duenio,
+      cocina_listo,
+      bar_listo,
+      delivery_listo,
+      entregado,
+      pago,
+      confirmacion_pago,
+      probado_mozo
+    `
+      )
+      .eq('aprobado_duenio', true)
+      .eq('cocina_listo', true)
+      .eq('bar_listo', true)
+      .eq('delivery_listo', true)
+      .eq('entregado', true)
+      .in('pago', [false, null])
+
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al traer pedidos:', error.message);
+      return { error, data: null };
+    }
+
+    const pedidos = (data ?? []).map((p) => ({
+      ...p,
+      direccion:
+        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
+      productos:
+        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
+    }));
+
+    return { error: null, data: pedidos };
+  }
+
+  async traerPedidosPendientesDeConfirmacionPago() {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select(
+        `
+      id,
+      created_at,
+      id_usuario,
+      direccion,
+      productos,
+      subtotal,
+      aprobado_duenio,
+      cocina_listo,
+      bar_listo,
+      delivery_listo,
+      entregado,
+      pago,
+      confirmacion_pago,
+      propina,descuento
+    `
+      )
+      .eq('aprobado_duenio', true)
+      .eq('cocina_listo', true)
+      .eq('bar_listo', true)
+      .eq('delivery_listo', true)
+      .eq('entregado', true)
+      .eq('pago', true)
+      .in('confirmacion_pago', [false, null])
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error al traer pedidos:', error.message);
+      return { error, data: null };
+    }
+
+    const pedidos = (data ?? []).map((p) => ({
+      ...p,
+      direccion:
+        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
+      productos:
+        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
+    }));
+
+    return { error: null, data: pedidos };
+  }
+
+  async confirmarPagoPedidoDelivery(id: number) {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .update({ confirmacion_pago: true })
+      .eq('id', id)
+      .select();
+
+    if (error) {
+      console.error('Error al confirmar pago del pedido:', error.message);
+      return { error, data: null };
+    }
+
+    return { error: null, data };
   }
 
   async traerPedidosPendientesDuenio() {
@@ -495,7 +615,7 @@ export class DbService {
       probado_mozo
     `
       )
-      .is('aprobado_duenio', null)
+      .in('aprobado_duenio', [false, null])
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -582,7 +702,7 @@ export class DbService {
       .eq('cocina_listo', true)
       .eq('bar_listo', true)
       .eq('probado_mozo', true)
-      .is('delivery_listo', null)
+      .in('delivery_listo', [false, null])
       .order('created_at', { ascending: false });
 
     if (error) {

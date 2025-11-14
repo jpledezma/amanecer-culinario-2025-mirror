@@ -86,71 +86,6 @@
       }
     </ion-segment-content>
 
-    <!-- 🚴‍♂️ PEDIDOS DELIVERY -->
-<ion-segment-content id="delivery-aprobacion" class="seccion-pedidos">
-  <ion-text class="titulo">
-    <h2>Pedidos Repartidorpendientes</h2>
-  </ion-text>
-
-  <ng-container *ngIf="pedidosDelivery?.length! > 0; else sinPedidos">
-    <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
-      <ion-card-header>
-        <ion-card-title>Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-card-title>
-        <ion-card-subtitle>{{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}</ion-card-subtitle>
-      </ion-card-header>
-
-      <ion-card-content>
-        <ion-list>
-          <ion-list-header>
-            <ion-label>Dirección</ion-label>
-          </ion-list-header>
-          <ion-item>
-            <ion-label>{{ pedido.direccion ?? 'No especificada' }}</ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Productos</ion-label>
-          </ion-list-header>
-          <ion-item *ngFor="let prod of pedido.productos">
-            <ion-label>
-              {{ prod.nombre }} × {{ prod.cantidad }}
-            </ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Subtotal</ion-label>
-          </ion-list-header>
-          <ion-item>
-            <ion-label>${{ pedido.subtotal | number:'1.2-2' }}</ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Detalles del cliente</ion-label>
-          </ion-list-header>
-          <ion-item lines="none">
-            <ion-label>{{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-label>
-          </ion-item>
-        </ion-list>
-
-        <div class="acciones">
-          <ion-button (click)="aprobarPedidoDelivery(pedido)" color="success" expand="block" fill="solid">
-            Aprobar Repartidor
-          </ion-button>
-          <ion-button (click)="rechazarPedidoDelivery(pedido)" color="danger" expand="block" fill="outline">
-            Rechazar
-          </ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  </ng-container>
-
-  <ng-template #sinPedidos>
-    <ion-text color="secondary" class="vacio">
-      <h2>No hay pedidos de repartidor pendientes</h2>
-    </ion-text>
-  </ng-template>
-</ion-segment-content>
-
 
     <!-- 📦 SIN ENTREGAR -->
     <ion-segment-content id="sin-entregar">
@@ -285,6 +220,3 @@
   <p>&nbsp;</p>
 </ion-footer>
 
-@if (this.mostrarSpinner) {
-  <app-spinner></app-spinner>
-}

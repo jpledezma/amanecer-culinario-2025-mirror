@@ -21,6 +21,14 @@
     <ion-button (click)="navegar('/cliente/reservas')" id="boton-reservas">
       Realizar una reserva
     </ion-button>
+
+    <ion-button (click)="navegar('/cliente/delivery')" id="boton-reservas">
+      Pedir a domicilio
+    </ion-button>
+
+    <ion-button (click)="navegar('/cliente/estado-delivery')" id="boton-reservas">
+      ver estado pedido
+    </ion-button>
     }
   </div>
 
@@ -62,17 +70,6 @@
       class="item-contenido ver-opiniones"
     >
       <h2>Ver opiniones</h2>
-    </button>
-    }
-
-    @if (verDelivery) {
-    <button (click)="navegar('/cliente/delivery')" class="item-contenido ver-opiniones">
-      <h2>Pedir a domicilio</h2>
-    </button>
-    }
-     @if (verDelivery) {
-    <button (click)="navegar('/cliente/estado-delivery')" class="item-contenido ver-opiniones">
-      <h2>ver estado pedido</h2>
     </button>
     }
   </div>

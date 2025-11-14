@@ -69,7 +69,6 @@ import { FormsModule } from '@angular/forms';
     IonSegment,
     IonSegmentButton,
     FormsModule,
-    IonSegmentContent,
   ],
 })
 export class PedidosBarPage implements OnInit {
@@ -94,7 +93,7 @@ export class PedidosBarPage implements OnInit {
   constructor() {}
 
   async ngOnInit() {
-    this.mostrarSpinner = true;
+    //this.mostrarSpinner = true;
     await this.cargarPedidos();
     await this.cargarPedidosDelivery();
     console.log(this.pedidosDelivery[0]?.productos);
@@ -103,6 +102,7 @@ export class PedidosBarPage implements OnInit {
 
   async recargarPagina(event: RefresherCustomEvent) {
     await this.cargarPedidos();
+    await this.cargarPedidosDelivery();
     event.target.complete();
   }
 

@@ -7,7 +7,7 @@
   <ion-toolbar>
     <ion-segment [(ngModel)]="vistaCocina" value="normal" color="warning">
       <ion-segment-button value="normal">
-        <ion-label>Normal</ion-label>
+        <ion-label>Local</ion-label>
       </ion-segment-button>
       <ion-segment-button value="delivery">
         <ion-label>Repartidor</ion-label>
@@ -68,48 +68,62 @@
   <!-- ===================== -->
   <!-- 🛵 COCINA DELIVERY -->
   <!-- ===================== -->
-  <ion-segment-content id="delivery-aprobacion" class="seccion-pedidos">
-  <ion-text class="titulo">
-    <h2>Pedidos repartidor pendientes</h2>
-  </ion-text>
+  <ng-container *ngIf="vistaCocina === 'delivery'">
+  <div id="delivery-aprobacion" class="seccion-pedidos">
 
-  <ng-container *ngIf="pedidosDelivery?.length! > 0; else sinPedidos">
-    <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
-      <ion-card-header>
-        <ion-card-title>Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-card-title>
-        <ion-card-subtitle>{{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}</ion-card-subtitle>
-      </ion-card-header>
+    <ion-text class="titulo">
+      <h2>Pedidos repartidor pendientes</h2>
+    </ion-text>
 
-      <ion-card-content>
-        <ion-list>
-          <ion-list-header>
-            <ion-label>Productos</ion-label>
-          </ion-list-header>
-            <ion-item *ngIf="pedido.productos && pedido.productos.length > 0">
+    <ng-container *ngIf="pedidosDelivery?.length > 0; else sinPedidos">
+      <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
+        <ion-card-header>
+          <ion-card-title>
+            Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}
+          </ion-card-title>
+          <ion-card-subtitle>
+            {{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-list>
+            <ion-list-header>
+              <ion-label>Productos</ion-label>
+            </ion-list-header>
+
+            <ion-item *ngIf="pedido.productos?.length > 0">
               <ion-label>
                 {{ pedido.productos[0].nombre }} × {{ pedido.productos[0].cantidad }}
               </ion-label>
             </ion-item>
-        </ion-list>
 
-        <div class="acciones">
-          <ion-button (click)="aprobarPedidoDelivery(pedido)" color="success" expand="block" fill="solid">
-            Aprobar Repartidor
-          </ion-button>
-          <ion-button (click)="rechazarPedidoDelivery(pedido)" color="danger" expand="block" fill="outline">
-            Rechazar
-          </ion-button>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  </ng-container>
+          </ion-list>
 
-  <ng-template #sinPedidos>
-    <ion-text color="secondary" class="vacio">
-      <h2>No hay pedidos de repartidor  pendientes</h2>
-    </ion-text>
-  </ng-template>
-</ion-segment-content>
+          <div class="acciones">
+            <ion-button (click)="aprobarPedidoDelivery(pedido)"
+                        color="success" expand="block" fill="solid">
+              Aprobar Repartidor
+            </ion-button>
+
+            <ion-button (click)="rechazarPedidoDelivery(pedido)"
+                        color="danger" expand="block" fill="outline">
+              Rechazar
+            </ion-button>
+          </div>
+
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+
+    <ng-template #sinPedidos>
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos de repartidor pendientes</h2>
+      </ion-text>
+    </ng-template>
+
+  </div>
+</ng-container>
 </ion-content>
 
 <ion-footer class="ion-no-border">

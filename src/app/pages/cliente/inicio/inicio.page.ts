@@ -209,6 +209,8 @@ export class InicioClientePage implements OnInit {
   }
 
   async ngOnInit() {
+    const session = await this.auth.checkSession();
+    console.log('Sesión:', session);
     await this.validarPoderReservar();
     this.mostrarSpinner = true;
     await this.comprobarEstado();

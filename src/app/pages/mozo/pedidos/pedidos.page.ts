@@ -34,7 +34,6 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { Pedido } from 'src/app/interfaces/pedido';
-import { Delivery } from 'src/app/interfaces/pedidoDelivery';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { EmailService } from 'src/app/services/email';
@@ -68,12 +67,6 @@ import { DatosFactura } from 'src/app/interfaces/datos-factura';
     IonSegmentContent,
     IonHeader,
     IonFooter,
-    SpinnerComponent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardContent,
-    IonCardSubtitle,
   ],
 })
 export class PedidosMozoPage implements OnInit {
@@ -92,7 +85,6 @@ export class PedidosMozoPage implements OnInit {
   mostrarSpinner = false;
 
   pedidos = signal<Pedido[]>([]);
-  pedidosDelivery: any[] = [];
   pedidosSinAprobar = computed(() => this.filtrarPedidosSinAprobacion());
   pedidosSinEntregar = computed(() => this.filtrarPedidosNoEntregados());
   pedidosParaConfirmarPago = computed(() => this.filtrarPedidosPagos());
@@ -104,7 +96,6 @@ export class PedidosMozoPage implements OnInit {
   async ngOnInit() {
     this.mostrarSpinner = true;
     await this.traerPedidos();
-    await this.cargarPedidosDelivery();
     this.mostrarSpinner = false;
   }
 
@@ -209,79 +200,6 @@ export class PedidosMozoPage implements OnInit {
     this.enviarNotificacionesBar(pedido);
     this.enviarNotificacionesCocina(pedido);
     await this.traerPedidos();
-    this.mostrarSpinner = false;
-  }
-
-  async aprobarPedidoDelivery(pedido: Pedido) {
-    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
-      '¿Seguro que desea aprobar el pedido?',
-      'success'
-    );
-
-    if (respuesta !== true) {
-      return;
-    }
-
-    this.mostrarSpinner = true;
-    const error = await this.dbService.AprobacionPedidoDeliveryMozo(
-      pedido.id,
-      true
-    );
-
-    if (error) {
-      this.uiService.mostrarToast(
-        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
-        'error'
-      );
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    this.uiService.mostrarToast('Se aprobó el pedido', 'exito', 2000);
-    this.pushNotifications.enviarNotificacion({
-      tokenDispositivo: pedido.usuario?.token_push || '',
-      titulo: 'Pedido aprobado',
-      cuerpo:
-        'Tu pedido fue aprobado. Te avisaremos cuando se encuentre listo.',
-    });
-    this.enviarNotificacionesBar(pedido);
-    this.enviarNotificacionesCocina(pedido);
-    await this.cargarPedidosDelivery();
-    this.mostrarSpinner = false;
-  }
-
-  async rechazarPedidoDelivery(pedido: Pedido) {
-    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
-      '¿Seguro que desea rechazar el pedido?',
-      'danger'
-    );
-
-    if (respuesta !== true) {
-      return;
-    }
-
-    this.mostrarSpinner = true;
-    const error = await this.dbService.AprobacionPedidoDeliveryMozo(
-      pedido.id,
-      false
-    );
-    if (error) {
-      this.uiService.mostrarToast(
-        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
-        'error'
-      );
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    this.uiService.mostrarToast('Se rechazó el pedido', 'info', 2000);
-    this.pushNotifications.enviarNotificacion({
-      tokenDispositivo: pedido.usuario?.token_push || '',
-      titulo: 'Pedido rechazado',
-      cuerpo:
-        'Tu pedido fue rechazado. Puedes modificarlo y enviarlo nuevamente.',
-    });
-    await this.cargarPedidosDelivery();
     this.mostrarSpinner = false;
   }
 
@@ -474,37 +392,5 @@ export class PedidosMozoPage implements OnInit {
       productos,
       cliente,
     };
-  }
-
-  async cargarPedidosDelivery() {
-    const { data, error } = await this.dbService.traerPedidosPorTipoDelivery(3);
-
-    if (error) {
-      console.error('Error al cargar pedidos:', error);
-      return;
-    }
-
-    if (data && data.length > 0) {
-      // Procesamos cada pedido para asegurar productos y subtotal
-      this.pedidosDelivery = data.map((pedido) => {
-        let productos: any[] = [];
-        if (pedido.productos) {
-          if (Array.isArray(pedido.productos)) {
-            productos = pedido.productos;
-          } else {
-            productos = Object.values(pedido.productos).flat();
-          }
-        }
-
-        return {
-          ...pedido,
-          productos,
-          subtotal: pedido.subtotal ?? 0,
-          direccion: pedido.direccion ?? {},
-        };
-      });
-    } else {
-      this.pedidosDelivery = [];
-    }
   }
 }

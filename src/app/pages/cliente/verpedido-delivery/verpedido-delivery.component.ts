@@ -19,6 +19,7 @@ import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { DatePipe } from '@angular/common';
 import { addIcons } from 'ionicons';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-verpedido-delivery',
@@ -32,6 +33,7 @@ export class VerpedidoDeliveryComponent implements OnInit, OnDestroy {
 
   dbService = inject(DbService);
   authService = inject(AuthService);
+  router = inject(Router);
   uiService = inject(UiService);
   pushNotifications = inject(PushNotificationsService);
 
@@ -199,5 +201,9 @@ export class VerpedidoDeliveryComponent implements OnInit, OnDestroy {
         });
       }
     }
+  }
+
+  confirmarPago() {
+    this.router.navigateByUrl('/cliente/pago-delivery');
   }
 }

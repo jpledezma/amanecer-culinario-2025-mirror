@@ -184,6 +184,13 @@ export const routes: Routes = [
             './pages/cliente/verpedido-delivery/verpedido-delivery.component'
           ).then((m) => m.VerpedidoDeliveryComponent),
       },
+      {
+        path: 'pago-delivery',
+        loadComponent: () =>
+          import('./pages/cliente/pago-delivery/pago-delivery.component').then(
+            (m) => m.PagoDeliveryComponent
+          ),
+      },
     ],
   },
   {
@@ -296,6 +303,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/delivery/chat/chat.component').then(
             (m) => m.ChatComponent
+          ),
+      },
+      {
+        path: 'pago',
+        loadComponent: () =>
+          import('./pages/delivery/pago/pago.component').then(
+            (m) => m.ConfirmacionPagoPage
           ),
       },
     ],

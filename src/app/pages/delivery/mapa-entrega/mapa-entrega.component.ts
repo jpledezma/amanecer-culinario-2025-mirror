@@ -92,7 +92,7 @@ export class MapaEntregaComponent implements OnInit {
           console.warn('No se pudo obtener la ubicación:', err);
 
           const lat = -34.66251759431584;
-          const lng = -58.36466224011462; // fallback Mendoza
+          const lng = -58.36466224011462; // fallback UTN
           this.inicializarMapa(lat, lng);
 
           if (this.destino) {

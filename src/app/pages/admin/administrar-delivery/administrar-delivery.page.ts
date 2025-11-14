@@ -114,7 +114,7 @@ export class AdministrarDeliveryPage implements OnInit {
       const res: any = await this.http.get(url).toPromise();
       const segment = res.features[0].properties.segments[0];
       const distanciaKm = +(segment.distance / 1000).toFixed(2);
-      const duracionMin = +(segment.duration / 60).toFixed(1);
+      const duracionMin = +(segment.duration / 60).toFixed(1) + 40; // Agregar 4 minutos adicionales tomando el valor de loque mas tarda en la cocina y el bar
       return { distanciaKm, duracionMin };
     } catch (error) {
       console.error('Error al calcular ruta:', error);
