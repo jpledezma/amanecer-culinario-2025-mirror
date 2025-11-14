@@ -69,16 +69,20 @@
 
   <!-- Vista Ubicación -->
   <ng-container *ngIf="vistaActual === 'ubicacion'">
-    <div style="margin: 12px;">
+
+  <div class="contenedor-ubicacion">
+    <div class="texto-ubicacion">
       <strong>Seleccionar en el mapa:</strong>
     </div>
 
-    <div #mapDiv style="height: 300px; width: 100%; border-radius: 12px; overflow: hidden;"></div>
+    <div #mapDiv id="mapDiv"></div>
 
     <ion-button expand="block" (click)="confirmarUbicacion()">
       Confirmar ubicación
     </ion-button>
-  </ng-container>
+  </div>
+
+</ng-container>
 
 </ion-content>
 
