@@ -77,11 +77,12 @@
   justify-content: space-between;
   margin: 10px 16px;
 }
+
 .scroll-segment {
   overflow-x: auto;
   display: flex;
   white-space: nowrap;
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
 }
 
 .scroll-segment::-webkit-scrollbar {
@@ -97,6 +98,9 @@ ion-segment-button {
 .tipo-grafico ion-segment-button {
   min-width: 90px;
 }
+
+/* -------- CATÁLOGO DE CATEGORÍAS -------- */
+
 .segment-categorias {
   display: flex;
   overflow-x: auto;
@@ -110,34 +114,40 @@ ion-segment-button {
 
 .segment-categorias ion-segment-button {
   flex: 0 0 auto;
-  min-width: 110px; /* podés ajustar el tamaño */
-}
-.grafico-container {
-  width: 100%;
-  max-width: 360px;
-  margin: auto;
-  padding-top: 12px;
-}
-.segment-categorias ion-segment-button {
+  min-width: 110px;
   display: flex;
   gap: 4px;
   justify-content: center;
   align-items: center;
 }
 
-/* Por defecto ocultamos el texto */
+/* Mostrar texto solo en el seleccionado */
 .segment-categorias .texto {
   display: none;
 }
 
-/* Cuando está seleccionado, mostramos el texto completo */
 .segment-categorias ion-segment-button.segment-button-checked .texto {
   display: inline;
 }
 
-/* Que se vea bien en pantallas angostas */
 @media (max-width: 430px) {
   .segment-categorias .emoji {
     font-size: 1.2rem;
   }
+}
+
+/* ----------- GRAFICO FULL SCREEN ----------- */
+.grafico-container {
+  width: 100%;
+  height: calc(100vh - 260px); /* Ajusta si querés más o menos espacio */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding-top: 12px;
+}
+
+.grafico {
+  width: 100% !important;
+  height: 100% !important;
 }
