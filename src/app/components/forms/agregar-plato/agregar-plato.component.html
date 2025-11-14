@@ -5,34 +5,67 @@
   </div>
 
   <form [formGroup]="this.form">
-    <ion-input formControlName="nombre" labelPlacement="floating" label="Nombre:" fill="outline" required></ion-input>
+    <ion-input
+      formControlName="nombre"
+      labelPlacement="floating"
+      label="Nombre:"
+      fill="outline"
+      required
+    ></ion-input>
 
-    <ion-textarea formControlName="descripcion" labelPlacement="floating" label="Descripción:" fill="outline"
-      required></ion-textarea>
+    <ion-textarea
+      formControlName="descripcion"
+      labelPlacement="floating"
+      label="Descripción:"
+      fill="outline"
+      required
+      style="height: 100px"
+    ></ion-textarea>
 
-    <ion-input formControlName="tiempoElaboracion" label="Tiempo de elaboración" fill="outline" type="number" required
-      helperText="Ingrese el número en minutos" errorText="Ingrese el número en minutos"></ion-input>
+    <ion-input
+      formControlName="tiempoElaboracion"
+      label="Tiempo de elaboración"
+      fill="outline"
+      type="number"
+      required
+      helperText="Ingrese el número en minutos"
+      errorText="Ingrese el número en minutos"
+    ></ion-input>
 
-    <ion-input formControlName="precio" labelPlacement="floating" label="Precio:" fill="outline" type="number"
-      required></ion-input>
+    <ion-input
+      formControlName="precio"
+      labelPlacement="floating"
+      label="Precio:"
+      fill="outline"
+      type="number"
+      required
+    ></ion-input>
 
     <div class="fotos-container">
       @for (foto of this.fotosPlato; track $index) {
-      <div class="foto" (click)="mostrarActionSheet($index)"
-        [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'">
-
+      <div
+        class="foto"
+        (click)="mostrarActionSheet($index)"
+        [style.border-width]="foto.urlFoto === undefined ? '1px' : '0'"
+      >
         @if (!foto.urlFoto) {
         <ion-icon name="camera-outline" size="large" color="primary"></ion-icon>
-        }
-        @else {
-        <img [src]="foto.urlFoto" alt="Foto N° {{$index}}">
+        } @else {
+        <img [src]="foto.urlFoto" alt="Foto N° {{ $index }}" />
         }
       </div>
       }
     </div>
 
-    <ion-button type="button" (click)="agregarPlato()" [disabled]="!this.form.valid || !this.todasFotosTomadas"
-      expand="block" fill="solid" shape="round" color="primary">
+    <ion-button
+      type="button"
+      (click)="agregarPlato()"
+      [disabled]="!this.form.valid || !this.todasFotosTomadas"
+      expand="block"
+      fill="solid"
+      shape="round"
+      color="primary"
+    >
       Agregar el plato
     </ion-button>
   </form>

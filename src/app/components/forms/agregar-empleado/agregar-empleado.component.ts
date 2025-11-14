@@ -5,6 +5,10 @@ import {
   FormsModule,
   ReactiveFormsModule,
   Validators,
+  // Importar elementos para validador personalizado
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn,
 } from '@angular/forms';
 import {
   IonAccordion,
@@ -78,6 +82,13 @@ export class AgregarEmpleadoComponent implements OnDestroy {
 
   constructor() {
     addIcons({ personAdd, cameraOutline, barcodeOutline });
+
+    // Definimos el control de contraseña para poder pasarlo al validador de confirmación
+    const controlContraseña = new FormControl('', [
+      Validators.required,
+      Validators.minLength(8),
+    ]);
+
     this.form = new FormGroup({
       nombre: new FormControl('', [
         Validators.required,
@@ -103,12 +114,28 @@ export class AgregarEmpleadoComponent implements OnDestroy {
         Validators.max(99999999999),
       ]),
       correo: new FormControl('', [Validators.required, Validators.email]),
-      contraseña: new FormControl('', [
+      contraseña: controlContraseña,
+      // INSERCIÓN: Campo Confirmar Contraseña con validador personalizado
+      confirmarContraseña: new FormControl('', [
         Validators.required,
-        Validators.minLength(8),
+        this.validarCoincidenciaContraseña(controlContraseña),
       ]),
+      // FIN INSERCIÓN
     });
   }
+
+  // INSERCIÓN: Validador personalizado para chequear que ambas contraseñas coincidan
+  validarCoincidenciaContraseña(passwordControl: FormControl): ValidatorFn {
+    return function (control: AbstractControl): ValidationErrors | null {
+      // Solo compara si la contraseña original tiene un valor
+      if (!passwordControl.value) {
+        return null; // Si no hay valor en contraseña, no validamos la coincidencia
+      }
+      const passwordsMatch = control.value === passwordControl.value;
+      return passwordsMatch ? null : { passwordsDoNotMatch: true };
+    };
+  }
+  // FIN INSERCIÓN
 
   get nombre(): string {
     return this.form.get('nombre')?.value.trim();
@@ -138,6 +165,12 @@ export class AgregarEmpleadoComponent implements OnDestroy {
     return this.form.get('contraseña')?.value;
   }
 
+  // INSERCIÓN: Getter para confirmarContraseña
+  get confirmarContraseña(): string {
+    return this.form.get('confirmarContraseña')?.value;
+  }
+  // FIN INSERCIÓN
+
   seleccionarCargo(event: Event) {
     const target = event.target as HTMLInputElement;
     const valor = target.value;
@@ -149,6 +182,19 @@ export class AgregarEmpleadoComponent implements OnDestroy {
   }
 
   async registrarEmpleado() {
+    // La validación form.valid ya verifica que las contraseñas coincidan gracias al validador
+    if (
+      this.form.invalid ||
+      this.cargoSeleccionado === '' ||
+      !this.foto.urlFoto
+    ) {
+      this.uiService.mostrarToast(
+        'Por favor, completa todos los campos y toma la foto.',
+        'error'
+      );
+      return;
+    }
+
     this.mostrarSpinner = true;
 
     const { coincidencias, error: errorDB } =

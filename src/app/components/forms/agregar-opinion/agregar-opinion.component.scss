@@ -1,119 +1,211 @@
+/* agregar-opinion.component.scss */
+
+/* Contenedor principal de la tarjeta */
 .form-container {
-  background: #121212;
-  color: #fff;
-  border-radius: 16px;
-  padding: 20px;
-  margin: 16px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    background: #1a1a1a;
+    color: #f0f0f0;
+    border-radius: 18px;
+    padding: 25px;
+    margin: 20px auto;
+    max-width: 500px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 
+/* Título e icono del formulario */
 .form-title {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
 
-  ion-icon {
-    font-size: 36px;
-    color: var(--ion-color-primary);
-  }
+    ion-icon {
+        font-size: 48px;
+        color: var(--ion-color-primary);
+    }
 }
 
-ion-input {
-  --background: #1e1e1e;
-  --color: #fff;
-  border-radius: 12px;
-  margin-bottom: 14px;
-  padding: 12px;
-  font-size: 16px;
+/* Estilos para ion-input y ion-textarea */
+ion-input,
+ion-textarea {
+    --background: #2a2a2a;
+    --color: #e0e0e0;
+    --placeholder-color: #888;
+    --placeholder-opacity: 0.7;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    padding: 15px;
+    font-size: 17px;
+    --border-color: #3a3a3a;
+    --border-width: 1px;
+    --border-style: solid;
+    transition: all 0.2s ease-in-out;
+    /* ESTILO ADICIONAL PARA EL BOX DE OPINIÓN */
+    box-shadow: 0 0 0 0 transparent; /* Inicialmente sin sombra */
+    
+    &:focus {
+        --border-color: var(--ion-color-primary);
+        box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.3); /* Sombra para enfoque */
+    }
 }
 
+/* Estilos específicos para ion-textarea */
+ion-textarea {
+    --padding-top: 15px;
+    
+    --padding-bottom: 15px;
+    --padding-start: 15px;
+    --padding-end: 15px;
+    min-height: 120px;
+    /* Bordes más redondeados que el input, si se desea un toque diferente */
+    border-radius: 18px; 
+}
+
+
+/* Texto de aclaración */
 .aclaracion {
-  text-align: center;
-  color: #b0b0b0;
-  font-size: 13px;
-  margin-bottom: 12px;
-  font-style: italic;
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 14px;
+    margin-bottom: 25px;
+    font-style: italic;
+    line-height: 1.4;
 }
 
+/* Estilos de las Estrellas (Calificación 1-5) */
+.rating-label {
+    display: block;
+    color: #e0e0e0;
+    font-size: 16px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    text-align: center; /* NUEVO: Centrar el label de las estrellas */
+}
+
+.rating-stars-container {
+    display: flex;
+    justify-content: center; /* CAMBIO: Centrar el contenedor de las estrellas */
+    width: 100%; /* Asegura que ocupe todo el ancho para centrar */
+    margin-bottom: 30px;
+}
+
+.rating-stars {
+    display: flex;
+    gap: 6px;
+    font-size: 38px;
+    color: #555;
+}
+
+.rating-stars ion-icon {
+    cursor: pointer;
+    transition: color 0.2s ease-in-out, transform 0.1s ease-in-out;
+
+    &:hover {
+        transform: scale(1.1);
+    }
+}
+
+.rating-stars ion-icon.active {
+    color: var(--ion-color-warning);
+}
+
+/* Tarjeta de Pregunta (para calificaciones 1-10) */
 .pregunta-card {
-  background: #1f1f1f;
-  padding: 16px;
-  border-radius: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    background: #252525;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
 }
 
 .pregunta-card label {
-  display: block;
-  color: #ddd;
-  font-size: 15px;
-  margin-bottom: 8px;
-  font-weight: 500;
+    display: block;
+    color: #e0e0e0;
+    font-size: 16px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Centrado de la grilla de números 1-10 */
+.opciones-center {
+    display: flex;
+    justify-content: center; /* Centra el contenedor de opciones */
+    width: 100%;
+    margin-bottom: 20px;
 }
 
 .opciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center; /* Asegura que los botones estén centrados dentro de su contenedor */
+    max-width: 380px;
 
-  ion-button {
-    min-width: 36px;
-    height: 36px;
-    font-size: 14px;
-    border-radius: 18px;
-    padding: 0 12px;
-    --background: #444;
-    color: #fff;
-    --ripple-color: var(--ion-color-primary);
-    font-weight: 500;
-    transition: all 0.2s ease;
+    ion-button {
+        min-width: 44px;
+        height: 44px;
+        font-size: 15px;
+        border-radius: 8px; /* CAMBIO: Se reduce el redondeo a 8px (forma cuadrada/rectangular) */
+        padding: 0 10px;
+        --background: #3a3a3a;
+        color: #ddd;
+        font-weight: 500;
 
-    &.seleccionado {
-      background: var(--ion-color-warning); // naranja
-      color: #000;                          // contraste
-      font-weight: 600;
-      border: 2px solid var(--ion-color-warning);
+        
+
+        
+
+        
     }
-
-    &:hover {
-      transform: scale(1.05);
-    }
-  }
 }
 
 /* Navegación Anterior/Siguiente */
 .navegacion {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
 
-  ion-button {
-    font-weight: 500;
-    padding: 0 16px;
-    --background: transparent;
-    color: #ccc;
-    transition: all 0.2s ease;
+    ion-button {
+        font-weight: 600;
+        padding: 0 20px;
+        height: 48px;
+        font-size: 16px;
+        border-radius: 8px; /* CAMBIO: Se reduce el redondeo a 8px (forma cuadrada/rectangular) */
+        --background: transparent;
+        color: #ccc;
+        
+       
 
-    &:enabled {
-      border-color: var(--ion-color-warning);
-      color: var(--ion-color-warning);
+        &:enabled {
+            border-color: var(--ion-color-warning);
+            color: var(--ion-color-warning);
+        }
+
+        
+
+        &:disabled {
+            border-color: #444;
+            color: #777;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
     }
-
-    &:hover:enabled {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-
-    &:disabled {
-      border-color: #666;
-      color: #666;
-      opacity: 0.6;
-    }
-  }
 }
 
+/* Botón final de Registrar Opinión */
+.btn-registrar {
+    margin-top: 30px;
+    height: 58px;
+    font-size: 19px;
+    border-radius: 10px; 
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    
 
+    
+}
 
-
+/* Estilo para el spinner */
+ion-spinner {
+    margin-right: 10px;
+}

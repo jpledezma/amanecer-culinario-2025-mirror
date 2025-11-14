@@ -55,12 +55,10 @@ export class ReservasPage {
   generarHorasDisponibles() {
     this.horaOpciones = [];
     for (let h = 8; h <= 23; h++) {
-      // Formato HH:MM
       this.horaOpciones.push(`${h.toString().padStart(2, '0')}:00`);
     }
   }
 
-  // Se puede obtener el valor directamente del form.value
   get comensales(): number {
     return Number(this.form.get('comensales')?.value);
   }
@@ -80,15 +78,12 @@ export class ReservasPage {
         return;
       }
 
-      // Usamos los valores del formulario
-      const { fecha, hora, comensales } = this.form.value;
-
       const nuevaReserva = {
         id_usuario: userId!,
-        fecha: this.combinarFechaYHora(fecha, hora).toISOString(),
-        confirmada: null!, // Asumiendo que null! es requerido por tu modelo de DB
+        fecha: this.combinarFechaYHora().toISOString(),
+        confirmada: null!,
         id_mesa: null,
-        cant_comensales: comensales as number,
+        cant_comensales: this.comensales,
       };
 
       const { error } = await this.dbService.insertarReserva(nuevaReserva);
@@ -98,7 +93,6 @@ export class ReservasPage {
       if (error) {
         this.reservaFallida = true;
         this.msjReservaFallida = 'No se pudo solicitar la reserva';
-        // Resetear solo la hora para intentar de nuevo
         this.form.get('hora')?.setValue('');
         return;
       }
@@ -112,13 +106,13 @@ export class ReservasPage {
     } catch (err) {
       this.mostrarSpinner = false;
       this.reservaFallida = true;
-      this.msjReservaFallida = 'Ocurrió un error inesperado al reservar.';
       this.form.get('hora')?.setValue('');
     }
   }
 
-  // Recibe la fecha y la hora como parámetros para ser más reusable
-  combinarFechaYHora(fecha: string, hora: string): Date {
+  combinarFechaYHora(): Date {
+    const fecha = this.form.get('fecha')?.value;
+    const hora = this.form.get('hora')?.value;
     return new Date(`${fecha}T${hora}`);
   }
 

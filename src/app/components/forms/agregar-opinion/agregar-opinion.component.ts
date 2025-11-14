@@ -12,12 +12,15 @@ import {
   IonButton,
   IonIcon,
   IonSpinner,
+  IonTextarea,
+  IonLabel,
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { addIcons } from 'ionicons';
-import { personAdd } from 'ionicons/icons';
+import { personAdd, star, starOutline } from 'ionicons/icons';
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
+import { UiService } from 'src/app/services/ui';
 
 @Component({
   selector: 'app-agregar-opinion',
@@ -29,10 +32,11 @@ import { AuthService } from 'src/app/services/auth';
     FormsModule,
     ReactiveFormsModule,
     IonCard,
-    IonInput,
     IonButton,
     IonIcon,
     IonSpinner,
+    IonTextarea,
+    IonLabel,
   ],
 })
 export class AgregarOpinionComponent implements OnInit {
@@ -54,9 +58,10 @@ export class AgregarOpinionComponent implements OnInit {
 
   db = inject(DbService);
   auth = inject(AuthService);
+  ui = inject(UiService);
 
   constructor() {
-    addIcons({ personAdd });
+    addIcons({ personAdd, star, starOutline });
     this.form = new FormGroup({
       opinion: new FormControl('', [
         Validators.required,
@@ -64,7 +69,7 @@ export class AgregarOpinionComponent implements OnInit {
         Validators.minLength(10),
         Validators.maxLength(200),
       ]),
-      estrellas: new FormControl('', [
+      estrellas: new FormControl<number | null>(null, [
         Validators.required,
         Validators.min(1),
         Validators.max(5),
@@ -74,6 +79,10 @@ export class AgregarOpinionComponent implements OnInit {
 
   ngOnInit(): void {
     console.log(this.auth.checkSession());
+  }
+
+  setCalificacionEstrellas(rating: number) {
+    this.form.get('estrellas')?.setValue(rating);
   }
 
   seleccionarValor(preguntaKey: string, valor: number) {
@@ -95,7 +104,7 @@ export class AgregarOpinionComponent implements OnInit {
   async registrarOpinion() {
     if (this.form.invalid || !this.puntuacionesCompletas) return;
     if (!this.auth.userDB()) {
-      console.error('usuario no cargado aún');
+      this.ui.mostrarToast('Hubo un error inesperado', 'error');
       return;
     }
 
@@ -110,11 +119,13 @@ export class AgregarOpinionComponent implements OnInit {
       };
 
       await this.db.agregarOpinion(opinionData);
+      this.ui.mostrarToast('Opinion agregada con exito', 'exito');
       this.form.reset();
       this.puntuaciones = {};
       this.preguntaActual = 0;
+      this.ui;
     } catch (err) {
-      console.error('Error agregando opinión:', err);
+      this.ui.mostrarToast('Error agregando opinión', 'error');
     } finally {
       this.mostrarSpinner = false;
       this.cerrarForm.emit();
