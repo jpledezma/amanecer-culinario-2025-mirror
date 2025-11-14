@@ -464,9 +464,7 @@ export class DbService {
     `
       )
       .eq('aprobado_duenio', true)
-
-      .in(campo, [false, null])
-
+      .or(`${campo}.is.null,${campo}.eq.false`)
       .order('created_at', { ascending: false });
 
     const { data, error } = await query;
@@ -551,7 +549,8 @@ export class DbService {
       entregado,
       pago,
       confirmacion_pago,
-      propina,descuento
+      propina,descuento,
+      propina
     `
       )
       .eq('aprobado_duenio', true)
@@ -560,7 +559,7 @@ export class DbService {
       .eq('delivery_listo', true)
       .eq('entregado', true)
       .eq('pago', true)
-      .in('confirmacion_pago', [false, null])
+      .or('confirmacion_pago.is.null,confirmacion_pago.eq.false')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -615,7 +614,7 @@ export class DbService {
       probado_mozo
     `
       )
-      .in('aprobado_duenio', [false, null])
+      .or('aprobado_duenio.is.null,aprobado_duenio.eq.false')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -702,7 +701,7 @@ export class DbService {
       .eq('cocina_listo', true)
       .eq('bar_listo', true)
       .eq('probado_mozo', true)
-      .in('delivery_listo', [false, null])
+      .or('delivery_listo.is.null,delivery_listo.eq.false')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -750,7 +749,7 @@ export class DbService {
       .eq('bar_listo', true)
       .eq('probado_mozo', true)
       .eq('delivery_listo', true)
-      .is('entregado', false)
+      .or('entregado.is.null,entregado.eq.false')
       .order('created_at', { ascending: false })
       .limit(1);
 

@@ -210,7 +210,7 @@ export class PedidosBarPage implements OnInit {
   }
 
   async cargarPedidosDelivery() {
-    const { data, error } = await this.dbService.traerPedidosPorTipoDelivery(2);
+    const { data, error } = await this.dbService.traerPedidosPorTipoDelivery(1);
 
     if (error) {
       console.error('Error al cargar pedidos:', error);

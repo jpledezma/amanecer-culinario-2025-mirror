@@ -42,11 +42,13 @@
           </ion-item>
 
           <ion-list-header>
-            <ion-label>Subtotal</ion-label>
+            <ion-label>Pago final</ion-label>
           </ion-list-header>
           <ion-item>
-            <ion-label>${{ pedido.subtotal | number:'1.2-2' }}</ion-label>
-          </ion-item>
+  <ion-label>
+    {{ (pedido.subtotal + (pedido.subtotal * (pedido.propina ?? 0) / 100)) | number:'1.2-2' }}
+  </ion-label>
+</ion-item>
 
           <ion-list-header>
             <ion-label>Detalles del cliente</ion-label>
