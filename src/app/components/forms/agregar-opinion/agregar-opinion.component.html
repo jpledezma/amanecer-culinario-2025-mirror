@@ -4,46 +4,54 @@
   </div>
 
   <form [formGroup]="form">
-    <ion-input
+    <ion-textarea
       formControlName="opinion"
       label="Opinión"
-      placeholder="Escribí tu opinión"
+      placeholder="Escribí tu opinión (mínimo 10 caracteres)"
       fill="outline"
+      rows="4"
       required
-    ></ion-input>
+    ></ion-textarea>
 
-    <ion-input
-      formControlName="estrellas"
-      label="Estrellas"
-      placeholder="1-5"
-      fill="outline"
-      type="number"
-      min="1"
-      max="5"
-      required
-    ></ion-input>
+    <ion-label class="rating-label"
+      >Calificación con Estrellas (1-5):</ion-label
+    >
+    <div class="rating-stars-container">
+      <div class="rating-stars">
+        <ion-icon
+          *ngFor="let star of [1, 2, 3, 4, 5]"
+          [name]="
+            star <= form.get('estrellas')?.value ? 'star' : 'star-outline'
+          "
+          (click)="setCalificacionEstrellas(star)"
+          [class.active]="star <= form.get('estrellas')?.value"
+        ></ion-icon>
+      </div>
+    </div>
 
     <div class="aclaracion">
       Calificá del 1 al 10 (1 = nada satisfecho, 10 = muy satisfecho)
     </div>
 
-    <!-- Preguntas de una en una -->
     <div class="pregunta-card">
       <label>{{ preguntas[preguntaActual].texto }}</label>
-      <div class="opciones">
-        <ion-button
-          *ngFor="let valor of valores"
-          [color]="
-            puntuaciones[preguntas[preguntaActual].key] === valor
-              ? 'primary'
-              : 'medium'
-          "
-          fill="outline"
-          size="small"
-          (click)="seleccionarValor(preguntas[preguntaActual].key, valor)"
-        >
-          {{ valor }}
-        </ion-button>
+
+      <div class="opciones-center">
+        <div class="opciones">
+          <ion-button
+            *ngFor="let valor of valores"
+            [color]="
+              puntuaciones[preguntas[preguntaActual].key] === valor
+                ? 'primary'
+                : 'medium'
+            "
+            fill="outline"
+            size="small"
+            (click)="seleccionarValor(preguntas[preguntaActual].key, valor)"
+          >
+            {{ valor }}
+          </ion-button>
+        </div>
       </div>
 
       <div class="navegacion">

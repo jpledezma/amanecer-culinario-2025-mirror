@@ -56,8 +56,23 @@
       <ion-input-password-toggle slot="end"></ion-input-password-toggle>
     </ion-input>
 
+    <ion-input
+      formControlName="confirmarContraseña"
+      label="Confirmar contraseña:"
+      fill="outline"
+      type="password"
+      [clearOnEdit]="false"
+      required
+    >
+      @if (form.controls['confirmarContraseña'].hasError('passwordsDoNotMatch')
+      && form.controls['confirmarContraseña'].dirty) {
+      <div slot="error">
+        <p class="ion-padding-start">Las contraseñas no coinciden.</p>
+      </div>
+      }
+      <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+    </ion-input>
     <div class="camara">
-      <!-- Foto -->
       <div
         class="foto-empleado"
         (click)="tomarFoto()"
@@ -69,13 +84,11 @@
         <img [src]="foto.urlFoto" alt="Foto del empleado" />
         }
       </div>
-      <!-- Escanear dni -->
       <div class="scan-dni" (click)="escanearDni()">
         <ion-icon name="barcode-outline" color="primary"></ion-icon>
       </div>
     </div>
 
-    <!-- Selector de cargo -->
     <ion-accordion-group>
       <ion-accordion value="first">
         <ion-item slot="header" class="selector-header">

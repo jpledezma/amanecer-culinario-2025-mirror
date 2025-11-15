@@ -84,12 +84,11 @@ ion-button {
 
 /* ==== MAPA ==== */
 #mapDiv {
-  height: 280px;
+  height: 70vh;
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  margin: 12px 0;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
 }
 
 ion-list {

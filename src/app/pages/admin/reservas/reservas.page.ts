@@ -70,13 +70,16 @@ export class ReservasPage implements OnInit {
     await this.cargarReservas();
   }
 
-  async recargarPagina(event: RefresherCustomEvent) {
-    await this.cargarReservas();
-    event.target.complete();
-  }
+  formatearFechaBA(fecha: string) {
+    // Convertir "YYYY-MM-DDTHH:mm:ss" en valores reales
+    const [datePart, timePart] = fecha.split('T');
+    const [year, month, day] = datePart.split('-').map(Number);
+    const [hour, minute] = timePart.split(':').map(Number);
 
-  convertirBuenosAires(fecha: string) {
-    return new Date(fecha).toLocaleString('es-AR', {
+    // Crear fecha como LOCAL sin conversión a UTC
+    const fechaLocal = new Date(year, month - 1, day, hour, minute);
+
+    return fechaLocal.toLocaleString('es-AR', {
       timeZone: 'America/Argentina/Buenos_Aires',
       weekday: 'long',
       day: '2-digit',
@@ -84,6 +87,11 @@ export class ReservasPage implements OnInit {
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  async recargarPagina(event: RefresherCustomEvent) {
+    await this.cargarReservas();
+    event.target.complete();
   }
 
   async cargarReservas() {
@@ -98,12 +106,11 @@ export class ReservasPage implements OnInit {
     }
 
     if (data) {
-      this.reservas = [...data];
+      this.reservas = [...data]; // ← se formatea sólo al mostrar
     }
   }
 
   async aceptarReserva(reserva: any) {
-    // si ya tiene mesa, confirmamos directamente
     if (reserva.id_mesa) {
       this.mostrarSpinner = true;
       const err = await this.dbService.cambiarEstadoReserva(reserva, true);
@@ -168,6 +175,7 @@ export class ReservasPage implements OnInit {
     await this.cargarReservas();
     this.mostrarSpinner = false;
     this.mesaAsignacionVisible = false;
+
     await this.emailService.enviarCorreoConfirmacionReserva(
       this.reservaSeleccionada,
       this.mesaElegida,

@@ -38,7 +38,7 @@ export class OpinionesPage implements OnInit {
   valoresPrecio = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   valoresAtencion = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   valoresSatisfaccion = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  valoresLimpieza = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  valoresHigiene = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
   tipoGrafico: ChartType = 'bar';
 
@@ -47,14 +47,14 @@ export class OpinionesPage implements OnInit {
   lineChartData!: ChartData<'line'>;
 
   paginaActual = 1;
-  itemsPorPagina = 3;
+  itemsPorPagina = 4;
 
   apto_agregar_opinion = false;
   vistaActual: any;
   conteos = {
     precio: Array(10).fill(0),
     atencion: Array(10).fill(0),
-    limpieza: Array(10).fill(0),
+    higiene: Array(10).fill(0),
     satisfaccion: Array(10).fill(0),
   };
 
@@ -63,7 +63,7 @@ export class OpinionesPage implements OnInit {
     await this.recargarOpiniones();
     await this.verificarPermisoOpinion();
     await this.cargarOpiniones();
-    this.generarGraficos('limpieza');
+    this.generarGraficos('higiene');
   }
 
   async verificarPermisoOpinion() {
@@ -75,14 +75,24 @@ export class OpinionesPage implements OnInit {
       return;
     }
 
-    const { data: pedidos, error } = await this.db.traerPedidosUsuario(user.id);
-    if (error || !pedidos || pedidos.length === 0) {
+    const { data: pedidos, error: pedidosError } =
+      await this.db.traerPedidosUsuario(user.id);
+    const { data: delivery, error: deliveryError } =
+      await this.db.traerDeliveryUsuario(user.id);
+
+    if (pedidosError || !pedidos || deliveryError || !delivery) {
       this.apto_agregar_opinion = false;
       return;
     }
-
     this.apto_agregar_opinion = pedidos.some(
       (pedido: any) => pedido.entregado === true || pedido.entregado === 'true'
+    );
+
+    if (this.apto_agregar_opinion) return;
+
+    this.apto_agregar_opinion = delivery.some(
+      (delivery: any) =>
+        delivery.entregado === true || delivery.entregado === 'true'
     );
   }
 
@@ -124,7 +134,7 @@ export class OpinionesPage implements OnInit {
   /** Formatea las claves del JSON para mostrar títulos legibles */
   formatearClave(key: string): string {
     const mapa: Record<string, string> = {
-      limpieza: 'Limpieza',
+      higiene: 'Higiene',
       atencion: 'Atención',
       precio: 'Precio',
       satisfaccion: 'Satisfacción general',
@@ -206,7 +216,7 @@ export class OpinionesPage implements OnInit {
       this.conteos = {
         precio: Array(10).fill(0),
         atencion: Array(10).fill(0),
-        limpieza: Array(10).fill(0),
+        higiene: Array(10).fill(0),
         satisfaccion: Array(10).fill(0),
       };
 
@@ -215,11 +225,11 @@ export class OpinionesPage implements OnInit {
         const punt = op.puntuaciones ?? {};
         const precio = Number(punt['precio'] ?? 0);
         const atencion = Number(punt['atencion'] ?? 0);
-        const limpieza = Number(punt['limpieza'] ?? 0);
+        const higiene = Number(punt['higiene'] ?? 0);
         const satisfaccion = Number(punt['satisfaccion'] ?? 0);
         if (precio >= 1 && precio <= 10) this.conteos.precio[precio]++;
         if (atencion >= 1 && atencion <= 10) this.conteos.atencion[atencion]++;
-        if (limpieza >= 1 && limpieza <= 10) this.conteos.limpieza[limpieza]++;
+        if (higiene >= 1 && higiene <= 10) this.conteos.higiene[higiene]++;
         if (satisfaccion >= 1 && satisfaccion <= 10)
           this.conteos.satisfaccion[satisfaccion]++;
 
@@ -236,7 +246,7 @@ export class OpinionesPage implements OnInit {
   }
 
   generarGraficos(
-    tipo: 'precio' | 'atencion' | 'limpieza' | 'satisfaccion' | 'estrellas'
+    tipo: 'precio' | 'atencion' | 'higiene' | 'satisfaccion' | 'estrellas'
   ) {
     const coloresBase = [
       '#c0392b',

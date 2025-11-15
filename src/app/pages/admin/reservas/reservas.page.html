@@ -20,10 +20,13 @@
           <strong>Nombre: </strong>{{reserva.usuarios?.nombre}}
           {{reserva.usuarios?.apellido}}
         </p>
-        <p><strong>Fecha:</strong> {{convertirBuenosAires(reserva.fecha)}}</p>
-        <p><strong>Comensales: </strong> {{reserva.cant_comensales}}</p>
+
+        <p><strong>Fecha:</strong> {{ formatearFechaBA(reserva.fecha) }}</p>
+
+        <p><strong>Comensales: </strong>{{ reserva.cant_comensales }}</p>
+
         <p *ngIf="reserva.id_mesa">
-          <strong>Mesa asignada:</strong> {{reserva.id_mesa}}
+          <strong>Mesa asignada:</strong> {{ reserva.id_mesa }}
         </p>
       </div>
 
@@ -53,13 +56,14 @@
     }
   </div>
 
-  <!-- PANEL DE ASIGNACION (aparece sobre el contenido) -->
   <div class="asignacion-mesa" *ngIf="mesaAsignacionVisible">
     <h2>Asignar mesa</h2>
+
     <p>
       <strong>Reserva de:</strong> {{reservaSeleccionada?.usuarios?.nombre}}
       {{reservaSeleccionada?.usuarios?.apellido}}
     </p>
+
     <p><strong>Comensales:</strong> {{reservaSeleccionada?.cant_comensales}}</p>
 
     <ion-list>
@@ -69,8 +73,8 @@
         [class.selected]="mesaElegida?.id === mesa.id"
       >
         <ion-label>
-          Mesa #{{mesa.numero || mesa.id}} — Capacidad:
-          {{mesa.cantidad_comensales || mesa.capacidad}}
+          Mesa #{{ mesa.numero || mesa.id }} — Capacidad: {{
+          mesa.cantidad_comensales || mesa.capacidad }}
         </ion-label>
       </ion-item>
       } @empty {
@@ -92,6 +96,6 @@
   </div>
 </ion-content>
 
-@if(this.mostrarSpinner) {
+@if (this.mostrarSpinner) {
 <app-spinner></app-spinner>
 }

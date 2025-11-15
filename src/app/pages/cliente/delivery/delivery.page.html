@@ -5,7 +5,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-
   <!-- Segmento principal (Menú / Ubicación) -->
   <ion-segment [(ngModel)]="vistaActual" (ngModelChange)="onSegmentChange()">
     <ion-segment-button value="menu">
@@ -18,7 +17,6 @@
 
   <!-- Vista Menú -->
   <ng-container *ngIf="vistaActual === 'menu'">
-
     <ion-segment [(ngModel)]="categoriaActual">
       <ion-segment-button value="platos">
         <ion-label>Platos</ion-label>
@@ -33,12 +31,24 @@
       @for (plato of this.platos; track plato.id) {
       <div class="card-producto">
         <div class="carrousel">
-          <div class="imagen-producto" [style.background-image]="`url(${plato.url_fotos[0]})`"></div>
-          <div class="imagen-producto" [style.background-image]="`url(${plato.url_fotos[1]})`"></div>
-          <div class="imagen-producto" [style.background-image]="`url(${plato.url_fotos[2]})`"></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${plato.url_fotos[0]})`"
+          ></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${plato.url_fotos[1]})`"
+          ></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${plato.url_fotos[2]})`"
+          ></div>
         </div>
         <h2 class="nombre-producto">{{plato.nombre}}</h2>
-        <p class="precio-producto">Precio: ${{plato.precio}} <span>⏱{{plato.tiempo_elaboracion}} min</span></p>
+        <p class="precio-producto">
+          Precio: ${{plato.precio}}
+          <span>⏱{{plato.tiempo_elaboracion}} min</span>
+        </p>
         <ion-button (click)="agregarProducto(plato, 'plato')" expand="block">
           Agregar
         </ion-button>
@@ -51,12 +61,24 @@
       @for (bebida of this.bebidas; track bebida.id) {
       <div class="card-producto">
         <div class="carrousel">
-          <div class="imagen-producto" [style.background-image]="`url(${bebida.url_fotos[0]})`"></div>
-          <div class="imagen-producto" [style.background-image]="`url(${bebida.url_fotos[1]})`"></div>
-          <div class="imagen-producto" [style.background-image]="`url(${bebida.url_fotos[2]})`"></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${bebida.url_fotos[0]})`"
+          ></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${bebida.url_fotos[1]})`"
+          ></div>
+          <div
+            class="imagen-producto"
+            [style.background-image]="`url(${bebida.url_fotos[2]})`"
+          ></div>
         </div>
         <h2 class="nombre-producto">{{bebida.nombre}}</h2>
-        <p class="precio-producto">Precio: ${{bebida.precio}} <span>⏱{{bebida.tiempo_elaboracion}} min</span></p>
+        <p class="precio-producto">
+          Precio: ${{bebida.precio}}
+          <span>⏱{{bebida.tiempo_elaboracion}} min</span>
+        </p>
 
         <ion-button (click)="agregarProducto(bebida, 'bebida')" expand="block">
           Agregar
@@ -64,7 +86,6 @@
       </div>
       }
     </div>
-
   </ng-container>
 
   <!-- Vista Ubicación -->
@@ -86,27 +107,35 @@
 
 </ion-content>
 
-
 <!-- Footer con total y botón del modal -->
 <ion-footer class="ion-no-border">
   <div class="controles-modal">
     @if (vistaActual === 'menu') {
-      <h3>Total: ${{this.calcularTotal()}}</h3>
-      <ion-button (click)="abrirModal()" color="secondary">
-        Ver pedido
-      </ion-button>
+    <h3>Total: ${{this.calcularTotal()}}</h3>
+    <ion-button (click)="abrirModal()" color="secondary">
+      Ver pedido
+    </ion-button>
     } @else {
-      <ion-button (click)="abrirModal()" color="secondary" [disabled]="!direccionConfirmada">
-        Continuar con el pedido
-      </ion-button>
+    <ion-button
+      (click)="abrirModal()"
+      color="secondary"
+      [disabled]="!direccionConfirmada"
+    >
+      Continuar con el pedido
+    </ion-button>
     }
   </div>
 </ion-footer>
 <!-- Modal detalles del pedido -->
-<ion-modal #modal [isOpen]="modalAbierto" [initialBreakpoint]="0.3" [breakpoints]="[0, 0.3, 0.6, 0.9]" (ionModalDidDismiss)="cerrarModal()">
+<ion-modal
+  #modal
+  [isOpen]="modalAbierto"
+  [initialBreakpoint]="0.3"
+  [breakpoints]="[0, 0.3, 0.6, 0.9]"
+  (ionModalDidDismiss)="cerrarModal()"
+>
   <ng-template>
     <ion-content>
-
       <ion-header collapse="condense">
         <ion-toolbar>
           <ion-title>Detalles del pedido</ion-title>
@@ -114,7 +143,6 @@
       </ion-header>
 
       <div class="detalles-pedido">
-
         <!-- Platos -->
         <ion-list>
           <ion-list-header>
@@ -127,12 +155,19 @@
             <ion-label slot="end">
               ${{this.calcularTotalProducto(plato, 'platos')}}
             </ion-label>
-            <ion-button (click)="eliminarProducto(plato, 'platosPedido')" fill="clear" color="danger">
-              <ion-icon class="eliminar" slot="icon-only" name="trash"></ion-icon>
+            <ion-button
+              (click)="eliminarProducto(plato, 'platosPedido')"
+              fill="clear"
+              color="danger"
+            >
+              <ion-icon
+                class="eliminar"
+                slot="icon-only"
+                name="trash"
+              ></ion-icon>
             </ion-button>
           </ion-item>
-          }
-          @empty {
+          } @empty {
           <ion-item lines="none">
             <ion-label color="primary">No se seleccionó ningún plato</ion-label>
           </ion-item>
@@ -151,14 +186,23 @@
             <ion-label slot="end">
               ${{this.calcularTotalProducto(bebida, 'bebidas')}}
             </ion-label>
-            <ion-button (click)="eliminarProducto(bebida, 'bebidasPedido')" fill="clear" color="danger">
-              <ion-icon class="eliminar" slot="icon-only" name="trash"></ion-icon>
+            <ion-button
+              (click)="eliminarProducto(bebida, 'bebidasPedido')"
+              fill="clear"
+              color="danger"
+            >
+              <ion-icon
+                class="eliminar"
+                slot="icon-only"
+                name="trash"
+              ></ion-icon>
             </ion-button>
           </ion-item>
-          }
-          @empty {
+          } @empty {
           <ion-item lines="none">
-            <ion-label color="primary">No se seleccionó ninguna bebida</ion-label>
+            <ion-label color="primary"
+              >No se seleccionó ninguna bebida</ion-label
+            >
           </ion-item>
           }
         </ion-list>
@@ -167,23 +211,27 @@
         <ion-list class="total">
           <ion-item lines="none">
             <ion-label color="secondary">Total</ion-label>
-            <ion-label slot="end" color="secondary">${{this.subtotal()}}</ion-label>
+            <ion-label slot="end" color="secondary"
+              >${{this.subtotal()}}</ion-label
+            >
           </ion-item>
 
-          <ion-button (click)="confirmarPedido()" expand="block" fill="clear" size="large" color="success"
-            [disabled]="this.platosPedido().length === 0 && this.bebidasPedido().length === 0">
+          <ion-button
+            (click)="confirmarPedido()"
+            expand="block"
+            fill="clear"
+            size="large"
+            color="success"
+            [disabled]="this.platosPedido().length === 0 && this.bebidasPedido().length === 0"
+          >
             {{this.paraModificar ? "Confirmar modificaciones" : "Confirmar pedido"}}
           </ion-button>
-
         </ion-list>
-
       </div>
-
     </ion-content>
   </ng-template>
 </ion-modal>
 
-
 @if (this.mostrarSpinner) {
-  <app-spinner></app-spinner>
+<app-spinner></app-spinner>
 }

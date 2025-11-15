@@ -13,6 +13,7 @@ import { Pedido } from '../interfaces/pedido';
 import { Reservas } from '../interfaces/reservas';
 import { PushNotificationsService } from './push-notifications';
 import { TipoNotificacion } from '../enums/tipo-notificacion';
+import { Delivery } from '../interfaces/pedidoDelivery';
 
 @Injectable({
   providedIn: 'root',
@@ -100,7 +101,7 @@ export class DbService {
   ) {
     const { error } = await this.supabase.from('pedidos').insert([
       {
-        id_usuario: userId,
+        usuario_id: userId,
         productos,
         subtotal,
       },
@@ -222,6 +223,15 @@ export class DbService {
       .eq('usuario_id', userId)
       .order('created_at', { ascending: false });
     return { data: data as Pedido[] | null, error };
+  }
+
+  async traerDeliveryUsuario(userId: string) {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select('*')
+      .eq('id_usuario', userId)
+      .order('created_at', { ascending: false });
+    return { data: data as Delivery[] | null, error };
   }
 
   async agregarListaEspera(usuario_id: string) {
@@ -357,6 +367,15 @@ export class DbService {
       .from('pedidos')
       .update({ entregado: true })
       .eq('id', idPedido)
+      .select();
+
+    return error;
+  }
+  async confirmarEntregaDelivery(idDelivery: number) {
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ entregado: true })
+      .eq('id', idDelivery)
       .select();
 
     return error;
