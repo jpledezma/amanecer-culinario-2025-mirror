@@ -10,69 +10,65 @@
   </ion-refresher>
 
   @if (this.vistaPrevia) {
-  <!-- BOTON GRANDE PARA ESCANEAR -->
   <div class="ingreso-previo">
-    <h1>Escanear entrada</h1>
-    <img src="../../../../assets/logo.png" alt="" />
-    <button (click)="escanearInicio()">
-      <ion-icon name="qr-code" color="primary"></ion-icon>
+    <button (click)="escanearInicio()" id="escanear"
+      [style.width]="this.auth.userDB()?.perfil !== 'cliente_registrado' ? '85%' : ''">
+      <img src="../../../../assets/images/qr.png" alt="escanear">
     </button>
-    @if (puedeReservar){
-    <ion-button (click)="navegar('/cliente/reservas')" id="boton-reservas">
-      Realizar una reserva
-    </ion-button>
+
+    @if (this.auth.userDB()?.perfil === 'cliente_registrado') {
+    <button (click)="navegar('/cliente/reservas')" id="reserva">
+      <img src="../../../../assets/images/reserva.png" alt="reserva">
+    </button>
+
+    <button (click)="navegar('/cliente/delivery')" id="delivery">
+      <img src="../../../../assets/images/delivery.png" alt="entrega a domicilio">
+    </button>
     }
   </div>
-
-  } @else {
+  }
+  @else {
   <div class="items">
+
     @if (botones.sumarseListaEspera) {
     <button (click)="sumarseListaEspera()" class="item-contenido lista-espera">
       <h2>Sumarse a lista de espera</h2>
     </button>
-    } @if (botones.escanearMesa) {
+    }
+
+    @if (botones.escanearMesa) {
     <button (click)="escanearMesa()" class="item-contenido escanear-mesa">
       <h2>Escanear mesa</h2>
     </button>
-    } @if (botones.verMenu) {
+    }
+
+    @if (botones.verMenu) {
     <button (click)="navegar('/cliente/menu')" class="item-contenido ver-menu">
       <h2>Ver el menú</h2>
     </button>
-    } @if (botones.verChatConsultas) {
+    }
+
+    @if (botones.verChatConsultas) {
     <button (click)="abrirChatCliente()" class="item-contenido ver-chat">
-      <h2>Chat de consultas</h2>
-    </button>
-    } @if (botones.verCuenta) {
-    <button
-      (click)="navegar('/cliente/cuenta')"
-      class="item-contenido ver-cuenta"
-    >
-      <h2>Ver la cuenta</h2>
-    </button>
-    } @if (botones.verJuegos) {
-    <button
-      (click)="navegar('/cliente/juegos')"
-      class="item-contenido ver-juegos"
-    >
-      <h2>Ir a los juegos</h2>
-    </button>
-    } @if (botones.verOpiniones) {
-    <button
-      (click)="navegar('/cliente/opiniones')"
-      class="item-contenido ver-opiniones"
-    >
-      <h2>Ver opiniones</h2>
+      <h2>Consultas al mozo</h2>
     </button>
     }
 
-    @if (verDelivery) {
-    <button (click)="navegar('/cliente/delivery')" class="item-contenido ver-opiniones">
-      <h2>Pedir a domicilio</h2>
+    @if (botones.verCuenta) {
+    <button (click)="navegar('/cliente/cuenta')" class="item-contenido ver-cuenta">
+      <h2>Ver la cuenta</h2>
     </button>
     }
-     @if (verDelivery) {
-    <button (click)="navegar('/cliente/estado-delivery')" class="item-contenido ver-opiniones">
-      <h2>ver estado pedido</h2>
+
+    @if (botones.verJuegos) {
+    <button (click)="navegar('/cliente/juegos')" class="item-contenido ver-juegos">
+      <h2>Ir a los juegos</h2>
+    </button>
+    }
+
+    @if (botones.verOpiniones) {
+    <button (click)="navegar('/cliente/opiniones')" class="item-contenido ver-opiniones">
+      <h2>Ver opiniones</h2>
     </button>
     }
   </div>

@@ -13,21 +13,16 @@ import {
   IonToolbar,
   IonTitle,
   IonContent,
-  IonIcon,
   IonRefresher,
   IonRefresherContent,
-  IonButton,
 } from '@ionic/angular/standalone';
 import { RefresherCustomEvent } from '@ionic/core';
-import { addIcons } from 'ionicons';
-import { qrCode } from 'ionicons/icons';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { UiService } from 'src/app/services/ui';
 import { ScanService } from 'src/app/services/scan';
 import { Pedido } from 'src/app/interfaces/pedido';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
-import { Mesa } from 'src/app/interfaces/mesa'; // Importar la interfaz Mesa
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -45,14 +40,12 @@ interface FlagsBotones {
   styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
   imports: [
-    IonButton,
     IonRefresherContent,
     IonRefresher,
     IonContent,
     IonTitle,
     IonToolbar,
     IonHeader,
-    IonIcon,
     CommonModule,
     SpinnerComponent,
   ],
@@ -66,7 +59,6 @@ export class InicioClientePage implements OnInit {
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
   pushNotifications = inject(PushNotificationsService);
-  perfilActual = {};
   puedeReservar = false;
 
   mostrarSpinner = false;
@@ -75,7 +67,6 @@ export class InicioClientePage implements OnInit {
   estadoCliente: EstadoCliente = 'inicio-sesion';
 
   constructor() {
-    addIcons({ qrCode });
     this.botones = {
       sumarseListaEspera: false,
       verOpiniones: false,
@@ -209,7 +200,6 @@ export class InicioClientePage implements OnInit {
   }
 
   async ngOnInit() {
-    await this.validarPoderReservar();
     this.mostrarSpinner = true;
     await this.comprobarEstado();
     this.mostrarSpinner = false;
@@ -232,8 +222,9 @@ export class InicioClientePage implements OnInit {
     await this.comprobarEstado();
     this.mostrarSpinner = false;
     event.target.complete();
-  } // Comprobar estados
+  }
 
+  // ==================== Comprobar estados ====================
   async comprobarEstado() {
     const enListaEspera = await this.comprobarEstadoListaEspera();
     if (enListaEspera) {
@@ -301,7 +292,7 @@ export class InicioClientePage implements OnInit {
     if (error) {
       this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       return { mesaAsignada: false, mesaOcupada: false };
-    } // Si no hay una asignación activa (id_cliente_actual), retorna falso. // Esto es clave para que el cliente con una reserva PENDIENTE (solo id_cliente_reserva) // permanezca en el estado 'inicio-sesion'.
+    }
 
     if (!mesa) {
       return { mesaAsignada: false, mesaOcupada: false };
@@ -345,70 +336,70 @@ export class InicioClientePage implements OnInit {
     pedido.pedidoPago = pedidoActual.pago;
 
     return pedido;
-  } // Acciones
+  }
+  // ==================== Fin comprobar estados ====================
 
+  // Acciones
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
   }
-  /**
-   * 🆕 Helper para buscar si existe una reserva asociada al usuario (por id_cliente_reserva)
-   * incluso si la mesa no está marcada como 'asignada' por id_cliente_actual.
-   */
-
-  async buscarReservaActiva(): Promise<Mesa | null> {
-    const userIdString = this.auth.userDB()?.id; // Tipo: string | undefined
-    if (!userIdString) {
-      return null;
-    }
-
-    // 🛑 CORRECCIÓN DE ERROR DE TIPOS (2367)
-    // Convertimos el ID del usuario (string) a número para compararlo con id_cliente_reserva (number | null)
-    const userIdNumber = Number(userIdString);
-    if (isNaN(userIdNumber)) {
-      // Si el ID del usuario no es un número (ej: es un UUID), esto fallará.
-      // Si usas UUIDs, la interfaz Mesa DEBE tener id_cliente_reserva como string | null.
-      return null;
-    }
-
-    // Reutilizamos buscarMesaAsignada, asumiendo que el DbService es capaz de encontrar la mesa
-    // por id_cliente_reserva si no está asignada por id_cliente_actual.
-    const { data: mesa, error } = await this.db.buscarMesaAsignada(
-      userIdString
-    );
-
-    if (error || !mesa) return null; // Verificamos explícitamente los campos de reserva.
-
-    // La comparación ahora es number === number
-    if (mesa.id_cliente_reserva === userIdNumber && mesa.fecha_reserva) {
-      return mesa as Mesa;
-    }
-
-    return null;
-  }
 
   async escanearInicio() {
-    const escaneo = await this.scan.escanearQR();
+    this.mostrarSpinner = true;
+    const [escaneo, { data: mesa, error }] = await Promise.all([
+      this.scan.escanearQR(),
+      this.db.buscarMesaReservada(this.auth.userDB()?.id || ''),
+    ]);
+    this.mostrarSpinner = false;
+
     if (!escaneo) return;
-    if (escaneo !== 'Amanecer Culinario - Ingreso') {
-      this.ui.mostrarToast('QR inválido', 'error');
+
+    if (error) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
       return;
-    } // 🆕 **NUEVA VALIDACIÓN** // Si tiene una reserva, no puede pasar a la lista de espera.
+    }
 
-    const mesaReserva = await this.buscarReservaActiva();
+    if (!mesa) {
+      if (escaneo !== 'Amanecer Culinario - Ingreso') {
+        this.ui.mostrarToast('QR inválido', 'error');
+      } else {
+        this.ui.mostrarToast('Bienvenido a Amanecer Culinario', 'exito');
+        this.clienteState.setEstado('lista-espera');
+      }
+      return;
+    }
 
-    if (mesaReserva) {
+    const [_, idMesaEscaneada, numeroMesaEscaneada] = escaneo.split('&');
+    if (mesa.id !== +idMesaEscaneada || mesa.numero !== +numeroMesaEscaneada) {
       this.ui.mostrarToast(
-        'Ya tiene una reserva confirmada. Utilice el botón "Escanear Mesa" para confirmar la hora y ocupar su mesa.',
-        'info'
+        `Ésta no es tu mesa asignada.\nTu mesa es la número ${mesa.numero}`,
+        'error'
       );
       return;
     }
 
-    this.ui.mostrarToast(
-      'Bienvenido a Amanecer Culinario. Puede sumarse a la lista de espera.',
-      'exito'
-    );
-    this.clienteState.setEstado('lista-espera');
+    if (mesa.id !== +idMesaEscaneada || mesa.numero !== +numeroMesaEscaneada) {
+      this.ui.mostrarToast(
+        `Ésta no es tu mesa asignada.\nTu mesa es la número ${mesa.numero}`,
+        'error'
+      );
+      return;
+    }
+
+    const fechaActual = Date.now();
+    const fechaMesa = new Date(mesa.fecha_reserva!);
+    const diferencia = fechaActual - fechaMesa.getTime();
+    const _45Minutos = 1000 * 60 * 45;
+
+    if (diferencia > _45Minutos || diferencia < -_45Minutos) {
+      this.ui.mostrarToast(
+        `La reserva es el día ${fechaMesa.toLocaleDateString()} a las ${fechaMesa.toLocaleTimeString()} Puede ocupar la mesa 45 minutos antes o después`,
+        'error'
+      );
+      return;
+    }
+
+    this.ocuparMesa(mesa.id, true);
   }
 
   async sumarseListaEspera() {
@@ -416,9 +407,10 @@ export class InicioClientePage implements OnInit {
     const error = await this.db.agregarListaEspera(
       this.auth.userDB()?.id || ''
     );
-    this.mostrarSpinner = false; // 23505: ya existe en la tabla
+    this.mostrarSpinner = false;
 
     if (error) {
+      // 23505: ya existe en la tabla
       if (error.code === '23505') {
         this.ui.mostrarToast(
           'Ya está en la lista de espera. En breve le asignarán una mesa'
@@ -432,76 +424,15 @@ export class InicioClientePage implements OnInit {
     this.ui.mostrarToast('Se sumó a la lista de espera', 'exito');
     this.enviarNotificacionMaitre();
   }
-  /**
-   * Valida si la mesa asignada corresponde a una reserva y si el escaneo
-   * se realiza dentro de los 45 minutos (antes o después) de la hora de la reserva.
-   * @param idMesa El ID de la mesa validada por QR.
-   * @returns true si era una reserva (y se manejó el flujo, exitoso o fallido por tiempo), false si no era una reserva.
-   */
-
-  async validarReserva(idMesa: number): Promise<boolean> {
-    const mesa = await this.buscarReservaActiva(); // 1. Si no hay reserva asociada (o no se encontró), retorna false
-
-    if (!mesa) {
-      return false;
-    } // 2. Verificar que el QR escaneado coincida con la mesa reservada
-
-    if (mesa.id !== idMesa) {
-      this.ui.mostrarToast(
-        'Error: El QR escaneado no coincide con tu reserva.',
-        'error'
-      );
-      return true;
-    }
-
-    const fechaReserva = mesa.fecha_reserva!;
-    const ahora = new Date(); // 3. Establecer el margen de 45 minutos (en milisegundos)
-
-    const margenMs = 45 * 60 * 1000;
-
-    const limiteTemprano = fechaReserva.getTime() - margenMs;
-    const limiteTarde = fechaReserva.getTime() + margenMs; // 4. Evaluar el tiempo actual
-
-    if (ahora.getTime() >= limiteTemprano && ahora.getTime() <= limiteTarde) {
-      // ✅ En el rango: Ocupar la mesa y notificar éxito
-      await this.ocuparMesa(idMesa, true); // Ocupar mesa con confirmación de reserva
-      this.ui.mostrarToast(
-        'Reserva confirmada. ¡Bienvenido a su mesa!',
-        'exito'
-      );
-      return true;
-    } else {
-      // Fuera del rango: Informar hora.
-      const horaReserva = fechaReserva.toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-
-      let mensaje: string;
-      if (ahora.getTime() < limiteTemprano) {
-        mensaje = `Es **demasiado temprano**. Su reserva es a las ${horaReserva}.`;
-      } else {
-        mensaje = `Es **demasiado tarde**. Su reserva fue a las ${horaReserva}.`;
-      }
-
-      this.ui.mostrarToast(mensaje, 'info');
-      return true;
-    }
-  }
 
   async escanearMesa() {
     const idMesa = await this.validarMesaAsignada();
     if (idMesa == null) {
       return;
-    } // 1. PRIORIDAD A RESERVA: Si existe una reserva, la validamos primero.
-
-    const esReserva = await this.validarReserva(idMesa);
-    if (esReserva) {
-      return; // El flujo de reserva (éxito o fallo por hora) ha terminado.
-    } // 2. Flujo ESTÁNDAR: Solo si no era una reserva o la reserva falló la validación inicial.
+    }
 
     switch (this.estadoCliente) {
-      case 'mesa-asignada': // Asignación por lista de espera
+      case 'mesa-asignada':
         this.ocuparMesa(idMesa);
         break;
 
@@ -529,8 +460,7 @@ export class InicioClientePage implements OnInit {
         this.navegar('/cliente/cuenta');
         break;
 
-      default: // Si el estado es 'inicio-sesion' y no es una reserva (o el Maitre no ha asignado nada),
-        // simplemente no ocurre nada (se asume que el QR escaneado no es de su interés).
+      default:
         break;
     }
   }
@@ -543,36 +473,29 @@ export class InicioClientePage implements OnInit {
     this.mostrarSpinner = true;
     const [lecturaQR, { data, error }] = await Promise.all([
       this.scan.escanearQR(),
-      this.db.buscarMesaAsignada(this.auth.userDB()?.id || ''), // Busca la mesa asignada por id_cliente_actual
+      this.db.buscarMesaAsignada(this.auth.userDB()?.id || ''),
     ]);
     this.mostrarSpinner = false;
 
     if (!lecturaQR) {
-      return null;
-    } // 🆕 Se agrega una búsqueda de reserva por separado en caso de que buscarMesaAsignada falle
-
-    let mesaDb = data; // Si no hay mesa asignada (flujo lista de espera), verificamos si existe una reserva (flujo reserva)
-
-    if (!mesaDb) {
-      mesaDb = await this.buscarReservaActiva();
-    }
-
-    if (!mesaDb || error) {
-      this.ui.mostrarToast(
-        'No tienes mesa asignada ni reserva activa.',
-        'error'
-      );
+      this.mostrarSpinner = false;
       return null;
     }
 
-    const [idMesaEscaneada, numeroMesaEscaneada] = lecturaQR.split('&');
+    if (!data || error) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return null;
+    }
+
+    const mesaDb = data;
+    const [_, idMesaEscaneada, numeroMesaEscaneada] = lecturaQR.split('&');
 
     if (
       mesaDb.id !== +idMesaEscaneada ||
       mesaDb.numero !== +numeroMesaEscaneada
     ) {
       this.ui.mostrarToast(
-        `Ésta no es tu mesa asignada ni reservada.\nTu mesa es la número ${mesaDb.numero}`,
+        `Ésta no es tu mesa asignada.\nTu mesa es la número ${mesaDb.numero}`,
         'error'
       );
       return null;
@@ -581,9 +504,17 @@ export class InicioClientePage implements OnInit {
     return mesaDb.id;
   }
 
-  async ocuparMesa(idMesa: number, esReserva: boolean = false) {
+  async ocuparMesa(idMesa: number, desdeReserva: boolean = false) {
     this.mostrarSpinner = true;
-    const errorOcuparMesa = await this.db.ocuparMesa(idMesa);
+    let errorOcuparMesa;
+    if (desdeReserva) {
+      errorOcuparMesa = await this.db.ocuparMesa(
+        idMesa,
+        this.auth.userDB()?.id
+      );
+    } else {
+      errorOcuparMesa = await this.db.ocuparMesa(idMesa);
+    }
     this.mostrarSpinner = false;
 
     if (errorOcuparMesa) {
@@ -591,10 +522,8 @@ export class InicioClientePage implements OnInit {
       return;
     }
 
-    this.clienteState.setEstado('mesa-ocupada'); // Si no es reserva, muestra el toast genérico. Si es reserva, el toast se mostró en validarReserva.
-    if (!esReserva) {
-      this.ui.mostrarToast('Mesa ocupada con éxito', 'exito');
-    }
+    this.clienteState.setEstado('mesa-ocupada');
+    this.ui.mostrarToast('Mesa ocupada con éxito', 'exito');
   }
 
   async enviarNotificacionMaitre() {
@@ -611,10 +540,5 @@ export class InicioClientePage implements OnInit {
       } se sumó a la lista de espera`,
       data: { tipo: TipoNotificacion.ClienteEnListaEspera },
     });
-  }
-
-  async validarPoderReservar() {
-    const perfil = (await this.auth.obtenerValorPerfil())?.toLowerCase().trim();
-    this.puedeReservar = perfil === 'cliente_registrado';
   }
 }

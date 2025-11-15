@@ -66,35 +66,6 @@ export class AuthService {
       error: error,
     };
   }
-  async obtenerValorPerfil() {
-    const {
-      data: { user },
-      error: authError,
-    } = await this.supabase.auth.getUser();
-
-    if (authError || !user) {
-      console.error(
-        'Error de autenticación o no hay usuario logueado:',
-        authError?.message
-      );
-      return null;
-    }
-
-    const { data: perfilData, error: perfilError } = await this.supabase
-      .from('usuarios')
-      .select('perfil')
-      .eq('id', user.id)
-      .single();
-
-    if (perfilError) {
-      console.error(
-        'Error al obtener la columna "perfil":',
-        perfilError.message
-      );
-      return null;
-    }
-    return perfilData.perfil;
-  }
 
   async crearCuenta(
     correo: string,
