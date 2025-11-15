@@ -9,27 +9,32 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <h1>Pendientes de aprobación</h1>
+  <h1>Clientes pendientes de aprobación</h1>
   <div class="clientes">
     @for (cliente of this.clientes; track cliente.email) {
-    <div class="cliente">
-      <div class="foto" [style.background-image]="`url(${cliente.url_foto})`"></div>
-
-      <div class="datos">
-        <p class="nombre">{{cliente.nombre}} {{cliente.apellido}}</p>
-        <p class="email">{{cliente.email}}</p>
-        <p class="dni">DNI: {{cliente.dni}}</p>
-      </div>
-
+    <ion-card class="card">
+      <ion-card-header>
+        <ion-card-title>
+          {{ cliente.nombre | titlecase }}
+          {{ cliente.apellido | titlecase }}
+        </ion-card-title>
+      </ion-card-header>
+      <img [src]="cliente.url_foto" alt="foto del usuario">
+      <ion-card-content>
+        <ion-text>
+          <p>Fecha de creación:</p>
+          <p> {{ cliente.created_at | date : "dd/MM/yyyy - hh:mm a" }} </p>
+        </ion-text>
+      </ion-card-content>
       <div class="acciones">
         <ion-button (click)="preguntarRechazar(cliente)" fill="outline" shape="round" color="danger">
-          <ion-icon size="large" slot="icon-only" name="close"></ion-icon>
+          <ion-icon slot="icon-only" name="close"></ion-icon>
         </ion-button>
         <ion-button (click)="preguntarAprobar(cliente)" fill="outline" shape="round" color="success">
-          <ion-icon size="large" slot="icon-only" name="checkmark"></ion-icon>
+          <ion-icon slot="icon-only" name="checkmark"></ion-icon>
         </ion-button>
       </div>
-    </div>
+    </ion-card>
     }
     @empty {
     <p class="vacio">No hay clientes pendientes de aprobación</p>

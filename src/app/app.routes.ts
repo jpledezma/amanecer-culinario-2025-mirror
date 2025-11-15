@@ -150,13 +150,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'perfil',
-        loadComponent: () =>
-          import('./pages/cliente/perfil/perfil.page').then(
-            (m) => m.PerfilPage
-          ),
-      },
-      {
         path: 'cuenta',
         loadComponent: () =>
           import('./pages/cliente/cuenta/cuenta.page').then(

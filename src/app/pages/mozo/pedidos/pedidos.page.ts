@@ -21,11 +21,6 @@ import {
   IonSegmentContent,
   IonToolbar,
   IonIcon,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardContent,
-  IonCardSubtitle,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmark, close } from 'ionicons/icons';
@@ -67,6 +62,7 @@ import { DatosFactura } from 'src/app/interfaces/datos-factura';
     IonSegmentContent,
     IonHeader,
     IonFooter,
+    SpinnerComponent,
   ],
 })
 export class PedidosMozoPage implements OnInit {
@@ -76,11 +72,6 @@ export class PedidosMozoPage implements OnInit {
   router = inject(Router);
   emailService = inject(EmailService);
   storageService = inject(StorageService);
-
-  pedido: any;
-  productos: any[] = [];
-  subtotal: number = 0;
-  direccion: any = null;
 
   mostrarSpinner = false;
 

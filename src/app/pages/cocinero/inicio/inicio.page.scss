@@ -1,8 +1,11 @@
 .agregar-plato::before {
   background-image: url(../../../../assets/images/menu.webp);
   background-position: 0% 0% !important;
+  background-size: auto 100% !important;
 }
 
 .pedidos-pendientes::before {
   background-image: url(../../../../assets/images/platos.webp);
+  background-position: 0% 0% !important;
+  background-size: auto 100% !important;
 }

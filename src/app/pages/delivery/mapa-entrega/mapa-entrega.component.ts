@@ -1,6 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
 import * as L from 'leaflet';
-import axios from 'axios';
 import {
   IonTitle,
   IonToolbar,

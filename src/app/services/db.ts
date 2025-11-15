@@ -296,13 +296,48 @@ export class DbService {
     return { data: data[0] as Mesa | null, error };
   }
 
-  async ocuparMesa(idMesa: number) {
-    const { error } = await this.supabase
+  async buscarMesaReservada(usuarioId: string) {
+    const { data, error } = await this.supabase
       .from('mesas')
-      .update({ ocupada: true })
-      .eq('id', idMesa);
+      .select('*')
+      .eq('id_cliente_reserva', usuarioId);
 
-    return error;
+    if (!data) {
+      return { data: null, error };
+    }
+
+    return { data: data[0] as Mesa | null, error };
+  }
+
+  async ocuparMesa(idMesa: number, idUsuario?: string) {
+    if (idUsuario) {
+      const { error, data } = await this.supabase
+        .from('mesas')
+        .update({
+          ocupada: true,
+          usuario_asignado: idUsuario,
+          fecha_reserva: null,
+          id_cliente_reserva: null,
+        })
+        .eq('id', idMesa)
+        .select();
+
+      const numeroMesa = data && data[0] ? data[0].numero : 0;
+
+      const { error: errorUsuario } = await this.supabase
+        .from('usuarios')
+        .update({ mesa: numeroMesa })
+        .eq('id', idUsuario);
+
+      return error || errorUsuario;
+    } else {
+      const { error } = await this.supabase
+        .from('mesas')
+        .update({ ocupada: true })
+        .eq('id', idMesa);
+
+      return error;
+    }
   }
 
   async traerProductosPedido(sector: 'bar' | 'cocina') {

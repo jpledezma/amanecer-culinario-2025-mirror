@@ -1,19 +1,27 @@
 .ver-clientes::before {
   background-image: url(../../../../assets/images/pendiente-aprobacion.jpg);
-  background-position: 0% 65% !important;
+  background-position: 0% 58% !important;
 }
 
 .agregar-empleado::before {
   background-image: url(../../../../assets/images/nuevo-usuario.jpg);
-  background-position: 0% 50% !important;
+  background-position: 0% 35% !important;
 }
 
 .agregar-mesa::before {
   background-image: url(../../../../assets/images/mesas.jpg);
-  background-position: 0% 70% !important;
+  background-position: 0% 80% !important;
 }
 
 .ver-reservas::before {
   background-image: url(../../../../assets/images/reservas.jpg);
   background-position: 0% 65% !important;
+}
+
+.ver-entregas::before {
+  background-image: url(../../../../assets/images/delivery.png);
+  background-size: auto 80% !important;
+  background-position: 50% 120% !important;
+  filter: brightness(0.9) !important;
+  background-color: #93c8dd;
 }

@@ -6,34 +6,24 @@
 
 <ion-content [fullscreen]="true">
   <div class="items">
-    <button (click)="navegar('/')" class="item-contenido ver-perfil">
-      <h2>Mi perfil</h2>
+    <button (click)="navegar('/admin/clientes')" class="item-contenido ver-clientes">
+      <h2>Clientes pendientes</h2>
     </button>
 
-    <button
-      (click)="navegar('/admin/clientes')"
-      class="item-contenido ver-clientes"
-    >
-      <h2>Ver clientes pendientes</h2>
-    </button>
-    <button
-      (click)="navegar('/admin/reservas')"
-      class="item-contenido ver-reservas"
-    >
-      <h2>Ver reservas pendientes</h2>
+    <button (click)="navegar('/admin/reservas')" class="item-contenido ver-reservas">
+      <h2>Reservas pendientes</h2>
     </button>
 
-    <button
-      (click)="abrirFormEmpleado()"
-      class="item-contenido agregar-empleado"
-    >
-      <h2>Agregar un nuevo empleado</h2>
+    <button (click)="navegar('/admin/delvery')" class="item-contenido ver-entregas">
+      <h2>Gestionar entregas</h2>
     </button>
+
+    <button (click)="abrirFormEmpleado()" class="item-contenido agregar-empleado">
+      <h2>Nuevo empleado</h2>
+    </button>
+
     <button (click)="abrirFormMesa()" class="item-contenido agregar-mesa">
       <h2>Agregar mesa</h2>
-    </button>
-     <button (click)="navegar('/admin/delvery')" class="item-contenido agregar-mesa">
-      <h2>Gestionar Deliverys</h2>
     </button>
   </div>
 </ion-content>

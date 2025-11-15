@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   & > *:first-child {
-    order: 2;
+    width: 100%;
   }
   & > * {
     flex-grow: 1;
