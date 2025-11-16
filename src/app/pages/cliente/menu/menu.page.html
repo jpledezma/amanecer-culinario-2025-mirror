@@ -92,11 +92,14 @@
 </ion-content>
 
 <ion-footer class="ion-no-border ">
-  <div class="controles-modal">
-    <h3>Total: ${{this.calcularTotal()}}</h3>
-    <ion-button color="secondary" id="abrir-modal">
-      Ver pedido
-    </ion-button>
+  <div class="footer">
+    <h3>Tiempo estimado: {{this.tiempoEstimado()}} minutos</h3>
+    <div class="controles-modal">
+      <h3>Total: ${{this.calcularTotal()}}</h3>
+      <ion-button color="secondary" id="abrir-modal">
+        Ver pedido
+      </ion-button>
+    </div>
   </div>
   <p>&nbsp;</p>
 </ion-footer>

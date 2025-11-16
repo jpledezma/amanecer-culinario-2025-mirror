@@ -1,69 +1,20 @@
 <ion-card class="form-container">
-  <div class="form-title">
-    <ion-icon name="person-add" size="large" color="primary"></ion-icon>
-  </div>
-
   <form [formGroup]="form">
-    <ion-input
-      formControlName="nombre"
-      label="Nombre:"
-      fill="outline"
-      required
-    ></ion-input>
-    <ion-input
-      formControlName="apellido"
-      label="Apellido:"
-      fill="outline"
-      required
-    ></ion-input>
+    <ion-input formControlName="nombre" label="Nombre:" fill="outline" required></ion-input>
+    <ion-input formControlName="apellido" label="Apellido:" fill="outline" required></ion-input>
     <div class="input-wrapper">
-      <ion-input
-        formControlName="edad"
-        label="Edad:"
-        fill="outline"
-        type="number"
-        required
-      ></ion-input>
-      <ion-input
-        formControlName="dni"
-        label="DNI:"
-        fill="outline"
-        type="number"
-        required
-      ></ion-input>
+      <ion-input formControlName="edad" label="Edad:" fill="outline" type="number" required></ion-input>
+      <ion-input formControlName="dni" label="DNI:" fill="outline" type="number" required></ion-input>
     </div>
-    <ion-input
-      formControlName="cuil"
-      label="Cuil:"
-      fill="outline"
-      type="number"
-      required
-    ></ion-input>
-    <ion-input
-      formControlName="correo"
-      label="Correo electrónico:"
-      fill="outline"
-      required
-    ></ion-input>
-    <ion-input
-      formControlName="contraseña"
-      label="Contraseña:"
-      fill="outline"
-      type="password"
-      [clearOnEdit]="false"
-      required
-    >
+    <ion-input formControlName="cuil" label="Cuil:" fill="outline" type="number" required></ion-input>
+    <ion-input formControlName="correo" label="Correo electrónico:" fill="outline" required></ion-input>
+    <ion-input formControlName="contraseña" label="Contraseña:" fill="outline" type="password" [clearOnEdit]="false"
+      required>
       <ion-input-password-toggle slot="end"></ion-input-password-toggle>
     </ion-input>
 
-    <ion-input
-      formControlName="confirmarContraseña"
-      label="Confirmar contraseña:"
-      fill="outline"
-      type="password"
-      [clearOnEdit]="false"
-      required
-    >
+    <ion-input formControlName="confirmarContraseña" label="Confirmar contraseña:" fill="outline" type="password"
+      [clearOnEdit]="false" required>
       @if (form.controls['confirmarContraseña'].hasError('passwordsDoNotMatch')
       && form.controls['confirmarContraseña'].dirty) {
       <div slot="error">
@@ -73,11 +24,7 @@
       <ion-input-password-toggle slot="end"></ion-input-password-toggle>
     </ion-input>
     <div class="camara">
-      <div
-        class="foto-empleado"
-        (click)="tomarFoto()"
-        [style.border-width]="foto.urlFoto === undefined ? '2px' : '0'"
-      >
+      <div class="foto-empleado" (click)="tomarFoto()" [style.border-width]="foto.urlFoto === undefined ? '2px' : '0'">
         @if (!foto.urlFoto) {
         <ion-icon name="camera-outline" color="primary"></ion-icon>
         } @else {
@@ -108,15 +55,8 @@
       </ion-accordion>
     </ion-accordion-group>
 
-    <ion-button
-      type="button"
-      (click)="registrarEmpleado()"
-      expand="block"
-      fill="solid"
-      shape="round"
-      color="primary"
-      [disabled]="!form.valid || cargoSeleccionado === '' || !foto.urlFoto"
-    >
+    <ion-button type="button" (click)="registrarEmpleado()" expand="block" fill="solid" shape="round" color="primary"
+      [disabled]="!form.valid || cargoSeleccionado === '' || !foto.urlFoto">
       Registrar empleado
     </ion-button>
   </form>

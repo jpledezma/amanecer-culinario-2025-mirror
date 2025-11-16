@@ -9,8 +9,6 @@ import {
   RefresherCustomEvent,
   IonButton,
   IonText,
-  IonAccordionGroup,
-  IonAccordion,
   IonItem,
   IonLabel,
   IonList,
@@ -50,8 +48,6 @@ import { DatosFactura } from 'src/app/interfaces/datos-factura';
     IonList,
     IonLabel,
     IonItem,
-    IonAccordion,
-    IonAccordionGroup,
     IonText,
     IonButton,
     IonRefresher,
@@ -240,13 +236,6 @@ export class PedidosMozoPage implements OnInit {
     this.uiService.mostrarToast('Se aprobó el pago', 'exito');
     await this.traerPedidos();
     this.mostrarSpinner = false;
-  }
-
-  calcularMinutosTranscurridos(pedido: Pedido): number {
-    const fechaPedido = new Date(pedido.created_at);
-    const timestampHoraActual = Date.now();
-    const diferencia_ms = timestampHoraActual - fechaPedido.getTime();
-    return Math.trunc(diferencia_ms / 1000 / 60);
   }
 
   async enviarNotificacionesSupervisores(pedido: Pedido, total: number) {

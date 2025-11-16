@@ -11,13 +11,13 @@ function crearPlantillaFactura(
   const hora = `${fechaActual.getHours()}:${fechaActual.getMinutes()}`;
 
   return `
-  <div style="max-width:600px;margin:0 auto;padding:20px;background:#fdf5c4;
+  <div style="max-width:600px;margin:0 auto;padding:20px;background: #fdf5c4;
   border:1px solid #e5e7eb;border-radius:8px;
-  font-family:Arial,Helvetica,sans-serif;color:#424242;">
+  font-family:Arial,Helvetica,sans-serif;color: #424242;">
     <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo" 
     style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
 
-    <h2 style="margin:0 0 12px 0;font-size:20px;color:#613605; text-align: center;">
+    <h2 style="margin:0 0 12px 0;font-size:20px;color: #613605; text-align: center;">
       Pago confirmado
     </h2>
 
@@ -37,7 +37,7 @@ function crearPlantillaFactura(
       responde a este correo o contacta con la administración del restaurante.
     </p>
 
-    <p style="margin:20px 0 0 0;font-size:12px;color:#9e4816;">
+    <p style="margin:20px 0 0 0;font-size:12px;color: #9e4816;">
       © ${añoActual} Amanecer Culinario. Todos los derechos reservados.
     </p>
   </div>
@@ -48,14 +48,14 @@ function crearPlantillaAprobado(nombre: string) {
   const añoActual = new Date().getFullYear();
   return `
   <div
-    style="max-width:600px;margin:0 auto;padding:20px;background:#fdf5c4;
+    style="max-width:600px;margin:0 auto;padding:20px;background: #c9fdc4;
     border:1px solid #e5e7eb;border-radius:8px;
-    font-family:Arial,Helvetica,sans-serif;color:#424242;">
+    font-family:Arial,Helvetica,sans-serif;color: #424242;">
     <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo"
       style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
 
-    <h2 style="margin:0 0 12px 0;font-size:20px;color:#613605; text-align: center;">
-      ¡Tu registro ha sido aprobado!
+    <h2 style="margin:0 0 12px 0;font-size:20px;color: #086105; text-align: center;">
+      ¡Tu registro ha sido aprobado ✅!
     </h2>
 
     <p style="margin:0 0 16px 0;line-height:1.5;">
@@ -68,7 +68,7 @@ function crearPlantillaAprobado(nombre: string) {
       Si tienes alguna duda, responde a este correo o contacta con la administración del restaurante.
     </p>
 
-    <p style="margin:20px 0 0 0;font-size:12px;color:#9e4816;">
+    <p style="margin:20px 0 0 0;font-size:12px;color: #9e4816;">
       © ${añoActual} Amanecer Culinario. Todos los derechos reservados.
     </p>
   </div>
@@ -78,14 +78,14 @@ function crearPlantillaAprobado(nombre: string) {
 function crearPlantillaRechazado(nombre: string) {
   const añoActual = new Date().getFullYear();
   return `
-  <div style="max-width:600px;margin:0 auto;padding:20px;background:#fdf5c4;
+  <div style="max-width:600px;margin:0 auto;padding:20px;background: #fdc4c4;
   border:1px solid #e5e7eb;border-radius:8px;
-  font-family:Arial,Helvetica,sans-serif;color:#424242;">
+  font-family:Arial,Helvetica,sans-serif;color: #424242;">
     <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo" 
     style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
 
-    <h2 style="margin:0 0 12px 0;font-size:20px;color:#613605; text-align: center;">
-      Lamentablemente tu registro no fue aprobado
+    <h2 style="margin:0 0 12px 0;font-size:20px;color: #610505ff; text-align: center;">
+      Lamentablemente tu registro no fue aprobado ⛔
     </h2>
 
     <p style="margin:0 0 16px 0;line-height:1.5;">
@@ -98,7 +98,7 @@ function crearPlantillaRechazado(nombre: string) {
       responde a este correo o contacta con la administración del restaurante.
     </p>
 
-    <p style="margin:20px 0 0 0;font-size:12px;color:#9e4816;">
+    <p style="margin:20px 0 0 0;font-size:12px;color: #9e4816;">
       © ${añoActual} Amanecer Culinario. Todos los derechos reservados.
     </p>
   </div>
@@ -116,7 +116,7 @@ function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
   ">
      <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo"
       style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
-    <h2 style="color:#c62828;text-align:center;margin-top:10px">Reserva rechazada</h2>
+    <h2 style="color: #c62828;text-align:center;margin-top:10px">Reserva rechazada</h2>
 
     <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
     <p>Lamentamos informarte que tu reserva del día <strong>${new Date(
@@ -125,7 +125,7 @@ function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
 
     <p><strong>Motivo:</strong> ${motivo}</p>
 
-    <p style="margin-top:20px;font-size:0.9rem;color:#666">
+    <p style="margin-top:20px;font-size:0.9rem;color: #666">
       Equipo de Amanecer Culinario
     </p>
   </div>`;
@@ -142,7 +142,7 @@ function crearPlantillaCorreoConfirmacionReserva(reserva: any, mesa: any) {
   ">
     <img src="https://bbpsclylfbwqvyigcpja.supabase.co/storage/v1/object/public/productos/logo.png" alt="Logo"
       style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
-    <h2 style="color:#2e7d32;text-align:center;margin-top:10px">¡Reserva confirmada!</h2>
+    <h2 style="color: #2e7d32;text-align:center;margin-top:10px">¡Reserva confirmada!</h2>
 
     <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
     <p>Tu reserva para el día <strong>${new Date(reserva.fecha).toLocaleString(
@@ -152,7 +152,7 @@ function crearPlantillaCorreoConfirmacionReserva(reserva: any, mesa: any) {
     <p><strong>Mesa asignada:</strong> ${mesa.numero}</p>
     <p><strong>Capacidad:</strong> ${mesa.cantidad_comensales}</p>
 
-    <p style="margin-top:20px;font-size:0.9rem;color:#666">
+    <p style="margin-top:20px;font-size:0.9rem;color: #666">
       ¡Te esperamos en Amanecer Culinario!
     </p>
   </div>`;

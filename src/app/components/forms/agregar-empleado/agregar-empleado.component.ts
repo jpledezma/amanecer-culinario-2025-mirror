@@ -5,7 +5,6 @@ import {
   FormsModule,
   ReactiveFormsModule,
   Validators,
-  // Importar elementos para validador personalizado
   AbstractControl,
   ValidationErrors,
   ValidatorFn,
@@ -26,7 +25,7 @@ import {
   IonFooter,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { personAdd, cameraOutline, barcodeOutline } from 'ionicons/icons';
+import { cameraOutline, barcodeOutline } from 'ionicons/icons';
 import { StorageService } from 'src/app/services/storage';
 import { SpinnerComponent } from '../../spinner/spinner/spinner.component';
 import { AuthService } from 'src/app/services/auth';
@@ -78,10 +77,11 @@ export class AgregarEmpleadoComponent implements OnDestroy {
     { nombre: 'Cocinero', perfil: 'cocinero' },
     { nombre: 'Maître', perfil: 'maitre' },
     { nombre: 'Mozo', perfil: 'mozo' },
+    { nombre: 'Repartidor', perfil: 'delivery' },
   ];
 
   constructor() {
-    addIcons({ personAdd, cameraOutline, barcodeOutline });
+    addIcons({ cameraOutline, barcodeOutline });
 
     // Definimos el control de contraseña para poder pasarlo al validador de confirmación
     const controlContraseña = new FormControl('', [
