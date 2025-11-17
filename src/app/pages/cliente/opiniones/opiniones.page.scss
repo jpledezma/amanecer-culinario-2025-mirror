@@ -130,24 +130,12 @@ ion-segment-button {
   display: inline;
 }
 
-@media (max-width: 430px) {
-  .segment-categorias .emoji {
-    font-size: 1.2rem;
-  }
-}
-
-/* ----------- GRAFICO FULL SCREEN ----------- */
 .grafico-container {
   width: 100%;
-  height: calc(100vh - 260px); /* Ajusta si querés más o menos espacio */
+  height: 60vh;
   display: flex;
   justify-content: center;
   align-items: center;
   margin: 0;
   padding-top: 12px;
-}
-
-.grafico {
-  width: 100% !important;
-  height: 100% !important;
 }

@@ -16,6 +16,7 @@ export type EstadoCliente =
 export class ClienteStateService {
   private estado$ = new BehaviorSubject<EstadoCliente>('inicio-sesion');
   private _puedeAplicarDescuento = true;
+  private _puedeAgregarOpinion = true;
 
   getEstado() {
     return this.estado$.asObservable();
@@ -35,5 +36,13 @@ export class ClienteStateService {
 
   puedeAplicarDescuento() {
     return this._puedeAplicarDescuento;
+  }
+
+  deshabilitarAgregarOpinion() {
+    this._puedeAgregarOpinion = false;
+  }
+
+  puedeAgregarOpinion() {
+    return this._puedeAgregarOpinion;
   }
 }

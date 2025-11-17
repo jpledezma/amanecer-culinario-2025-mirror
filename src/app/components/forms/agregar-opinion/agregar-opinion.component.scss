@@ -1,211 +1,189 @@
-/* agregar-opinion.component.scss */
-
-/* Contenedor principal de la tarjeta */
 .form-container {
-    background: #1a1a1a;
-    color: #f0f0f0;
-    border-radius: 18px;
-    padding: 25px;
-    margin: 20px auto;
-    max-width: 500px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  background: #1a1a1a;
+  color: #f0f0f0;
+  border-radius: 18px;
+  padding: 15px !important;
+  margin: 0px auto;
+  max-width: 500px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 
 /* Título e icono del formulario */
 .form-title {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0px !important;
 
-    ion-icon {
-        font-size: 48px;
-        color: var(--ion-color-primary);
-    }
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+  }
 }
 
 /* Estilos para ion-input y ion-textarea */
 ion-input,
 ion-textarea {
-    --background: #2a2a2a;
-    --color: #e0e0e0;
-    --placeholder-color: #888;
-    --placeholder-opacity: 0.7;
-    border-radius: 14px;
-    margin-bottom: 20px;
-    padding: 15px;
-    font-size: 17px;
-    --border-color: #3a3a3a;
-    --border-width: 1px;
-    --border-style: solid;
-    transition: all 0.2s ease-in-out;
-    /* ESTILO ADICIONAL PARA EL BOX DE OPINIÓN */
-    box-shadow: 0 0 0 0 transparent; /* Inicialmente sin sombra */
-    
-    &:focus {
-        --border-color: var(--ion-color-primary);
-        box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.3); /* Sombra para enfoque */
-    }
+  --background: #2a2a2a;
+  --color: #e0e0e0;
+  --placeholder-color: #888;
+  --placeholder-opacity: 0.7;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  padding: 15px;
+  font-size: 17px;
+  --border-color: #3a3a3a;
+  --border-width: 1px;
+  --border-style: solid;
+  transition: all 0.2s ease-in-out;
+  /* ESTILO ADICIONAL PARA EL BOX DE OPINIÓN */
+  box-shadow: 0 0 0 0 transparent; /* Inicialmente sin sombra */
+
+  &:focus {
+    --border-color: var(--ion-color-primary);
+    box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.3); /* Sombra para enfoque */
+  }
 }
 
 /* Estilos específicos para ion-textarea */
 ion-textarea {
-    --padding-top: 15px;
-    
-    --padding-bottom: 15px;
-    --padding-start: 15px;
-    --padding-end: 15px;
-    min-height: 120px;
-    /* Bordes más redondeados que el input, si se desea un toque diferente */
-    border-radius: 18px; 
-}
+  --padding-top: 15px;
 
+  --padding-bottom: 15px;
+  --padding-start: 15px;
+  --padding-end: 15px;
+  min-height: 120px;
+  /* Bordes más redondeados que el input, si se desea un toque diferente */
+  border-radius: 18px;
+}
 
 /* Texto de aclaración */
 .aclaracion {
-    text-align: center;
-    color: #b0b0b0;
-    font-size: 14px;
-    margin-bottom: 25px;
-    font-style: italic;
-    line-height: 1.4;
+  text-align: center;
+  color: #b0b0b0;
+  font-size: 14px;
+  margin-bottom: 25px;
+  font-style: italic;
+  line-height: 1.4;
 }
 
 /* Estilos de las Estrellas (Calificación 1-5) */
 .rating-label {
-    display: block;
-    color: #e0e0e0;
-    font-size: 16px;
-    margin-bottom: 12px;
-    font-weight: 600;
-    text-align: center; /* NUEVO: Centrar el label de las estrellas */
+  display: block;
+  color: #e0e0e0;
+  font-size: 16px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  text-align: center; /* NUEVO: Centrar el label de las estrellas */
 }
 
 .rating-stars-container {
-    display: flex;
-    justify-content: center; /* CAMBIO: Centrar el contenedor de las estrellas */
-    width: 100%; /* Asegura que ocupe todo el ancho para centrar */
-    margin-bottom: 30px;
+  display: flex;
+  justify-content: center; /* CAMBIO: Centrar el contenedor de las estrellas */
+  width: 100%; /* Asegura que ocupe todo el ancho para centrar */
+  margin-bottom: 30px;
 }
 
 .rating-stars {
-    display: flex;
-    gap: 6px;
-    font-size: 38px;
-    color: #555;
+  display: flex;
+  gap: 6px;
+  font-size: 38px;
+  color: #555;
 }
 
 .rating-stars ion-icon {
-    cursor: pointer;
-    transition: color 0.2s ease-in-out, transform 0.1s ease-in-out;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out, transform 0.1s ease-in-out;
 
-    &:hover {
-        transform: scale(1.1);
-    }
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .rating-stars ion-icon.active {
-    color: var(--ion-color-warning);
+  color: var(--ion-color-warning);
 }
 
 /* Tarjeta de Pregunta (para calificaciones 1-10) */
 .pregunta-card {
-    background: #252525;
-    padding: 20px;
-    border-radius: 16px;
-    margin-bottom: 25px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  background: #252525;
+  padding: 20px;
+  margin-bottom: 32px !important;
+  border-radius: 16px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
 }
 
 .pregunta-card label {
-    display: block;
-    color: #e0e0e0;
-    font-size: 16px;
-    margin-bottom: 15px;
-    font-weight: 600;
-    text-align: center;
+  display: block;
+  color: #e0e0e0;
+  font-size: 16px;
+  margin-bottom: 15px;
+  font-weight: 600;
+  text-align: center;
 }
 
 /* Centrado de la grilla de números 1-10 */
 .opciones-center {
-    display: flex;
-    justify-content: center; /* Centra el contenedor de opciones */
-    width: 100%;
-    margin-bottom: 20px;
+  display: flex;
+  justify-content: center; /* Centra el contenedor de opciones */
+  width: 100%;
+  margin-bottom: 20px;
 }
 
 .opciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center; /* Asegura que los botones estén centrados dentro de su contenedor */
-    max-width: 380px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center; /* Asegura que los botones estén centrados dentro de su contenedor */
+  max-width: 380px;
 
-    ion-button {
-        min-width: 44px;
-        height: 44px;
-        font-size: 15px;
-        border-radius: 8px; /* CAMBIO: Se reduce el redondeo a 8px (forma cuadrada/rectangular) */
-        padding: 0 10px;
-        --background: #3a3a3a;
-        color: #ddd;
-        font-weight: 500;
-
-        
-
-        
-
-        
-    }
+  ion-button {
+    width: 44px;
+    aspect-ratio: 1 / 1;
+    font-size: 15px;
+    border-radius: 8px; /* CAMBIO: Se reduce el redondeo a 8px (forma cuadrada/rectangular) */
+    --background: #3a3a3a;
+    color: #ddd;
+    font-weight: 500;
+  }
 }
 
 /* Navegación Anterior/Siguiente */
 .navegacion {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
 
-    ion-button {
-        font-weight: 600;
-        padding: 0 20px;
-        height: 48px;
-        font-size: 16px;
-        border-radius: 8px; /* CAMBIO: Se reduce el redondeo a 8px (forma cuadrada/rectangular) */
-        --background: transparent;
-        color: #ccc;
-        
-       
+  ion-button {
+    font-weight: 600;
+    font-size: 16px;
+    --background: transparent;
+    color: #ccc;
 
-        &:enabled {
-            border-color: var(--ion-color-warning);
-            color: var(--ion-color-warning);
-        }
-
-        
-
-        &:disabled {
-            border-color: #444;
-            color: #777;
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
+    &:enabled {
+      border-color: var(--ion-color-warning);
+      color: var(--ion-color-warning);
     }
+
+    &:disabled {
+      border-color: #444;
+      color: #777;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
 }
 
 /* Botón final de Registrar Opinión */
 .btn-registrar {
-    margin-top: 30px;
-    height: 58px;
-    font-size: 19px;
-    border-radius: 10px; 
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    
-
-    
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  --padding-top: 13px;
+  --padding-bottom: 13px;
 }
 
 /* Estilo para el spinner */
 ion-spinner {
-    margin-right: 10px;
+  margin-right: 10px;
 }

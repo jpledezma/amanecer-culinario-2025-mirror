@@ -8,7 +8,6 @@ import {
 } from '@angular/forms';
 import {
   IonCard,
-  IonInput,
   IonButton,
   IonIcon,
   IonSpinner,
@@ -21,6 +20,7 @@ import { personAdd, star, starOutline } from 'ionicons/icons';
 import { DbService } from 'src/app/services/db';
 import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
+import { ClienteStateService } from 'src/app/services/cliente-state';
 
 @Component({
   selector: 'app-agregar-opinion',
@@ -59,6 +59,7 @@ export class AgregarOpinionComponent implements OnInit {
   db = inject(DbService);
   auth = inject(AuthService);
   ui = inject(UiService);
+  estadoCliente = inject(ClienteStateService);
 
   constructor() {
     addIcons({ personAdd, star, starOutline });
@@ -119,11 +120,11 @@ export class AgregarOpinionComponent implements OnInit {
       };
 
       await this.db.agregarOpinion(opinionData);
+      this.estadoCliente.deshabilitarAgregarOpinion();
       this.ui.mostrarToast('Opinion agregada con exito', 'exito');
       this.form.reset();
       this.puntuaciones = {};
       this.preguntaActual = 0;
-      this.ui;
     } catch (err) {
       this.ui.mostrarToast('Error agregando opinión', 'error');
     } finally {

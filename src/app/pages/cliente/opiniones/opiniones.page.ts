@@ -11,6 +11,7 @@ import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
 
 import { IonicModule } from '@ionic/angular';
+import { ClienteStateService } from 'src/app/services/cliente-state';
 
 @Component({
   selector: 'app-opiniones',
@@ -30,6 +31,7 @@ export class OpinionesPage implements OnInit {
   router = inject(Router);
   auth = inject(AuthService);
   ui = inject(UiService);
+  estadoCliente = inject(ClienteStateService);
 
   opiniones: Opinion[] = [];
   mostrarFormOpinion = false;
@@ -67,42 +69,38 @@ export class OpinionesPage implements OnInit {
   }
 
   async verificarPermisoOpinion() {
-    const {
-      data: { user },
-    } = await this.auth.supabase.auth.getUser();
-    if (!user) {
+    const idUsuario = this.auth.userDB()?.id;
+    if (!idUsuario || !this.estadoCliente.puedeAgregarOpinion()) {
       this.apto_agregar_opinion = false;
       return;
     }
 
-    const { data: pedidos, error: pedidosError } =
-      await this.db.traerPedidosUsuario(user.id);
-    const { data: delivery, error: deliveryError } =
-      await this.db.traerDeliveryUsuario(user.id);
+    const { data: pedidos } = await this.db.traerPedidosUsuario(idUsuario);
+    const { data: delivery } = await this.db.traerDeliveryUsuario(idUsuario);
 
-    if (pedidosError || !pedidos || deliveryError || !delivery) {
-      this.apto_agregar_opinion = false;
+    if (pedidos) {
+      this.apto_agregar_opinion = pedidos.some(
+        (p) => p.entregado === true && p.pago !== true
+      );
       return;
     }
-    this.apto_agregar_opinion = pedidos.some(
-      (pedido: any) => pedido.entregado === true || pedido.entregado === 'true'
-    );
 
-    if (this.apto_agregar_opinion) return;
-
-    this.apto_agregar_opinion = delivery.some(
-      (delivery: any) =>
-        delivery.entregado === true || delivery.entregado === 'true'
-    );
+    if (delivery) {
+      this.apto_agregar_opinion = delivery.some(
+        (p) => p.entregado === true && p.pago !== true
+      );
+      return;
+    }
   }
 
   abrirFormOpinion() {
     this.mostrarFormOpinion = true;
   }
 
-  cerrarFormOpinion() {
+  async cerrarFormOpinion() {
     this.mostrarFormOpinion = false;
-    this.recargarOpiniones();
+    await this.recargarOpiniones();
+    await this.verificarPermisoOpinion();
   }
 
   async recargarOpiniones() {
