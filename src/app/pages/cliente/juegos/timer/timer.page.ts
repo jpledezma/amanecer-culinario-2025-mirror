@@ -4,8 +4,6 @@ import {
   IonHeader,
   IonContent,
   IonToolbar,
-  IonButtons,
-  IonBackButton,
   IonTitle,
   IonFooter,
 } from '@ionic/angular/standalone';
@@ -24,8 +22,6 @@ import { ClienteStateService } from 'src/app/services/cliente-state';
     IonHeader,
     IonContent,
     IonToolbar,
-    IonButtons,
-    IonBackButton,
     IonTitle,
     IonFooter,
     SpinnerComponent,
