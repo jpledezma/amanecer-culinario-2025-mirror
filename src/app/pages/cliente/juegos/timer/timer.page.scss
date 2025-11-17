@@ -38,8 +38,12 @@
 
 .cronometro {
   text-align: center;
-  color: white;
+  color: var(--ion-color-secondary);
   z-index: 1;
+  h2 {
+    font-weight: bold;
+    font-size: 40px;
+  }
 }
 
 button {
@@ -61,7 +65,30 @@ button:hover {
 
 .resultado {
   margin-top: 20px;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.7);
   padding: 10px;
   border-radius: 10px;
+}
+
+.instrucciones {
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 20px;
+  padding: 15px 20px;
+  margin: 15px;
+  background: linear-gradient(to right, #001d24, #00151a, #110700);
+  h2 {
+    text-align: center;
+    font-weight: bold;
+  }
+  p {
+    font-size: 20px;
+  }
+}
+
+strong.con-descuento {
+  color: var(--ion-color-success);
+}
+
+strong.sin-descuento {
+  color: var(--ion-color-secondary);
 }

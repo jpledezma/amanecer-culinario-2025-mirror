@@ -15,6 +15,7 @@ export type EstadoCliente =
 @Injectable({ providedIn: 'root' })
 export class ClienteStateService {
   private estado$ = new BehaviorSubject<EstadoCliente>('inicio-sesion');
+  private _puedeAplicarDescuento = true;
 
   getEstado() {
     return this.estado$.asObservable();
@@ -26,5 +27,13 @@ export class ClienteStateService {
 
   leerEstado() {
     return this.estado$.getValue();
+  }
+
+  activarDescuento() {
+    this._puedeAplicarDescuento = false;
+  }
+
+  puedeAplicarDescuento() {
+    return this._puedeAplicarDescuento;
   }
 }

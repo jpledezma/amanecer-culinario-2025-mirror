@@ -1,9 +1,5 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="dark">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/juegos"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Juego del Ahorcado</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,18 +8,27 @@
     <div class="item-contenido">
       <p class="palabra">{{ espacioLetras.split('').join(' ') }}</p>
       <div class="keyboard">
-        <button 
-          *ngFor="let letra of letras"
-          (click)="seleccionarLetra(letra)"
-          [disabled]="letrasSeleccionadas.includes(letra) || gameOver">
+        @for (letra of letras; track $index) {
+        <button (click)="seleccionarLetra(letra)" [disabled]="letrasSeleccionadas.includes(letra) || gameOver">
           {{ letra }}
         </button>
+        }
       </div>
-      <p class="resultado" *ngIf="gameOver">{{ mensaje }}</p>
-      <ion-button expand="block" color="success" *ngIf="gameOver" (click)="reiniciar()">
+      @if (gameOver) {
+      <p class="resultado" [style.fontSize]="mensaje === '¡Ganaste!' ? '24px' : ''">
+        {{ mensaje }}
+      </p>
+      <ion-button expand="block" color="success" (click)="reiniciar()">
         Reiniciar juego
       </ion-button>
-      <p class="cronometro">Intentos restantes: {{ maximoIntentos - intentos }}</p>
+      }
+      @else {
+      <p class="intentos">Intentos restantes: {{ maximoIntentos - intentos }}</p>
+      }
     </div>
   </div>
 </ion-content>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

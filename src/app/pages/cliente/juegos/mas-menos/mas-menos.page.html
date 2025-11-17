@@ -18,7 +18,7 @@
 
       <div class="carta">
         <img [src]="cartaAleatoria" alt="Carta actual">
-        <div>  
+        <div>
           <ion-button (click)="proximaCartaMas()" [disabled]="juegoTerminado" expand="block">Mayor</ion-button>
           <ion-button (click)="proximaCartaMenor()" [disabled]="juegoTerminado" expand="block">Menor</ion-button>
         </div>
@@ -33,5 +33,18 @@
       </div>
 
     </div>
+
+    <div class="instrucciones">
+      <h2>Instrucciones</h2>
+      <p>Adivinar si la próxima carta es un número mayor o menor.
+        @if(this.auth.userDB()?.perfil === "cliente_registrado"){
+        Con 7 aciertos se gana un descuento
+        }
+      </p>
+    </div>
   </div>
 </ion-content>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

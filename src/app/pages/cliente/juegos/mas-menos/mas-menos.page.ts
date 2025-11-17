@@ -9,13 +9,13 @@ import {
   IonButtons,
   IonBackButton,
   IonButton,
-  IonCardContent,
-  IonText,
 } from '@ionic/angular/standalone';
-import { IonicModule } from '@ionic/angular';
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { AuthService } from 'src/app/services/auth';
+import { Pedido } from 'src/app/interfaces/pedido';
+import { ClienteStateService } from 'src/app/services/cliente-state';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 
 @Component({
   selector: 'app-mas-menos',
@@ -32,14 +32,16 @@ import { AuthService } from 'src/app/services/auth';
     IonButton,
     CommonModule,
     FormsModule,
+    SpinnerComponent,
   ],
 })
 export class MasMenosPage implements OnInit {
   db = inject(DbService);
   ui = inject(UiService);
   auth = inject(AuthService);
-  pedido: any = null;
-  ganoDescuento = false; // Bandera para evitar múltiples descuentos por sesión
+  estadoCliente = inject(ClienteStateService);
+
+  pedido?: Pedido;
 
   cartas = [
     '../../../../assets/images/cartas/1.png',
@@ -52,6 +54,9 @@ export class MasMenosPage implements OnInit {
     '../../../../assets/images/cartas/8.png',
     '../../../../assets/images/cartas/9.png',
     '../../../../assets/images/cartas/10.png',
+    '../../../../assets/images/cartas/11.png',
+    '../../../../assets/images/cartas/12.png',
+    '../../../../assets/images/cartas/13.png',
   ];
 
   cartaAleatoria: string = '';
@@ -62,45 +67,30 @@ export class MasMenosPage implements OnInit {
   cartasJugadas: number = 0;
   maximoCartas: number = 10;
   juegoTerminado: boolean = false;
+  mostrarSpinner = false;
 
-  ngOnInit() {
-    this.cargarPedido();
-    // Verificar si ya se ganó descuento en esta sesión (persiste al recargar página)
-    if (localStorage.getItem('descuentoGanadoSesion')) {
-      this.ganoDescuento = true;
-    }
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    await this.cargarPedido();
+    this.mostrarSpinner = false;
     this.cartaAleatoria = this.obtenerCartaAleatoria();
+    if (
+      this.pedido?.descuento !== 0 ||
+      this.auth.userDB()?.perfil !== 'cliente_registrado'
+    ) {
+      this.estadoCliente.activarDescuento();
+    }
   }
 
   async cargarPedido() {
-    try {
-      const {
-        data: { user },
-      } = await this.auth.supabase.auth.getUser();
-      if (!user) {
-        console.warn('Usuario no logueado');
-        return;
-      }
+    const idUsuario = this.auth.userDB()?.id;
+    if (!idUsuario) return;
 
-      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
-        user.id
-      );
-      if (error) {
-        console.error('Error al cargar pedidos:', error);
-        return;
-      }
-
-      const ultimoPedido = pedidos?.[0];
-
-      if (ultimoPedido) {
-        this.pedido = ultimoPedido;
-        console.log('Pedido cargado para descuento:', this.pedido.id);
-      } else {
-        console.warn('No se encontró ningún pedido para el usuario');
-      }
-    } catch (err) {
-      console.error('Error al cargar pedido:', err);
-      this.ui.mostrarToast('Error al cargar datos del pedido', 'error');
+    const { data: pedidos, error } = await this.db.traerPedidosUsuario(
+      idUsuario
+    );
+    if (pedidos) {
+      this.pedido = pedidos.find((p) => p.pago !== true);
     }
   }
 
@@ -139,10 +129,13 @@ export class MasMenosPage implements OnInit {
       this.juegoTerminado = true;
       this.mensaje += ` Juego finalizado. Acertaste: ${this.cartasAcertadas}/${this.maximoCartas} cartas`;
 
-      // Verificar y aplicar descuento si acertó 5 o más y no se ha aplicado antes
-      if (this.cartasAcertadas >= 5 && !this.ganoDescuento) {
-        this.aplicarDescuento(10); // 10% de descuento
+      if (
+        this.cartasAcertadas >= 7 &&
+        this.estadoCliente.puedeAplicarDescuento()
+      ) {
+        this.aplicarDescuento();
       }
+      this.estadoCliente.activarDescuento();
     }
   }
 
@@ -161,45 +154,23 @@ export class MasMenosPage implements OnInit {
     this.mensaje = '';
     this.mensajeClase = '';
     this.cartaAleatoria = this.obtenerCartaAleatoria();
-    // NO resetear ganoDescuento aquí para mantener restricción por sesión
   }
 
   // Método para aplicar descuento genérico (solo una vez por sesión)
-  async aplicarDescuento(porcentaje: number) {
-    if (this.ganoDescuento) {
-      console.log('Ya se ganó un descuento en esta sesión, no se aplica más');
-      return; // Bloquea reaplicación
-    }
+  async aplicarDescuento() {
+    if (!this.pedido) return;
 
-    if (!this.pedido || !this.pedido.id) {
-      console.warn('No hay pedido disponible para aplicar descuento');
-      this.ui.mostrarToast('No hay pedido activo para descuento', 'info');
-      return;
-    }
-
-    try {
-      const error = await this.db.actualizarDescuento(
-        this.pedido.id,
-        porcentaje
+    const error = await this.db.actualizarDescuento(this.pedido.id, 10);
+    if (error) {
+      this.ui.mostrarToast(
+        'No se pudo aplicar el descuento. Ocurrió un error inesperado',
+        'error'
       );
-      if (error) {
-        console.error('Error al actualizar descuento:', error);
-        this.ui.mostrarToast('Error al aplicar descuento', 'error');
-      } else {
-        console.log(
-          `Descuento de ${porcentaje}% aplicado al pedido:`,
-          this.pedido.id
-        );
-        this.ui.mostrarToast(
-          `¡Descuento de ${porcentaje}% aplicado por acertar ${this.cartasAcertadas} cartas!`,
-          'exito'
-        );
-        this.ganoDescuento = true;
-        localStorage.setItem('descuentoGanadoSesion', 'true'); // Marcar sesión como ganada
-      }
-    } catch (err) {
-      console.error('Error inesperado en aplicarDescuento:', err);
-      this.ui.mostrarToast('Error al procesar descuento', 'error');
+    } else {
+      this.ui.mostrarToast(
+        '¡Se aplicó un descuento del 10% a tu pedido!',
+        'exito'
+      );
     }
   }
 }

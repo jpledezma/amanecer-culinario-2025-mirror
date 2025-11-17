@@ -36,7 +36,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('../../../../../assets/images/mas-menos.jpg');
+    background-image: url("../../../../../assets/images/mas-menos.jpg");
     background-size: cover;
     background-position: center;
     border-radius: 20px;
@@ -54,12 +54,13 @@
 }
 
 .carta img {
-  max-width: 150px;
+  max-width: 120px;
   height: auto;
   border-radius: 10px;
 }
 
-button, ion-button {
+button,
+ion-button {
   width: 120px;
   height: 45px;
   font-size: 1.2rem;
@@ -74,7 +75,7 @@ button, ion-button {
 .cartas-restantes {
   font-size: 1.3rem;
   font-weight: bold;
-  background-color: rgba(0,0,0,0.6);
+  background-color: rgba(0, 0, 0, 0.6);
   color: #ffd700;
   padding: 10px;
   border-radius: 10px;
@@ -86,4 +87,18 @@ button, ion-button {
   display: flex;
   justify-content: center;
   margin-top: 15px;
+}
+
+.instrucciones {
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 20px;
+  padding: 15px 20px;
+  background: linear-gradient(to right, #001d24, #00151a, #110700);
+  h2 {
+    text-align: center;
+    font-weight: bold;
+  }
+  p {
+    font-size: 18px;
+  }
 }

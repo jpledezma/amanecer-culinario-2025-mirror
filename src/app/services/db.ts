@@ -858,7 +858,7 @@ export class DbService {
     return error;
   }
 
-  async actualizarDescuento(pedidoId: string, descuento: number) {
+  async actualizarDescuento(pedidoId: number, descuento: number) {
     const { error } = await this.supabase
       .from('pedidos')
       .update({ descuento })

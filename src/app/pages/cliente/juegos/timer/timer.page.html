@@ -1,9 +1,6 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/juegos"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Timer</ion-title>
+    <ion-title>Temporizador</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -20,13 +17,29 @@
         <div *ngIf="tiempoObtenido" class="resultado">
           <h3>Resultado</h3>
           <p><strong>Tiempo:</strong> {{ tiempoObtenido }}</p>
-          <p><strong>Puntos:</strong> {{ puntuacionObtenida }}</p>
+          <p>
+            @if(this.ganoDescuento){
+            <strong class="con-descuento">Descuento aplicado</strong>
+            }
+            @else {
+            <strong class="sin-descuento">Sin descuento</strong>
+            }
+          </p>
         </div>
       </div>
     </div>
   </div>
+
+  <div class="instrucciones">
+    <h2>Instrucciones</h2>
+    <p>Detener el temporizador cuando se marque 5:50</p>
+  </div>
 </ion-content>
 
 <ion-footer>
-  <ion-toolbar></ion-toolbar>
+  <p>&nbsp;</p>
 </ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

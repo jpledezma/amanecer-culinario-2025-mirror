@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonHeader,
@@ -9,10 +9,12 @@ import {
   IonTitle,
   IonFooter,
 } from '@ionic/angular/standalone';
-import { IonicModule } from '@ionic/angular';
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { AuthService } from 'src/app/services/auth';
+import { Pedido } from 'src/app/interfaces/pedido';
+import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { ClienteStateService } from 'src/app/services/cliente-state';
 
 @Component({
   selector: 'app-perfect-timing',
@@ -26,63 +28,53 @@ import { AuthService } from 'src/app/services/auth';
     IonBackButton,
     IonTitle,
     IonFooter,
+    SpinnerComponent,
   ],
   templateUrl: './timer.page.html',
   styleUrl: './timer.page.scss',
 })
-export class TimerPage implements OnInit {
+export class TimerPage implements OnInit, OnDestroy {
   db = inject(DbService);
   ui = inject(UiService);
   auth = inject(AuthService);
-  pedido: any = null;
-  ganoDescuento = false; // Bandera para evitar múltiples descuentos por sesión
+  estadoCliente = inject(ClienteStateService);
 
+  ganoDescuento = false;
+  pedido?: Pedido;
+  mostrarSpinner = false;
   buttonIniciarCronometro = true;
   buttonDetenerCronometro = false;
   buttonReiniciarCronometro = false;
   tiempoObtenido: string = '';
-  puntuacionObtenida: number = 0;
   segundos: number = 0;
   centesimos: number = 0;
   intervalo: any;
 
-  ngOnInit() {
-    this.cargarPedido();
-    // Verificar si ya se ganó descuento en esta sesión (persiste al recargar página)
-    if (localStorage.getItem('descuentoGanadoSesion')) {
-      this.ganoDescuento = true;
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    await this.cargarPedido();
+    this.mostrarSpinner = false;
+    if (
+      this.pedido?.descuento !== 0 ||
+      this.auth.userDB()?.perfil !== 'cliente_registrado'
+    ) {
+      this.estadoCliente.activarDescuento();
     }
   }
 
+  ngOnDestroy(): void {
+    clearInterval(this.intervalo);
+  }
+
   async cargarPedido() {
-    try {
-      const {
-        data: { user },
-      } = await this.auth.supabase.auth.getUser();
-      if (!user) {
-        console.warn('Usuario no logueado');
-        return;
-      }
+    const idUsuario = this.auth.userDB()?.id;
+    if (!idUsuario) return;
 
-      const { data: pedidos, error } = await this.db.traerPedidosUsuario(
-        user.id
-      );
-      if (error) {
-        console.error('Error al cargar pedidos:', error);
-        return;
-      }
-
-      const ultimoPedido = pedidos?.[0];
-
-      if (ultimoPedido) {
-        this.pedido = ultimoPedido;
-        console.log('Pedido cargado para descuento:', this.pedido.id);
-      } else {
-        console.warn('No se encontró ningún pedido para el usuario');
-      }
-    } catch (err) {
-      console.error('Error al cargar pedido:', err);
-      this.ui.mostrarToast('Error al cargar datos del pedido', 'error');
+    const { data: pedidos, error } = await this.db.traerPedidosUsuario(
+      idUsuario
+    );
+    if (pedidos) {
+      this.pedido = pedidos.find((p) => p.pago !== true);
     }
   }
 
@@ -103,12 +95,15 @@ export class TimerPage implements OnInit {
     this.buttonReiniciarCronometro = true;
     clearInterval(this.intervalo);
     this.tiempoObtenido = this.formatearTiempo();
-    this.calcularPuntuacion();
 
-    // Verificar y aplicar descuento si es exactamente 10:10 (puntuacionObtenida === 10) y no se ha aplicado antes
-    if (this.puntuacionObtenida === 10 && !this.ganoDescuento) {
-      this.aplicarDescuento(20); // 20% de descuento
+    if (
+      this.estadoCliente.puedeAplicarDescuento() &&
+      this.tiempoObtenido === '5:50' // esto funciona 100% real no fake
+    ) {
+      this.aplicarDescuento();
     }
+
+    this.estadoCliente.activarDescuento();
   }
 
   reiniciarCronometro() {
@@ -119,8 +114,6 @@ export class TimerPage implements OnInit {
     this.buttonDetenerCronometro = false;
     this.buttonReiniciarCronometro = false;
     this.tiempoObtenido = '';
-    this.puntuacionObtenida = 0;
-    // NO resetear ganoDescuento aquí para mantener restricción por sesión
   }
 
   formatearTiempo(): string {
@@ -131,77 +124,22 @@ export class TimerPage implements OnInit {
     return num < 10 ? '0' + num : num.toString();
   }
 
-  calcularPuntuacion() {
-    switch (this.tiempoObtenido) {
-      case '10:10':
-        this.puntuacionObtenida = 10;
-        break;
-      case '10:05':
-      case '10:06':
-      case '10:07':
-      case '10:08':
-      case '10:09':
-      case '10:11':
-      case '10:12':
-      case '10:13':
-      case '10:14':
-      case '10:15':
-        this.puntuacionObtenida = 2;
-        break;
-      case '10:00':
-      case '10:01':
-      case '10:02':
-      case '10:03':
-      case '10:04':
-      case '10:16':
-      case '10:17':
-      case '10:18':
-      case '10:19':
-      case '10:20':
-        this.puntuacionObtenida = 1;
-        break;
-      default:
-        this.puntuacionObtenida = 0;
-        break;
-    }
-  }
+  async aplicarDescuento() {
+    if (!this.pedido) return;
 
-  // Método para aplicar descuento genérico (solo una vez por sesión)
-  async aplicarDescuento(porcentaje: number) {
-    if (this.ganoDescuento) {
-      console.log('Ya se ganó un descuento en esta sesión, no se aplica más');
-      return; // Bloquea reaplicación
-    }
+    this.ganoDescuento = true;
+    const error = await this.db.actualizarDescuento(this.pedido.id, 20);
 
-    if (!this.pedido || !this.pedido.id) {
-      console.warn('No hay pedido disponible para aplicar descuento');
-      this.ui.mostrarToast('No hay pedido activo para descuento', 'info');
-      return;
-    }
-
-    try {
-      const error = await this.db.actualizarDescuento(
-        this.pedido.id,
-        porcentaje
+    if (error) {
+      this.ui.mostrarToast(
+        'No se pudo aplicar el descuento. Ocurrió un error inesperado',
+        'error'
       );
-      if (error) {
-        console.error('Error al actualizar descuento:', error);
-        this.ui.mostrarToast('Error al aplicar descuento', 'error');
-      } else {
-        console.log(
-          `Descuento de ${porcentaje}% aplicado al pedido:`,
-          this.pedido.id
-        );
-        this.ui.mostrarToast(
-          `¡Descuento de ${porcentaje}% aplicado por frenar en 10:10!`,
-          'exito'
-        );
-        this.ganoDescuento = true;
-        localStorage.setItem('descuentoGanadoSesion', 'true'); // Marcar sesión como ganada
-      }
-    } catch (err) {
-      console.error('Error inesperado en aplicarDescuento:', err);
-      this.ui.mostrarToast('Error al procesar descuento', 'error');
+    } else {
+      this.ui.mostrarToast(
+        '¡Se aplicó un descuento del 20% a tu pedido!',
+        'exito'
+      );
     }
   }
 }
