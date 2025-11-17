@@ -6,35 +6,29 @@ import {
   IonTitle,
   IonToolbar,
   IonText,
-  IonAccordion,
-  IonItem,
   IonLabel,
-  IonAccordionGroup,
   IonFooter,
   IonCheckbox,
   IonButton,
   IonRefresher,
   IonRefresherContent,
   RefresherCustomEvent,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardSubtitle,
-  IonCardContent,
-  IonList,
-  IonListHeader,
-  IonSegment,
-  IonSegmentButton,
-  IonSegmentContent,
 } from '@ionic/angular/standalone';
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
-import { Pedido } from 'src/app/interfaces/pedido';
-import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
+
+interface PedidoBar {
+  id: string;
+  tipo: 'mesa' | 'delivery';
+  created_at: string;
+  completo: boolean;
+  productos: any[];
+  usuario: { mesa?: number; direccion?: string; token_push?: string };
+}
 
 @Component({
   selector: 'app-pedidos-bar',
@@ -46,10 +40,7 @@ import { FormsModule } from '@angular/forms';
     IonButton,
     IonCheckbox,
     IonFooter,
-    IonAccordionGroup,
     IonLabel,
-    IonItem,
-    IonAccordion,
     IonText,
     IonContent,
     IonHeader,
@@ -59,85 +50,34 @@ import { FormsModule } from '@angular/forms';
     CommonModule,
     DatePipe,
     SpinnerComponent,
-    IonCard,
-    IonCardHeader,
-    IonCardTitle,
-    IonCardSubtitle,
-    IonCardContent,
-    IonList,
-    IonListHeader,
-    IonSegment,
-    IonSegmentButton,
     FormsModule,
   ],
 })
 export class PedidosBarPage implements OnInit {
-  PrepararDelivery(_t63: any) {
-    throw new Error('Method not implemented.');
-  }
   dbService = inject(DbService);
   uiService = inject(UiService);
   pushNotifications = inject(PushNotificationsService);
 
   mostrarSpinner = false;
-  pedidos: any[] = [];
-  pedido: any;
-  productosDelivery: any[] = [];
-  subtotal: number = 0;
-  direccion: any = null;
-  idAccordionSeleccionado?: string;
-  todosChecksMarcados = signal<boolean>(false);
-  pedidosDelivery: any;
-  vistaCocina: any;
+  pedidos: PedidoBar[] = [];
 
   constructor() {}
 
   async ngOnInit() {
-    //this.mostrarSpinner = true;
+    this.mostrarSpinner = true;
     await this.cargarPedidos();
-    await this.cargarPedidosDelivery();
-    console.log(this.pedidosDelivery[0]?.productos);
     this.mostrarSpinner = false;
   }
 
   async recargarPagina(event: RefresherCustomEvent) {
     await this.cargarPedidos();
-    await this.cargarPedidosDelivery();
     event.target.complete();
   }
 
-  eventoAccordion(event: CustomEvent) {
-    const tagElemento = (event.target as any).tagName;
-    if (tagElemento === 'ION-ACCORDION-GROUP') {
-      this.idAccordionSeleccionado = event.detail.value;
-    }
-
-    this.comprobarCheckboxes();
-  }
-
-  comprobarCheckboxes() {
-    if (!this.idAccordionSeleccionado) {
-      this.todosChecksMarcados.set(false);
-      return;
-    }
-
-    const checks = document.querySelectorAll(
-      `#${this.idAccordionSeleccionado} ion-checkbox`
-    );
-
-    let todosMarcados = true;
-    checks.forEach((check) => {
-      if ((check as any).checked !== true) {
-        todosMarcados = false;
-      }
-    });
-
-    this.todosChecksMarcados.set(todosMarcados);
-  }
-
   async cargarPedidos() {
-    const { data, error } = await this.dbService.traerProductosPedido('bar');
-    if (error) {
+    const { data: pedidosMesas, error: errorMesas } =
+      await this.dbService.traerProductosPedido('bar');
+    if (errorMesas) {
       this.pedidos = [];
       this.uiService.mostrarToast(
         'Ocurrió un error inesperado. No se pudieron traer los pedidos',
@@ -145,13 +85,39 @@ export class PedidosBarPage implements OnInit {
       );
       return;
     }
-    this.pedidos = data ?? [];
-    this.pedidos = this.pedidos.filter(
-      (producto) => producto.bar_listo !== true
-    );
+    this.pedidos = [];
+    if (pedidosMesas) {
+      for (const pedido of pedidosMesas as any[]) {
+        if (pedido.bar_listo !== true) {
+          this.pedidos.push({
+            id: `mesa-${pedido.id}`,
+            tipo: 'mesa',
+            created_at: pedido.created_at,
+            completo: false,
+            productos: pedido.bar,
+            usuario: {
+              mesa: pedido.usuario.mesa,
+              token_push: pedido.usuario.token_push,
+            },
+          });
+        }
+      }
+    }
   }
 
-  async completarPedido(pedido: any) {
+  handlerCheckbox(pedido: PedidoBar) {
+    const checkboxes = document.querySelectorAll(`#${pedido.id} ion-checkbox`);
+    let todosMarcados = true;
+    checkboxes.forEach((check) => {
+      if ((check as any).checked !== true) {
+        todosMarcados = false;
+      }
+    });
+
+    pedido.completo = todosMarcados;
+  }
+
+  async completarPedido(pedido: PedidoBar) {
     const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
       '¿Seguro que desea completar el pedido?',
       'success'
@@ -159,8 +125,10 @@ export class PedidosBarPage implements OnInit {
 
     if (respuesta !== true) return;
 
+    const [tipo, idReal] = pedido.id.split('-');
+
     this.mostrarSpinner = true;
-    const error = await this.dbService.completarPedido('bar', pedido.id);
+    const error = await this.dbService.completarPedido('bar', +idReal);
     this.mostrarSpinner = false;
     if (error) {
       this.uiService.mostrarToast(
@@ -174,21 +142,24 @@ export class PedidosBarPage implements OnInit {
     this.enviarNotificacion(pedido);
   }
 
-  async enviarNotificacion(pedido: any) {
+  async enviarNotificacion(pedido: PedidoBar) {
+    const [tipo, idReal] = pedido.id.split('-');
     const { data: dataPedido, error } = await this.dbService.verEstadoPedido(
-      pedido.id
+      +idReal
     );
 
-    if (!dataPedido || !dataPedido.cocina_listo || !dataPedido.bar_listo) {
+    if (!dataPedido || !dataPedido.bar_listo || !dataPedido.bar_listo) {
       return;
     }
 
-    this.pushNotifications.enviarNotificacion({
-      tokenDispositivo: pedido.usuario.token_push,
-      titulo: '¡Tu pedido está listo!',
-      cuerpo: 'En breve el mozo entregará tu pedido',
-      data: { tipo: TipoNotificacion.PedidoCompleto },
-    });
+    if (pedido.usuario.token_push) {
+      this.pushNotifications.enviarNotificacion({
+        tokenDispositivo: pedido.usuario.token_push,
+        titulo: '¡Tu pedido está listo!',
+        cuerpo: 'En breve el mozo entregará tu pedido',
+        data: { tipo: TipoNotificacion.PedidoCompleto },
+      });
+    }
 
     const { data: tokenMozos } = await this.dbService.buscarTokensMozos();
     if (!tokenMozos) {
@@ -207,110 +178,5 @@ export class PedidosBarPage implements OnInit {
         });
       }
     }
-  }
-
-  async cargarPedidosDelivery() {
-    const { data, error } = await this.dbService.traerPedidosPorTipoDelivery(1);
-
-    if (error) {
-      console.error('Error al cargar pedidos:', error);
-      return;
-    }
-
-    if (data && data.length > 0) {
-      // Procesamos cada pedido para asegurar productos y subtotal
-      this.pedidosDelivery = data.map((pedido) => {
-        let productos: any[] = [];
-        if (pedido.productos) {
-          if (Array.isArray(pedido.productos)) {
-            productos = pedido.productos;
-          } else {
-            productos = Object.values(pedido.productos).flat();
-          }
-        }
-        //console.log(this.pedidosDelivery.productos);
-        return {
-          ...pedido,
-          productos,
-          subtotal: pedido.subtotal ?? 0,
-          direccion: pedido.direccion ?? {},
-        };
-      });
-    } else {
-      this.pedidosDelivery = [];
-    }
-  }
-
-  async aprobarPedidoDelivery(pedido: Pedido) {
-    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
-      '¿Seguro que desea aprobar el pedido?',
-      'success'
-    );
-
-    if (respuesta !== true) {
-      return;
-    }
-
-    this.mostrarSpinner = true;
-    const error = await this.dbService.AprobacionPedidoDeliveryBarTender(
-      pedido.id,
-      true
-    );
-
-    if (error) {
-      this.uiService.mostrarToast(
-        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
-        'error'
-      );
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    this.uiService.mostrarToast('Se aprobó el pedido', 'exito', 2000);
-    this.pushNotifications.enviarNotificacion({
-      tokenDispositivo: pedido.usuario?.token_push || '',
-      titulo: 'Pedido aprobado',
-      cuerpo:
-        'Tu pedido fue aprobado. Te avisaremos cuando se encuentre listo.',
-    });
-    //this.enviarNotificacionesBar(pedido);
-    //this.enviarNotificacionesCocina(pedido);
-    await this.cargarPedidosDelivery();
-    this.mostrarSpinner = false;
-  }
-
-  async rechazarPedidoDelivery(pedido: Pedido) {
-    const respuesta = await this.uiService.mostrarActionSheetAceptarCancelar(
-      '¿Seguro que desea rechazar el pedido?',
-      'danger'
-    );
-
-    if (respuesta !== true) {
-      return;
-    }
-
-    this.mostrarSpinner = true;
-    const error = await this.dbService.AprobacionPedidoDeliveryBarTender(
-      pedido.id,
-      false
-    );
-    if (error) {
-      this.uiService.mostrarToast(
-        'No se pudo rechazar el pedido. Ocurrió un error inesperado',
-        'error'
-      );
-      this.mostrarSpinner = false;
-      return;
-    }
-
-    this.uiService.mostrarToast('Se rechazó el pedido', 'info', 2000);
-    this.pushNotifications.enviarNotificacion({
-      tokenDispositivo: pedido.usuario?.token_push || '',
-      titulo: 'Pedido rechazado',
-      cuerpo:
-        'Tu pedido fue rechazado. Puedes modificarlo y enviarlo nuevamente.',
-    });
-    await this.cargarPedidosDelivery();
-    this.mostrarSpinner = false;
   }
 }
