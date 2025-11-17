@@ -9,45 +9,55 @@
   }
 }
 
-.wrapper-accordion {
-  flex-grow: 1;
-  h2 {
-    text-align: center;
-    font-size: 30px;
-    padding: 10px;
-  }
-}
-
-.header-accordion ion-label {
-  font-size: 18px;
-  padding: 6px;
-  display: flex;
-  gap: 16px;
-  span {
-    color: var(--ion-color-secondary);
-  }
-}
-
-ion-accordion.accordion-expanding ion-item[slot="header"],
-ion-accordion.accordion-expanded ion-item[slot="header"] {
-  --background: #3d311a;
+.pedidos-container {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  padding: 16px;
+  scroll-padding: 20px;
 }
 
 .pedido {
+  scroll-snap-align: start;
+  position: relative;
+  min-height: 300px;
+  margin: 24px 0;
   box-sizing: border-box;
-  border: 1px solid #524020;
-  border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border: 2px solid #524020;
+  border-radius: 10px;
+  background: linear-gradient(to right, #101010, #1c1c1c);
+}
+
+.pedido .header-pedido {
+  font-size: 18px;
+  padding: 16px;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  .ubicacion {
+    font-size: 18px;
+    color: #f0debe;
+    font-weight: bold;
+  }
+  .fecha {
+    font-size: 16px;
+    color: white;
+  }
+  background: #332815;
+}
+
+.pedido .productos-container {
+  padding: 10px;
 }
 
 .pedido ion-button {
   font-size: 18px;
   --padding-bottom: 20px;
   --padding-top: 20px;
-}
-
-.producto:first-child ion-checkbox {
-  margin-top: 0;
+  position: absolute;
+  width: 100%;
+  bottom: 10px;
+  left: 0;
 }
 
 .producto ion-checkbox {
