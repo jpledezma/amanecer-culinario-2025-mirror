@@ -203,7 +203,10 @@ export class AuthService {
 
   async cerrarSesion() {
     await this.removerTokenPush();
-    await this.supabase.auth.signOut();
+    const { error } = await this.supabase.auth.signOut();
+    if (error) {
+      localStorage.removeItem('sb-bbpsclylfbwqvyigcpja-auth-token');
+    }
     localStorage.removeItem('usuario_anonimo');
     this.userDB.set(null);
     this.router.navigateByUrl('/');
