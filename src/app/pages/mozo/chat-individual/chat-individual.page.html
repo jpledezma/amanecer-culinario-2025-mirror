@@ -23,7 +23,12 @@
             <div class="header-mensaje">
               <img [src]="mensaje.usuario.url_foto" alt="">
               <span class="nombre-usuario">
+                @if(mensaje.usuario.perfil === "mozo"){
+                {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
+                }
+                @else{
                 Mesa {{ mensaje.usuario.mesa || 'desconocida' }}:
+                }
               </span>
             </div>
             <p>{{ mensaje.mensaje }}</p>
