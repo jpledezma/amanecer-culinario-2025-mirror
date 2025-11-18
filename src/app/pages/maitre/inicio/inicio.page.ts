@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 import { IonicModule } from '@ionic/angular';
@@ -11,13 +11,11 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [CommonModule, IonicModule],
 })
-export class InicioMaitrePage implements OnInit {
+export class InicioMaitrePage {
   router = inject(Router);
   comunicacionService = inject(ComunicacionComponentesService);
 
   constructor() {}
-
-  ngOnInit() {}
 
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
@@ -25,9 +23,5 @@ export class InicioMaitrePage implements OnInit {
 
   abrirFormCliente() {
     this.comunicacionService.setFormClienteAbierto(true);
-  }
-
-  abrirFormVerMesa() {
-    this.comunicacionService.setFormVerMesaAbierto(true);
   }
 }

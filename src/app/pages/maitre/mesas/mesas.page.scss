@@ -1,0 +1,37 @@
+h1 {
+  text-align: center;
+  margin: 20px 0;
+}
+
+.vacio {
+  font-size: 18px;
+  color: var(--ion-color-secondary);
+}
+
+.mesas {
+  height: calc(100% - 80px);
+  padding: 10px 20px;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+}
+
+.mesas .card {
+  scroll-snap-align: center;
+  margin: 100px 0;
+  min-height: 70%;
+  color: white;
+  ion-card-title {
+    font-size: 28px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  ion-card-content p {
+    font-size: 20px;
+  }
+}
+
+.mesas .card img {
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}

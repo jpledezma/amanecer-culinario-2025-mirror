@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mesas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <h1>Lista de mesas</h1>
+  <div class="mesas">
+    @for (mesa of this.mesas; track mesa.id) {
+    <ion-card class="card">
+      <img [src]="mesa.url_foto" alt="foto de la mesa">
+      <ion-card-header>
+        <ion-card-title>Mesa {{mesa.numero}}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-text>
+          <p>Cantidad de comensales: {{mesa.cantidad_comensales}}</p>
+        </ion-text>
+        <ion-text>
+          <p>
+            Estado:
+            @if (mesa.id_cliente_reserva) {
+            Reservada
+            }
+            @else if (mesa.usuario_asignado) {
+            Ocupada
+            }
+            @else {
+            Libre
+            }
+          </p>
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+    }
+    @empty {
+    <p class="vacio">No hay mesas existentes</p>
+    }
+  </div>
+</ion-content>
+
+<ion-footer>
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

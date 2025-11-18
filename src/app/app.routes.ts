@@ -228,6 +228,11 @@ export const routes: Routes = [
             (m) => m.ListaEsperaComponent
           ),
       },
+      {
+        path: 'mesas',
+        loadComponent: () =>
+          import('./pages/maitre/mesas/mesas.page').then((m) => m.MesasPage),
+      },
     ],
   },
   {
