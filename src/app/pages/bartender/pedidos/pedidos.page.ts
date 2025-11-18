@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   IonContent,
@@ -19,7 +19,6 @@ import { UiService } from 'src/app/services/ui';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
-import { FormsModule } from '@angular/forms';
 
 interface PedidoBar {
   id: string;
@@ -50,7 +49,6 @@ interface PedidoBar {
     CommonModule,
     DatePipe,
     SpinnerComponent,
-    FormsModule,
   ],
 })
 export class PedidosBarPage implements OnInit {
@@ -148,7 +146,7 @@ export class PedidosBarPage implements OnInit {
       +idReal
     );
 
-    if (!dataPedido || !dataPedido.bar_listo || !dataPedido.bar_listo) {
+    if (!dataPedido || !dataPedido.cocina_listo || !dataPedido.bar_listo) {
       return;
     }
 
