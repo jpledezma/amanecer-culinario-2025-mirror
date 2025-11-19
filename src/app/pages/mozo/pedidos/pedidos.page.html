@@ -56,6 +56,9 @@
           <ion-item lines="none">
             <ion-label>Cliente: {{pedido.usuario?.nombre}} {{pedido.usuario?.apellido}}</ion-label>
           </ion-item>
+          <ion-item lines="none">
+            <ion-label style="font-size: 20px;">Total: ${{pedido.subtotal}}</ion-label>
+          </ion-item>
         </ion-list>
         <div class="controles">
           <ion-button (click)="aprobarPedido(pedido)" color="success" expand="block" fill="clear">
@@ -156,10 +159,10 @@
             <ion-label>Subtotal: ${{pedido.subtotal}}</ion-label>
           </ion-item>
           <ion-item>
-            <ion-label>Descuento: {{pedido.descuento}}%</ion-label>
+            <ion-label>Descuento: {{pedido.descuento}}% (${{pedido.descuento * pedido.subtotal / 100}})</ion-label>
           </ion-item>
           <ion-item>
-            <ion-label>Propina: {{pedido.propina}}%</ion-label>
+            <ion-label>Propina: {{pedido.propina}}% (${{pedido.propina * pedido.subtotal / 100}})</ion-label>
           </ion-item>
           <ion-item>
             <ion-label color="secondary" style="font-size: 24px;">

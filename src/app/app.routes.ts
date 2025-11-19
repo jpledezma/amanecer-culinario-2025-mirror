@@ -157,13 +157,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'opiniones-graficos',
-        loadComponent: () =>
-          import(
-            './pages/cliente/ver-graficos-encuesta/ver-graficos-encuesta.component'
-          ).then((m) => m.VerGraficosEncuestaComponent),
-      },
-      {
         path: 'delivery',
         loadComponent: () =>
           import('./pages/cliente/delivery/delivery.page').then(

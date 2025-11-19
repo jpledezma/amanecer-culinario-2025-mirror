@@ -9,7 +9,6 @@ import { Opinion } from 'src/app/interfaces/opinion';
 import { AgregarOpinionComponent } from 'src/app/components/forms/agregar-opinion/agregar-opinion.component';
 import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
-
 import { IonicModule } from '@ionic/angular';
 import { ClienteStateService } from 'src/app/services/cliente-state';
 
@@ -150,7 +149,7 @@ export class OpinionesPage implements OnInit {
         legend: {
           labels: {
             color: '#ccc',
-            font: { size: 12 },
+            font: { size: 18 },
           },
         },
       },
@@ -163,7 +162,7 @@ export class OpinionesPage implements OnInit {
           x: {
             ticks: {
               color: '#ccc',
-              font: { size: 11 },
+              font: { size: 16 },
               maxRotation: 0,
               minRotation: 0,
             },
@@ -174,7 +173,7 @@ export class OpinionesPage implements OnInit {
           y: {
             ticks: {
               color: '#ccc',
-              font: { size: 11 },
+              font: { size: 16 },
               precision: 0,
             },
             grid: {
@@ -194,7 +193,9 @@ export class OpinionesPage implements OnInit {
             position: 'top',
             labels: {
               color: '#ccc',
-              boxWidth: 12,
+              boxWidth: 20,
+              boxHeight: 20,
+              font: { size: 20 },
             },
           },
         },
@@ -209,7 +210,6 @@ export class OpinionesPage implements OnInit {
   async cargarOpiniones() {
     try {
       const opiniones = await this.db.obtenerOpiniones();
-      console.log('Distribución de opiniones antes de :', opiniones);
       this.opiniones = opiniones ?? [];
       this.conteos = {
         precio: Array(10).fill(0),
@@ -234,10 +234,7 @@ export class OpinionesPage implements OnInit {
         if (estrellas >= 1 && estrellas <= 5) {
           this.valores[5 - estrellas]++;
         }
-        console.log(this.conteos.precio);
       });
-
-      console.log('Distribución de opiniones:', this.valores);
     } catch (error) {
       console.error('Error al cargar opiniones:', error);
     }
