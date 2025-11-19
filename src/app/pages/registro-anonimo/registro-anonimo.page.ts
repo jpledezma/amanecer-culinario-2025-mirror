@@ -135,8 +135,8 @@ export class RegistroAnonimoPage {
     }
 
     localStorage.setItem(
-      'usuario_anonimo',
-      JSON.stringify(this.authService.userDB())
+      'id_usuario_anonimo',
+      this.authService.userDB()?.id || ''
     );
     this.uiService.mostrarToast('Bienvenido a Amanecer Culinario');
     this.form.reset();

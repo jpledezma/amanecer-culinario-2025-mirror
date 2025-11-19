@@ -196,7 +196,7 @@ export class AuthService {
     const usuario = data[0];
 
     this.userDB.set(usuario);
-    localStorage.setItem('usuario_anonimo', JSON.stringify(usuario));
+    localStorage.setItem('id_usuario_anonimo', String(usuario.id));
 
     return true;
   }
@@ -207,7 +207,7 @@ export class AuthService {
     if (error) {
       localStorage.removeItem('sb-bbpsclylfbwqvyigcpja-auth-token');
     }
-    localStorage.removeItem('usuario_anonimo');
+    localStorage.removeItem('id_usuario_anonimo');
     this.userDB.set(null);
     this.router.navigateByUrl('/');
     try {
