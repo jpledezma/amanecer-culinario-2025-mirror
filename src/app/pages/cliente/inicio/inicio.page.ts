@@ -219,6 +219,12 @@ export class InicioClientePage implements OnInit {
 
   async recargarPagina(event: RefresherCustomEvent) {
     this.mostrarSpinner = true;
+    const { data: usuario } = await this.db.buscarUsuario(
+      this.auth.userDB()?.id || ''
+    );
+    if (usuario) {
+      this.auth.userDB.set(usuario);
+    }
     await this.comprobarEstado();
     this.mostrarSpinner = false;
     event.target.complete();
