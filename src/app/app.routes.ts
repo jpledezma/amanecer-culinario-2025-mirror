@@ -54,7 +54,7 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'delvery',
+        path: 'delivery',
         loadComponent: () =>
           import(
             './pages/admin/administrar-delivery/administrar-delivery.page'
@@ -291,20 +291,20 @@ export const routes: Routes = [
             (m) => m.MapaEntregaComponent
           ),
       },
-      {
-        path: 'chat',
-        loadComponent: () =>
-          import('./pages/delivery/chat/chat.component').then(
-            (m) => m.ChatComponent
-          ),
-      },
-      {
-        path: 'pago',
-        loadComponent: () =>
-          import('./pages/delivery/pago/pago.component').then(
-            (m) => m.ConfirmacionPagoPage
-          ),
-      },
+      // {
+      //   path: 'chat',
+      //   loadComponent: () =>
+      //     import('./pages/delivery/chat/chat.component').then(
+      //       (m) => m.ChatComponent
+      //     ),
+      // },
+      // {
+      //   path: 'pago',
+      //   loadComponent: () =>
+      //     import('./pages/delivery/pago/pago.component').then(
+      //       (m) => m.ConfirmacionPagoPage
+      //     ),
+      // },
     ],
   },
 ];

@@ -1,10 +1,10 @@
 import { ProductosPedido } from './productos-pedido';
 import { Usuario } from './usuario';
 
-export interface Delivery {
+export interface PedidoDelivery {
   id: number;
-  created_at: string; // timestamp
-  id_usuario: string; // UUID del usuario relacionado
+  created_at: string;
+  id_usuario: string;
   direccion: {
     calle: string;
     latitud: number;
@@ -20,4 +20,6 @@ export interface Delivery {
   subtotal: number;
   productos: ProductosPedido;
   tiempo: number;
+  usuario: Usuario;
+  distancia?: number;
 }

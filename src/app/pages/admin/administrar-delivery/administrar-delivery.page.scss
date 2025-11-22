@@ -1,130 +1,84 @@
-ion-content {
-  --background: #121212; /* fondo oscuro elegante */
-  color: #f1f1f1;
+.pedidos {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  padding: 0 10px;
+  height: 100%;
 }
 
-/* Tarjeta del pedido */
-.pedido-card {
-  background: #1e1e1e;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.pedido {
+  position: relative;
+  scroll-snap-align: center;
+  height: calc(100vh - 200px);
+  max-height: calc(100vh - 200px);
+  margin: 40px 0;
+  --color-fondo: linear-gradient(to right, #101010, #1c1c1c);
+  box-sizing: border-box;
+  border: 1px solid #20522d;
+  border-radius: 10px;
+  background: var(--color-fondo);
 }
 
-.pedido-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(255, 165, 0, 0.25);
-}
-
-/* Encabezado del card */
-ion-card-header {
-  border-bottom: 1px solid rgba(255, 165, 0, 0.2);
-  padding-bottom: 8px;
-}
-
-ion-card-title {
-  font-size: 1.3rem;
-  color: #ffa500;
-  font-weight: 700;
-}
-
-ion-card-subtitle {
-  color: #bbb;
-  font-size: 0.9rem;
-}
-
-/* Lista de productos */
-.productos-list ion-item {
-  --background: #1e1e1e;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.productos-list ion-item:last-child {
-  border-bottom: none;
-}
-
-.titulo-seccion {
-  font-weight: 600;
-  text-transform: uppercase;
-  color: #ffa500;
-  letter-spacing: 0.5px;
-}
-
-/* Item total */
-.total-item {
-  --background: #2a2a2a;
-  border-radius: 8px;
-  margin-top: 10px;
-  padding: 6px 12px;
-}
-
-/* Dirección */
-.direccion-list ion-item {
-  --background: #1e1e1e;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.direccion-list p {
-  color: #ccc;
-  margin: 2px 0;
-  font-size: 0.9rem;
-}
-
-/* Spinner de carga */
-ion-spinner {
-  margin-top: 12px;
-}
-
-
-.acciones {
+.pedido .header-pedido {
+  font-size: 18px;
+  padding: 16px;
+  border-radius: 10px 10px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 6px;
+  .cliente {
+    font-size: 18px;
+    color: #bef0c1;
+    font-weight: bold;
+  }
+  .fecha {
+    font-size: 16px;
+    color: white;
+  }
+  background: #0a1f11;
 }
 
-ion-button[color='warning'] {
-  --background: #ffa500;
-  --background-activated: #ff8c00;
-  --color: #1a1a1a;
-  font-weight: 600;
+.pedido ion-list-header {
+  font-size: 20px;
+  color: var(--ion-color-secondary);
 }
 
-ion-button[color='medium'] {
-  --border-color: #ff6b6b;
-  --color: #ff6b6b;
-  font-weight: 600;
-  transition: all 0.2s ease;
+.pedido ion-list {
+  background: var(--color-fondo);
+  margin: 0 1px;
+  ion-item {
+    --background: transparent;
+  }
 }
 
-ion-button[color='medium']:hover {
-  --background: rgba(255, 107, 107, 0.1);
+.pedido .controles,
+.pedido .estado-pedido,
+.pedido .confirmar-pago {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
 }
 
+.pedido .controles {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-around;
+}
 
+.pedido ion-button {
+  font-size: 18px;
+  --padding-bottom: 20px;
+  --padding-top: 20px;
+}
 
-
-/* ---------- Responsive ---------- */
-@media (max-width: 600px) {
-  ion-card-title {
-    font-size: 1.1rem;
+.pedido .estado-pedido {
+  text-align: center;
+  h3 {
+    padding-bottom: 10px;
   }
+}
 
-  ion-card-subtitle {
-    font-size: 0.8rem;
-  }
-
-  ion-item h2 {
-    font-size: 1rem;
-  }
-
-  ion-item p {
-    font-size: 0.85rem;
-  }
-
-  .pedido-card {
-    margin: 8px;
-    border-radius: 12px;
-  }
+.vacio {
+  text-align: center;
+  padding: 20px;
 }
