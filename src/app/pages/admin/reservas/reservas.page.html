@@ -9,92 +9,98 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <h1>Pendientes de aprobación</h1>
+  <h1>Reservas pendientes</h1>
 
   <div class="reservas">
     @for (reserva of this.reservas; track reserva.id) {
-
-    <div class="reserva">
-      <div class="datos">
-        <p>
-          <strong>Nombre: </strong>{{reserva.usuarios?.nombre}}
-          {{reserva.usuarios?.apellido}}
-        </p>
-
-        <p><strong>Fecha:</strong> {{ formatearFechaBA(reserva.fecha) }}</p>
-
-        <p><strong>Comensales: </strong>{{ reserva.cant_comensales }}</p>
-
-        <p *ngIf="reserva.id_mesa">
-          <strong>Mesa asignada:</strong> {{ reserva.id_mesa }}
-        </p>
-      </div>
-
+    @let cliente = reserva.usuario;
+    <ion-card class="card">
+      <ion-card-header>
+        <ion-card-title>
+          {{ cliente.nombre | titlecase }}
+          {{ cliente.apellido | titlecase }}
+        </ion-card-title>
+      </ion-card-header>
+      <img [src]="cliente.url_foto" alt="foto del usuario">
+      <ion-card-content>
+        <ion-text>
+          <p>Fecha solicitada:</p>
+          <p> {{ reserva.fecha| date : "dd/MM/yyyy - hh:mm a" }} </p>
+        </ion-text>
+        <ion-text color="secondary">
+          <p>Cantidad de comensales: {{reserva.cant_comensales}}</p>
+        </ion-text>
+      </ion-card-content>
       <div class="acciones">
-        <ion-button
-          (click)="preguntarRechazar(reserva)"
-          fill="outline"
-          shape="round"
-          color="danger"
-        >
-          <ion-icon size="large" slot="icon-only" name="close"></ion-icon>
+        <ion-button (click)="abrirModalRechazo(reserva)" fill="outline" shape="round" color="danger">
+          <ion-icon slot="icon-only" name="close"></ion-icon>
         </ion-button>
-
-        <ion-button
-          (click)="aceptarReserva(reserva)"
-          fill="outline"
-          shape="round"
-          color="success"
-        >
-          <ion-icon size="large" slot="icon-only" name="checkmark"></ion-icon>
+        <ion-button (click)="aceptarReserva(reserva)" fill="outline" shape="round" color="success">
+          <ion-icon slot="icon-only" name="checkmark"></ion-icon>
         </ion-button>
       </div>
-    </div>
-
-    } @empty {
-    <p class="vacio">No hay reservas pendientes</p>
+    </ion-card>
+    }
+    @empty {
+    <p class="vacio">No hay reservas pendientes de aprobación</p>
     }
   </div>
 
-  <div class="asignacion-mesa" *ngIf="mesaAsignacionVisible">
+  @if (mesaAsignacionVisible) {
+  <div class="asignacion-mesa">
     <h2>Asignar mesa</h2>
 
-    <p>
-      <strong>Reserva de:</strong> {{reservaSeleccionada?.usuarios?.nombre}}
-      {{reservaSeleccionada?.usuarios?.apellido}}
+    <p class="mesas-subheader">
+      <strong>Reserva de:</strong> {{reservaSeleccionada?.usuario?.nombre}}
+      {{reservaSeleccionada?.usuario?.apellido}}
     </p>
 
-    <p><strong>Comensales:</strong> {{reservaSeleccionada?.cant_comensales}}</p>
+    <p class="mesas-subheader"><strong>Comensales:</strong> {{reservaSeleccionada?.cant_comensales}}</p>
 
     <ion-list>
       @for (mesa of this.mesasCompatibles; track mesa.id) {
-      <ion-item
-        (click)="seleccionarMesa(mesa)"
-        [class.selected]="mesaElegida?.id === mesa.id"
-      >
+      <ion-item (click)="seleccionarMesa(mesa)" [class.selected]="mesaElegida?.id === mesa.id">
         <ion-label>
-          Mesa #{{ mesa.numero || mesa.id }} — Capacidad: {{
-          mesa.cantidad_comensales || mesa.capacidad }}
+          Mesa N° {{ mesa.numero || mesa.id }} — Capacidad: {{ mesa.cantidad_comensales }}
         </ion-label>
       </ion-item>
-      } @empty {
-      <p>No hay mesas disponibles para esta cantidad de comensales</p>
+      }
+      @empty {
+      <p class="sin-mesas">No hay mesas disponibles para esta cantidad de comensales</p>
       }
     </ion-list>
 
     <div class="accionesAsignacion">
-      <ion-button color="medium" (click)="cancelarAsignacion()"
-        >Cancelar</ion-button
-      >
-      <ion-button
-        color="success"
-        [disabled]="!mesaElegida"
-        (click)="confirmarAsignacion()"
-        >Confirmar</ion-button
-      >
+      <ion-button size="large" (click)="cancelarAsignacion()" color="danger" fill="outline">Cancelar</ion-button>
+      <ion-button size="large" color="success" [disabled]="!mesaElegida"
+        (click)="confirmarAsignacion()">Confirmar</ion-button>
     </div>
   </div>
+  }
 </ion-content>
+
+<!-- Modal motivo de rechazo -->
+<ion-modal [isOpen]="this.modalRechazoVisible" (willDismiss)="cancelarRechazo()" class="modal-rechazo"
+  [initialBreakpoint]="0.6" [breakpoints]="[0, 0.6]">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Rechazar reserva</ion-title>
+        <ion-button (click)="cancelarRechazo()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <ion-textarea [(ngModel)]="motivoDeRechazo" labelPlacement="floating" fill="solid" placeholder="Motivo..."
+        label="Indica el motivo del rechazo" minlength="8" pattern="^(?!\s*$).+" helperText="Al menos 8 caracteres"
+        errorText="Al menos 8 caracteres"></ion-textarea>
+      <ion-button (click)="rechazarReserva()" fill="outline" color="danger" size="large" expand="block"
+        [disabled]="this.motivoDeRechazo.length < 8 || this.motivoDeRechazo.trim() == ''">
+        Confirmar rechazo
+      </ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>
 
 @if (this.mostrarSpinner) {
 <app-spinner></app-spinner>

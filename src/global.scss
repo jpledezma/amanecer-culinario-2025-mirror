@@ -82,3 +82,10 @@ ion-action-sheet.success {
     border-color: var(--ion-color-success);
   }
 }
+
+.modal-rechazo {
+  .helper-text,
+  .error-text {
+    font-size: 18px;
+  }
+}

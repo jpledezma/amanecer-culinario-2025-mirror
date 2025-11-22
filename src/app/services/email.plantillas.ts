@@ -1,3 +1,5 @@
+import { Reserva } from '../interfaces/reserva';
+
 function crearPlantillaFactura(
   nombre: string,
   urlFactura: string,
@@ -105,7 +107,7 @@ function crearPlantillaRechazado(nombre: string) {
   `;
 }
 
-function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
+function crearPlantillaCorreoRechazoReserva(reserva: Reserva, motivo: string) {
   return `
   <div style="
     font-family: 'Poppins', sans-serif;
@@ -118,7 +120,7 @@ function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
       style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
     <h2 style="color: #c62828;text-align:center;margin-top:10px">Reserva rechazada</h2>
 
-    <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
+    <p>Hola <strong>${reserva.usuario.nombre}</strong>,</p>
     <p>Lamentamos informarte que tu reserva del día <strong>${new Date(
       reserva.fecha
     ).toLocaleString('es-AR')}</strong> ha sido rechazada.</p>
@@ -131,7 +133,7 @@ function crearPlantillaCorreoRechazoReserva(reserva: any, motivo: string) {
   </div>`;
 }
 
-function crearPlantillaCorreoConfirmacionReserva(reserva: any, mesa: any) {
+function crearPlantillaCorreoConfirmacionReserva(reserva: Reserva, mesa: any) {
   return `
   <div style="
     font-family: 'Poppins', sans-serif;
@@ -144,7 +146,7 @@ function crearPlantillaCorreoConfirmacionReserva(reserva: any, mesa: any) {
       style="max-width:120px;display:block; margin: 0 auto; margin-bottom:20px; border-radius: 16px;">
     <h2 style="color: #2e7d32;text-align:center;margin-top:10px">¡Reserva confirmada!</h2>
 
-    <p>Hola <strong>${reserva.usuarios?.nombre}</strong>,</p>
+    <p>Hola <strong>${reserva.usuario.nombre}</strong>,</p>
     <p>Tu reserva para el día <strong>${new Date(reserva.fecha).toLocaleString(
       'es-AR'
     )}</strong> ha sido confirmada ✅.</p>

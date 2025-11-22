@@ -10,9 +10,7 @@ import { ProductosPedido } from '../interfaces/productos-pedido';
 import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
 import { Pedido } from '../interfaces/pedido';
-import { Reservas } from '../interfaces/reservas';
-import { PushNotificationsService } from './push-notifications';
-import { TipoNotificacion } from '../enums/tipo-notificacion';
+import { Reserva } from '../interfaces/reserva';
 import { Delivery } from '../interfaces/pedidoDelivery';
 
 @Injectable({
@@ -21,7 +19,6 @@ import { Delivery } from '../interfaces/pedidoDelivery';
 export class DbService {
   authService = inject(AuthService);
   supabase: SupabaseClient;
-  pushService = inject(PushNotificationsService);
 
   constructor() {
     this.supabase = this.authService.supabase;
@@ -297,16 +294,28 @@ export class DbService {
   }
 
   async buscarMesaReservada(usuarioId: string) {
-    const { data, error } = await this.supabase
-      .from('mesas')
-      .select('*')
-      .eq('id_cliente_reserva', usuarioId);
+    const { data: reservas, error: errorReservas } = await this.supabase
+      .from('reservas')
+      .select('id_mesa')
+      .eq('id_usuario', usuarioId)
+      .eq('confirmada', true);
 
-    if (!data) {
-      return { data: null, error };
+    if (errorReservas || !reservas || reservas.length == 0) {
+      return { data: null, error: errorReservas };
     }
 
-    return { data: data[0] as Mesa | null, error };
+    const ultimaReserva = reservas[reservas.length - 1];
+
+    const { data: mesas, error: errorMesas } = await this.supabase
+      .from('mesas')
+      .select('*')
+      .eq('id', ultimaReserva.id_mesa);
+
+    if (errorMesas || !mesas || mesas.length == 0) {
+      return { data: null, error: errorMesas };
+    }
+
+    return { data: mesas[0] as Mesa };
   }
 
   async ocuparMesa(idMesa: number, idUsuario?: string) {
@@ -316,8 +325,6 @@ export class DbService {
         .update({
           ocupada: true,
           usuario_asignado: idUsuario,
-          fecha_reserva: null,
-          id_cliente_reserva: null,
         })
         .eq('id', idMesa)
         .select();
@@ -1047,115 +1054,77 @@ export class DbService {
     return { data, error };
   }
 
-  async insertarReserva(reserva: {
-    id_usuario: string;
-    fecha: string;
-    confirmada: boolean | null;
-    id_mesa: number | null;
-    cant_comensales: number;
-  }) {
+  async crearReserva(
+    id_usuario: string,
+    fecha: string,
+    cant_comensales: number
+  ) {
     const { error } = await this.supabase.from('reservas').insert([
       {
-        id_usuario: reserva.id_usuario,
-        fecha: reserva.fecha,
-        confirmada: reserva.confirmada,
-        id_mesa: reserva.id_mesa,
-        cant_comensales: reserva.cant_comensales,
+        id_usuario: id_usuario,
+        fecha: fecha,
+        cant_comensales: cant_comensales,
       },
     ]);
 
-    if (!error) {
-      const { data, error: tokenErr } = await this.buscarTokensSupervisores();
-
-      if (!tokenErr && data) {
-        for (let usuario of data) {
-          if (!usuario.token_push) continue;
-
-          await this.pushService.enviarNotificacion({
-            tokenDispositivo: usuario.token_push,
-            titulo: 'Nueva reserva pendiente',
-            cuerpo: 'Hay una reserva esperando confirmación',
-            data: {
-              tipo: TipoNotificacion.ReservaPendiente,
-            },
-          });
-        }
-      }
-    }
-
-    return { error };
+    return error;
   }
 
   async traerReservasPendientes() {
     const { data, error } = await this.supabase
       .from('reservas')
-      .select('*, usuarios(*)')
+      .select('*, usuario:usuarios(*)')
       .is('confirmada', null)
+      .gt('fecha', new Date().toISOString())
       .order('fecha', { ascending: true });
 
-    return { data, error };
+    return { data: data as Reserva[], error };
   }
 
-  async cambiarEstadoReserva(reserva: any, estado: boolean) {
+  async traerReservasAprobadas() {
+    const { data, error } = await this.supabase
+      .from('reservas')
+      .select('*, usuario:usuarios(*)')
+      .eq('confirmada', true)
+      .gt('fecha', new Date().toISOString());
+
+    return { data: (data as Reserva[]) || null, error };
+  }
+
+  async traerReservasPorUsuario(idUsuario: string) {
+    const { data, error } = await this.supabase
+      .from('reservas')
+      .select('*')
+      .eq('id_usuario', idUsuario)
+      .or('confirmada.is.null,confirmada.eq.true')
+      .gt('fecha', new Date().toISOString());
+
+    return { data: (data as Reserva[]) || null, error };
+  }
+
+  async traerMesasCompatibles(comensales: number) {
+    const { data, error } = await this.supabase
+      .from('mesas')
+      .select('*')
+      .gte('cantidad_comensales', comensales);
+    return { data: (data as Mesa[]) || null, error };
+  }
+
+  async rechazarReserva(reserva: Reserva) {
     const { error } = await this.supabase
       .from('reservas')
-      .update({ confirmada: estado })
+      .update({ confirmada: false })
       .eq('id', reserva.id);
 
     return error;
   }
 
-  async traerMesasDisponibles(comensales: number) {
-    const { data, error } = await this.supabase
-      .from('mesas')
-      .select('*')
-      .gte('cantidad_comensales', comensales);
-    return { data, error };
-  }
-
-  async asignarMesaReserva(idReserva: number, idMesa: number) {
-    const { error: err1 } = await this.supabase
+  async aprobarReserva(reserva: Reserva, mesa: Mesa) {
+    const { error } = await this.supabase
       .from('reservas')
-      .update({ id_mesa: idMesa })
-      .eq('id', idReserva);
+      .update({ confirmada: true, id_mesa: mesa.id })
+      .eq('id', reserva.id);
 
-    if (err1) return { error: err1 };
-
-    const { error: err2 } = await this.supabase
-      .from('mesas')
-      .update({ usuario_asignado: null })
-      .eq('id', idMesa);
-
-    if (err2) return { error: err2 };
-
-    return { error: null };
-  }
-
-  async asignarYConfirmarReserva(
-    idReserva: number,
-    idMesa: number,
-    id_usuario: string,
-    fecha: string
-  ) {
-    // Confirmamos la reserva y asignamos mesa
-    const { error: err1 } = await this.supabase
-      .from('reservas')
-      .update({ id_mesa: idMesa, confirmada: true })
-      .eq('id', idReserva);
-
-    if (err1) return { error: err1 };
-
-    // Actualizamos la mesa con datos del cliente
-    const { error: err2 } = await this.supabase
-      .from('mesas')
-      .update({
-        fecha_reserva: fecha,
-        id_cliente_reserva: id_usuario,
-      })
-      .eq('id', idMesa);
-
-    if (err2) return { error: err2 };
-
-    return { error: null };
+    return error;
   }
 }

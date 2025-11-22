@@ -1,4 +1,4 @@
-import { Component, inject, ViewEncapsulation } from '@angular/core';
+import { Component, inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Router } from '@angular/router';
@@ -22,7 +22,7 @@ import {
 } from '@ionic/angular/standalone';
 
 @Component({
-  selector: 'app-reserva',
+  selector: 'app-reserva-cliente',
   templateUrl: './reservas.page.html',
   styleUrls: ['./reservas.page.scss'],
   encapsulation: ViewEncapsulation.None,
@@ -38,7 +38,7 @@ import {
     IonSelectOption,
   ],
 })
-export class ReservasPage {
+export class ReservasClientePage implements OnInit {
   authService = inject(AuthService);
   uiService = inject(UiService);
   dbService = inject(DbService);
@@ -49,7 +49,6 @@ export class ReservasPage {
   horaOpciones: string[] = [];
 
   mostrarSpinner = false;
-  reservaFallida = false;
   msjReservaFallida = '';
 
   constructor() {
@@ -70,6 +69,19 @@ export class ReservasPage {
     });
   }
 
+  async ngOnInit() {
+    this.mostrarSpinner = true;
+    const { data } = await this.dbService.traerReservasPorUsuario(
+      this.authService.userDB()?.id || ''
+    );
+    this.mostrarSpinner = false;
+
+    if (data && data.length > 0) {
+      this.uiService.mostrarToast('Ya tienes una reserva pendiente o aprobada');
+      this.navegar('/');
+    }
+  }
+
   generarHorasDisponibles() {
     this.horaOpciones = [];
     for (let h = 8; h <= 23; h++) {
@@ -81,70 +93,34 @@ export class ReservasPage {
     return Number(this.form.get('comensales')?.value);
   }
 
-  // 💡 Construye la fecha EXACTA en horario de Buenos Aires (sin UTC)
-  combinarFechaYHora(): Date {
-    const fecha = this.form.get('fecha')?.value; // "2025-11-12"
-    const hora = this.form.get('hora')?.value; // "20:00"
+  get fecha(): string {
+    return this.form.get('fecha')?.value;
+  }
 
-    const [year, month, day] = fecha.split('-').map(Number);
-    const [hours, minutes] = hora.split(':').map(Number);
-
-    // Crea fecha en hora local (BA) sin conversión a UTC
-    return new Date(year, month - 1, day, hours, minutes, 0);
+  get hora(): string {
+    return this.form.get('hora')?.value;
   }
 
   async crearReserva() {
-    this.reservaFallida = false;
+    const fechaElegida = new Date(`${this.fecha} ${this.hora}`).toISOString();
     this.mostrarSpinner = true;
+    const error = await this.dbService.crearReserva(
+      this.authService.userDB()?.id || '',
+      fechaElegida,
+      this.comensales
+    );
+    this.mostrarSpinner = false;
 
-    try {
-      const userId = this.authService.userId;
-      if (!userId) {
-        this.mostrarSpinner = false;
-        this.uiService.mostrarToast(
-          'Debes iniciar sesión para reservar',
-          'error'
-        );
-        return;
-      }
-
-      // 🕙 Formateo EXACTO Buenos Aires → formato ISO
-      const fechaBA = this.combinarFechaYHora()
-        .toLocaleString('sv-SE', {
-          timeZone: 'America/Argentina/Buenos_Aires',
-        })
-        .replace(' ', 'T'); // deja YYYY-MM-DDTHH:mm:ss
-
-      const nuevaReserva = {
-        id_usuario: userId!,
-        fecha: fechaBA,
-        confirmada: null!,
-        id_mesa: null,
-        cant_comensales: this.comensales,
-      };
-
-      const { error } = await this.dbService.insertarReserva(nuevaReserva);
-
-      this.mostrarSpinner = false;
-
-      if (error) {
-        this.reservaFallida = true;
-        this.msjReservaFallida = 'No se pudo solicitar la reserva';
-        this.form.get('hora')?.setValue('');
-        return;
-      }
-
-      this.uiService.mostrarToast(
-        'Reserva solicitada, en espera de confirmación',
-        'exito'
-      );
-      this.form.reset();
-      this.navegar('cliente/inicio');
-    } catch (err) {
-      this.mostrarSpinner = false;
-      this.reservaFallida = true;
-      this.form.get('hora')?.setValue('');
+    if (error) {
+      this.uiService.mostrarToast('No se pudo hacer la reserva', 'error');
+      return;
     }
+
+    this.uiService.mostrarToast(
+      'Se hizo el pedido de reserva. Recibirá un correo electrónico cuando sea confirmada o rechazada.',
+      'exito'
+    );
+    this.navegar('/');
   }
 
   navegar(ruta: string) {

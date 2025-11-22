@@ -50,7 +50,7 @@ export const routes: Routes = [
         path: 'reservas',
         loadComponent: () =>
           import('./pages/admin/reservas/reservas.page').then(
-            (m) => m.ReservasPage
+            (m) => m.ReservasAdminPage
           ),
       },
       {
@@ -100,7 +100,9 @@ export const routes: Routes = [
       {
         path: 'reservas',
         loadComponent: () =>
-          import('./pages/reservas/reservas.page').then((m) => m.ReservasPage),
+          import('./pages/cliente/reservas/reservas.page').then(
+            (m) => m.ReservasClientePage
+          ),
       },
       {
         path: 'menu',
