@@ -293,29 +293,19 @@ export class DbService {
     return { data: data[0] as Mesa | null, error };
   }
 
-  async buscarMesaReservada(usuarioId: string) {
-    const { data: reservas, error: errorReservas } = await this.supabase
+  async buscarReserva(usuarioId: string) {
+    const { data, error } = await this.supabase
       .from('reservas')
-      .select('id_mesa')
+      .select('fecha, mesa:mesas(id, numero)')
       .eq('id_usuario', usuarioId)
       .eq('confirmada', true);
 
-    if (errorReservas || !reservas || reservas.length == 0) {
-      return { data: null, error: errorReservas };
+    if (error || !data || data.length == 0) {
+      return { data: null, error: error };
     }
 
-    const ultimaReserva = reservas[reservas.length - 1];
-
-    const { data: mesas, error: errorMesas } = await this.supabase
-      .from('mesas')
-      .select('*')
-      .eq('id', ultimaReserva.id_mesa);
-
-    if (errorMesas || !mesas || mesas.length == 0) {
-      return { data: null, error: errorMesas };
-    }
-
-    return { data: mesas[0] as Mesa };
+    const ultimaReserva = data[data.length - 1];
+    return { data: ultimaReserva };
   }
 
   async ocuparMesa(idMesa: number, idUsuario?: string) {

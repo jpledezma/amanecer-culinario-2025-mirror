@@ -352,9 +352,9 @@ export class InicioClientePage implements OnInit {
 
   async escanearInicio() {
     this.mostrarSpinner = true;
-    const [escaneo, { data: mesa, error }] = await Promise.all([
+    const [escaneo, { data: reserva, error }] = await Promise.all([
       this.scan.escanearQR(),
-      this.db.buscarMesaReservada(this.auth.userDB()?.id || ''),
+      this.db.buscarReserva(this.auth.userDB()?.id || ''),
     ]);
     this.mostrarSpinner = false;
 
@@ -365,7 +365,18 @@ export class InicioClientePage implements OnInit {
       return;
     }
 
-    if (!mesa) {
+    const timestampActual = Date.now();
+    let reservaAntigua = false;
+    let timestampReserva;
+    let diferencia = 0;
+    if (reserva) {
+      const _8_HORAS = 28_800_000;
+      timestampReserva = new Date(reserva.fecha).getTime();
+      diferencia = timestampActual - timestampReserva;
+      reservaAntigua = diferencia > _8_HORAS;
+    }
+
+    if (!reserva || reservaAntigua) {
       if (escaneo !== 'Amanecer Culinario - Ingreso') {
         this.ui.mostrarToast('QR inválido', 'error');
       } else {
@@ -374,6 +385,9 @@ export class InicioClientePage implements OnInit {
       }
       return;
     }
+
+    // @ts-ignore
+    const mesa = reserva.mesa as { id: number; numero: number };
 
     const [_, idMesaEscaneada, numeroMesaEscaneada] = escaneo.split('&');
     if (mesa.id !== +idMesaEscaneada || mesa.numero !== +numeroMesaEscaneada) {
@@ -384,22 +398,12 @@ export class InicioClientePage implements OnInit {
       return;
     }
 
-    if (mesa.id !== +idMesaEscaneada || mesa.numero !== +numeroMesaEscaneada) {
-      this.ui.mostrarToast(
-        `Ésta no es tu mesa asignada.\nTu mesa es la número ${mesa.numero}`,
-        'error'
-      );
-      return;
-    }
-
-    const fechaActual = Date.now();
-    const fechaMesa = new Date(mesa.fecha_reserva!);
-    const diferencia = fechaActual - fechaMesa.getTime();
     const _45Minutos = 1000 * 60 * 45;
+    const fechaReserva = new Date(reserva.fecha);
 
     if (diferencia > _45Minutos || diferencia < -_45Minutos) {
       this.ui.mostrarToast(
-        `La reserva es el día ${fechaMesa.toLocaleDateString()} a las ${fechaMesa.toLocaleTimeString()} Puede ocupar la mesa 45 minutos antes o después`,
+        `La reserva es el día ${fechaReserva.toLocaleDateString()} a las ${fechaReserva.toLocaleTimeString()} Puede ocupar la mesa 45 minutos antes o después`,
         'error'
       );
       return;
