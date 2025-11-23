@@ -42,4 +42,22 @@ export class DeliveryService {
 
     return error;
   }
+
+  async crearPedido(
+    idUsuario: string,
+    productos: ProductosPedido,
+    subtotal: number,
+    direccion: { calle: string; latitud: number; longitud: number }
+  ) {
+    const { error } = await this.supabase.from('delivery').insert([
+      {
+        id_usuario: idUsuario,
+        productos,
+        subtotal,
+        direccion,
+      },
+    ]);
+
+    return error;
+  }
 }
