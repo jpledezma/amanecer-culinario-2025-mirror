@@ -121,7 +121,6 @@ export class DeliveryClientePage implements OnInit {
     this.mostrarSpinner = true;
     this.platos = await this.db.obtenerPlatos();
     this.bebidas = await this.db.obtenerBebidas();
-    await this.comprobarPedidoExistente();
     this.mostrarSpinner = false;
   }
 
@@ -342,16 +341,12 @@ export class DeliveryClientePage implements OnInit {
     }
 
     this.enviarNotificaciones();
-    // this.clientState.setEstado('pedido-realizado');
+    this.clientState.setEstado('pedido-delivery-realizado');
     this.ui.mostrarToast(
       'Se envió el pedido. En espera de confirmación',
       'exito'
     );
     this.router.navigateByUrl('/');
-  }
-
-  async comprobarPedidoExistente() {
-    //
   }
 
   async enviarNotificaciones() {

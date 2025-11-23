@@ -16,7 +16,7 @@ export interface PedidoDelivery {
   delivery_listo: boolean;
   entregado: boolean;
   pago: boolean;
-  confirmacion_pago: boolean;
+  pago_confirmacion: boolean;
   subtotal: number;
   propina: number;
   descuento: number;

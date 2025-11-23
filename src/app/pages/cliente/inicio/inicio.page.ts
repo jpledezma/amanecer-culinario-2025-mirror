@@ -464,7 +464,7 @@ export class InicioClientePage implements OnInit {
     }
 
     const pedidoActual = pedidosUsuario.find(
-      (pedido) => pedido.confirmacion_pago == false && pedido.aprobado !== false
+      (pedido) => pedido.pago_confirmacion == false && pedido.aprobado !== false
     );
     if (!pedidoActual) {
       return pedidoDelivery;

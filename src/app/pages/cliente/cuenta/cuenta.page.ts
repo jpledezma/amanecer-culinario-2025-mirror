@@ -25,6 +25,8 @@ import {
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { ScanService } from 'src/app/services/scan';
+import { PedidoDelivery } from 'src/app/interfaces/pedidoDelivery';
+import { DeliveryService } from 'src/app/services/db/delivery';
 
 interface Producto {
   nombre: string;
@@ -52,6 +54,7 @@ interface Producto {
 })
 export class CuentaPage implements OnInit {
   db = inject(DbService);
+  delivery = inject(DeliveryService);
   auth = inject(AuthService);
   router = inject(Router);
   ui = inject(UiService);
@@ -59,8 +62,9 @@ export class CuentaPage implements OnInit {
   pushNotifications = inject(PushNotificationsService);
   scan = inject(ScanService);
 
-  estadoCliente: EstadoCliente = 'cuenta-pedida';
-  pedido?: Pedido;
+  estadoCliente: EstadoCliente;
+  pedido?: Pedido | PedidoDelivery;
+  esPedidoADomicilio = false;
   productosPedido: Producto[] = [];
   propinaSeleccionada?: number;
   mostrarSpinner = false;
@@ -96,9 +100,18 @@ export class CuentaPage implements OnInit {
       return;
     }
 
+    this.esPedidoADomicilio = this.estadoCliente.split('-')[1] === 'delivery';
+
+    let traerPedidos;
+    if (this.esPedidoADomicilio) {
+      traerPedidos = this.delivery.traerPedidosUsuario.bind(this.delivery);
+    } else {
+      traerPedidos = this.db.traerPedidosUsuario.bind(this.db);
+    }
+
     const [{ data: pedidos, error: errorPedidos }, platos, bebidas] =
       await Promise.all([
-        this.db.traerPedidosUsuario(this.auth.userDB()?.id || ''),
+        traerPedidos(this.auth.userDB()?.id || ''),
         this.db.obtenerPlatos(),
         this.db.obtenerBebidas(),
       ]);
@@ -156,13 +169,18 @@ export class CuentaPage implements OnInit {
     if (respuesta !== true) {
       return;
     }
+
+    let pagarCuenta;
+    if (this.esPedidoADomicilio) {
+      pagarCuenta = this.delivery.pagarCuenta.bind(this.delivery);
+    } else {
+      pagarCuenta = this.db.pagarCuenta.bind(this.db);
+    }
+
     this.mostrarSpinner = true;
-    const error = await this.db.actualizarPedidoPago(
-      this.pedido?.id || 0,
-      true,
-      this.propinaSeleccionada
-    );
+    const error = await pagarCuenta(this.pedido!.id, this.propinaSeleccionada);
     this.mostrarSpinner = false;
+
     if (error) {
       this.ui.mostrarToast(
         'No se pudo pagar la cuenta. Ocurrió un error inesperado',
@@ -176,8 +194,14 @@ export class CuentaPage implements OnInit {
       'Se pagó la cuenta. En espera de confirmación del mozo',
       'exito'
     );
-    this.clientState.setEstado('cuenta-pagada');
-    this.estadoCliente = 'cuenta-pagada';
+
+    if (this.esPedidoADomicilio) {
+      this.clientState.setEstado('cuenta-delivery-pagada');
+      this.estadoCliente = 'cuenta-delivery-pagada';
+    } else {
+      this.clientState.setEstado('cuenta-pagada');
+      this.estadoCliente = 'cuenta-pagada';
+    }
   }
 
   async enviarNotificaciones() {
@@ -192,14 +216,25 @@ export class CuentaPage implements OnInit {
       return;
     }
 
+    const cliente = this.auth.userDB();
+    let titulo;
+    if (this.esPedidoADomicilio) {
+      titulo = `Pago a domicilio realizado - ${cliente?.nombre} ${cliente?.apellido}`;
+    } else {
+      titulo = `Pago realizado - Mesa ${cliente?.mesa || 'desconocida'}`;
+    }
+
     for (const mozo of mozos) {
+      if (this.esPedidoADomicilio) {
+        break;
+      }
       if (!mozo.token_push) {
         continue;
       }
-      const cliente = this.auth.userDB();
+
       this.pushNotifications.enviarNotificacion({
-        titulo: `Pago realizado - Mesa ${cliente?.mesa || 'desconocida'}`,
-        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: ${this.Total}`,
+        titulo,
+        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: $${this.Total}`,
         tokenDispositivo: mozo.token_push,
         data: { tipo: TipoNotificacion.ClientePagaCuenta },
       });
@@ -211,8 +246,8 @@ export class CuentaPage implements OnInit {
       }
       const cliente = this.auth.userDB();
       this.pushNotifications.enviarNotificacion({
-        titulo: `Pago realizado - Mesa ${cliente?.mesa || 'desconocida'}`,
-        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: ${this.Total}`,
+        titulo,
+        cuerpo: `El cliente ${cliente?.nombre} ${cliente?.apellido} realizó el pago de su pedido: $${this.Total}`,
         tokenDispositivo: supervisor.token_push,
         data: { tipo: TipoNotificacion.ClientePagaCuenta },
       });

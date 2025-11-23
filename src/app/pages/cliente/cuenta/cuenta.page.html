@@ -42,7 +42,7 @@
       </div>
     </div>
 
-    @if (this.estadoCliente === "cuenta-pagada") {
+    @if (this.estadoCliente === "cuenta-pagada" || this.estadoCliente === "cuenta-delivery-pagada") {
     <h2 class="info-estado">
       Cuenta pagada<br>
       En espera de confirmación

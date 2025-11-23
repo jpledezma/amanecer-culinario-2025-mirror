@@ -11,7 +11,7 @@ import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
 import { Pedido } from '../interfaces/pedido';
 import { Reserva } from '../interfaces/reserva';
-import { Delivery } from '../interfaces/pedidoDelivery';
+// import { Delivery } from '../interfaces/pedidoDelivery';
 
 @Injectable({
   providedIn: 'root',
@@ -228,7 +228,7 @@ export class DbService {
       .select('*')
       .eq('id_usuario', userId)
       .order('created_at', { ascending: false });
-    return { data: data as Delivery[] | null, error };
+    return { data, error };
   }
 
   async agregarListaEspera(usuario_id: string) {
@@ -842,14 +842,10 @@ export class DbService {
     return { errorMesa, errorUsuario, errorPedido };
   }
 
-  async actualizarPedidoPago(
-    pedidoId: number,
-    pago: boolean,
-    propina: number = 0
-  ) {
+  async pagarCuenta(pedidoId: number, propina: number = 0) {
     const { error } = await this.supabase
       .from('pedidos')
-      .update({ pago, propina })
+      .update({ pago: true, propina })
       .eq('id', pedidoId);
 
     return error;

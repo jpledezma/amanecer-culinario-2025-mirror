@@ -11,6 +11,7 @@ import { AuthService } from 'src/app/services/auth';
 import { UiService } from 'src/app/services/ui';
 import { IonicModule } from '@ionic/angular';
 import { ClienteStateService } from 'src/app/services/cliente-state';
+import { DeliveryService } from 'src/app/services/db/delivery';
 
 @Component({
   selector: 'app-opiniones',
@@ -29,6 +30,7 @@ export class OpinionesPage implements OnInit {
   db = inject(DbService);
   router = inject(Router);
   auth = inject(AuthService);
+  delivery = inject(DeliveryService);
   ui = inject(UiService);
   estadoCliente = inject(ClienteStateService);
 
@@ -74,8 +76,10 @@ export class OpinionesPage implements OnInit {
       return;
     }
 
-    const { data: pedidos } = await this.db.traerPedidosUsuario(idUsuario);
-    const { data: delivery } = await this.db.traerDeliveryUsuario(idUsuario);
+    const [{ data: pedidos }, { data: pedidosDelivery }] = await Promise.all([
+      this.db.traerPedidosUsuario(idUsuario),
+      this.delivery.traerPedidosUsuario(idUsuario),
+    ]);
 
     if (pedidos) {
       this.apto_agregar_opinion = pedidos.some(
@@ -84,8 +88,8 @@ export class OpinionesPage implements OnInit {
       return;
     }
 
-    if (delivery) {
-      this.apto_agregar_opinion = delivery.some(
+    if (pedidosDelivery) {
+      this.apto_agregar_opinion = pedidosDelivery.some(
         (p) => p.entregado === true && p.pago !== true
       );
       return;

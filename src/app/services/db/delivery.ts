@@ -20,7 +20,16 @@ export class DeliveryService {
     const { data, error } = await this.supabase
       .from('delivery')
       .select('*,usuario:usuarios(*)')
-      .is('aprobado_duenio', null);
+      .is('aprobado', null);
+
+    return { error, data: data as PedidoDelivery[] | null };
+  }
+
+  async traerPedidosUsuario(idUsuario: string) {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select('*')
+      .eq('id_usuario', idUsuario);
 
     return { error, data: data as PedidoDelivery[] | null };
   }
@@ -28,7 +37,7 @@ export class DeliveryService {
   async rechazarPedido(idPedido: number) {
     const { error } = await this.supabase
       .from('delivery')
-      .update({ aprobado_duenio: false })
+      .update({ aprobado: false })
       .eq('id', idPedido);
 
     return error;
@@ -37,7 +46,7 @@ export class DeliveryService {
   async aprobarPedido(idPedido: number, tiempo: number) {
     const { error } = await this.supabase
       .from('delivery')
-      .update({ aprobado_duenio: true, tiempo })
+      .update({ aprobado: true, tiempo })
       .eq('id', idPedido);
 
     return error;
@@ -57,6 +66,15 @@ export class DeliveryService {
         direccion,
       },
     ]);
+
+    return error;
+  }
+
+  async pagarCuenta(pedidoId: number, propina: number = 0) {
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ pago: true, propina })
+      .eq('id', pedidoId);
 
     return error;
   }
