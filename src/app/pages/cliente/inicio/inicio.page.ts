@@ -23,6 +23,7 @@ import { ScanService } from 'src/app/services/scan';
 import { Pedido } from 'src/app/interfaces/pedido';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
+import { DeliveryService } from 'src/app/services/db/delivery';
 
 interface FlagsBotones {
   sumarseListaEspera: boolean;
@@ -30,6 +31,8 @@ interface FlagsBotones {
   escanearMesa: boolean;
   verMenu: boolean;
   verChatConsultas: boolean;
+  verChatConsultasDelivery: boolean;
+  verPedidoDelivery: boolean;
   verJuegos: boolean;
   verCuenta: boolean;
 }
@@ -53,16 +56,15 @@ interface FlagsBotones {
 export class InicioClientePage implements OnInit {
   router = inject(Router);
   db = inject(DbService);
+  delivery = inject(DeliveryService);
   auth = inject(AuthService);
   ui = inject(UiService);
   scan = inject(ScanService);
   clienteState = inject(ClienteStateService);
   comunicacionService = inject(ComunicacionComponentesService);
   pushNotifications = inject(PushNotificationsService);
-  puedeReservar = false;
 
   mostrarSpinner = false;
-  verDelivery: boolean;
   botones: FlagsBotones;
   estadoCliente: EstadoCliente = 'inicio-sesion';
 
@@ -73,20 +75,14 @@ export class InicioClientePage implements OnInit {
       escanearMesa: false,
       verMenu: false,
       verChatConsultas: false,
+      verChatConsultasDelivery: false,
+      verPedidoDelivery: false,
       verJuegos: false,
       verCuenta: false,
     };
-    this.verDelivery = false;
 
     this.clienteState.getEstado().subscribe((estado) => {
       this.estadoCliente = estado;
-      if (
-        this.auth.userDB() != null &&
-        estado !== 'inicio-sesion' &&
-        estado !== 'lista-espera'
-      ) {
-        this.verDelivery = true;
-      }
       switch (estado) {
         case 'inicio-sesion':
           this.botones = {
@@ -95,6 +91,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: false,
             verMenu: false,
             verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: false,
           };
@@ -107,6 +105,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: false,
             verMenu: false,
             verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: false,
           };
@@ -119,6 +119,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: false,
             verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: false,
           };
@@ -131,6 +133,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: true,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: false,
           };
@@ -143,6 +147,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: true,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: false,
           };
@@ -155,6 +161,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: false,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: true,
             verCuenta: false,
           };
@@ -167,8 +175,66 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: false,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: true,
             verCuenta: false,
+          };
+          break;
+
+        case 'pedido-delivery-realizado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: true,
+            verJuegos: false,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-delivery-confirmado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: true,
+            verJuegos: true,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-delivery-en-camino':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verChatConsultasDelivery: true,
+            verPedidoDelivery: true,
+            verJuegos: true,
+            verCuenta: false,
+          };
+          break;
+
+        case 'pedido-delivery-entregado':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
+            verJuegos: false,
+            verCuenta: true,
           };
           break;
 
@@ -179,6 +245,8 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: false,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: true,
             verCuenta: true,
           };
@@ -191,6 +259,22 @@ export class InicioClientePage implements OnInit {
             escanearMesa: true,
             verMenu: false,
             verChatConsultas: true,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
+            verJuegos: false,
+            verCuenta: true,
+          };
+          break;
+
+        case 'cuenta-delivery-pagada':
+          this.botones = {
+            sumarseListaEspera: false,
+            verOpiniones: true,
+            escanearMesa: false,
+            verMenu: false,
+            verChatConsultas: false,
+            verChatConsultasDelivery: false,
+            verPedidoDelivery: false,
             verJuegos: false,
             verCuenta: true,
           };
@@ -232,6 +316,24 @@ export class InicioClientePage implements OnInit {
 
   // ==================== Comprobar estados ====================
   async comprobarEstado() {
+    const pedidoDelivery = await this.comprobarDelivery();
+    if (pedidoDelivery.pago) {
+      this.clienteState.setEstado('cuenta-delivery-pagada');
+      return;
+    } else if (pedidoDelivery.entregado) {
+      this.clienteState.setEstado('pedido-delivery-entregado');
+      return;
+    } else if (pedidoDelivery.enCamino) {
+      this.clienteState.setEstado('pedido-delivery-en-camino');
+      return;
+    } else if (pedidoDelivery.aprobado) {
+      this.clienteState.setEstado('pedido-delivery-confirmado');
+      return;
+    } else if (pedidoDelivery.realizado) {
+      this.clienteState.setEstado('pedido-delivery-realizado');
+      return;
+    }
+
     const enListaEspera = await this.comprobarEstadoListaEspera();
     if (enListaEspera) {
       this.clienteState.setEstado('lista-espera');
@@ -342,6 +444,39 @@ export class InicioClientePage implements OnInit {
     pedido.pedidoPago = pedidoActual.pago;
 
     return pedido;
+  }
+
+  async comprobarDelivery() {
+    const pedidoDelivery = {
+      realizado: false,
+      aprobado: false,
+      enCamino: false,
+      entregado: false,
+      pago: false,
+    };
+
+    const { data: pedidosUsuario, error } =
+      await this.delivery.traerPedidosUsuario(this.auth.userDB()?.id || '');
+
+    if (error || !pedidosUsuario) {
+      this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
+      return pedidoDelivery;
+    }
+
+    const pedidoActual = pedidosUsuario.find(
+      (pedido) => pedido.confirmacion_pago == false && pedido.aprobado !== false
+    );
+    if (!pedidoActual) {
+      return pedidoDelivery;
+    }
+
+    pedidoDelivery.realizado = true;
+    pedidoDelivery.aprobado = pedidoActual.aprobado ?? false;
+    pedidoDelivery.enCamino = pedidoActual.delivery_listo;
+    pedidoDelivery.entregado = pedidoActual.entregado;
+    pedidoDelivery.pago = pedidoActual.pago;
+
+    return pedidoDelivery;
   }
   // ==================== Fin comprobar estados ====================
 
@@ -477,6 +612,10 @@ export class InicioClientePage implements OnInit {
 
   abrirChatCliente() {
     this.comunicacionService.setChatClienteAbierto(true);
+  }
+
+  abrirChatClienteDelivery() {
+    this.comunicacionService.setChatClienteDeliveryAbierto(true);
   }
 
   async validarMesaAsignada(): Promise<number | null> {

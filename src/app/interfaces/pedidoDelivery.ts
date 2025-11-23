@@ -18,6 +18,8 @@ export interface PedidoDelivery {
   pago: boolean;
   confirmacion_pago: boolean;
   subtotal: number;
+  propina: number;
+  descuento: number;
   productos: ProductosPedido;
   tiempo: number;
   usuario: Usuario;

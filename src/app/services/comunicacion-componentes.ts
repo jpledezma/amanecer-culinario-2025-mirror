@@ -13,6 +13,7 @@ export class ComunicacionComponentesService {
   private FormVerMesaAbierto = signal<boolean>(false);
   private FormPagoMozoAbierto = signal<boolean>(false);
   private FormVerPedidos = signal<boolean>(false);
+  private ChatClienteDeliveryAbierto = signal<boolean>(false);
 
   getFormEmpleadoAbierto = computed(() => this.FormEmpleadoAbierto());
   getFormBebidaAbierto = computed(() => this.FormBebidaAbierto());
@@ -23,6 +24,9 @@ export class ComunicacionComponentesService {
   getFormVerMesaAbierto = computed(() => this.FormVerMesaAbierto());
   getFormPagoMozoAbierto = computed(() => this.FormPagoMozoAbierto());
   getFormVerPedidos = computed(() => this.FormVerPedidos());
+  getChatClienteDeliveryAbierto = computed(() =>
+    this.ChatClienteDeliveryAbierto()
+  );
 
   setFormEmpleadoAbierto(valor: boolean) {
     this.FormEmpleadoAbierto.set(valor);
@@ -57,5 +61,9 @@ export class ComunicacionComponentesService {
   }
   setForMozoPedidos(valor: boolean) {
     this.FormVerPedidos.set(valor);
+  }
+
+  setChatClienteDeliveryAbierto(valor: boolean) {
+    this.ChatClienteAbierto.set(valor);
   }
 }

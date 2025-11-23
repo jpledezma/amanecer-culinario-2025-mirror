@@ -9,7 +9,12 @@ export type EstadoCliente =
   | 'pedido-realizado'
   | 'pedido-confirmado'
   | 'pedido-entregado'
+  | 'pedido-delivery-realizado'
+  | 'pedido-delivery-confirmado'
+  | 'pedido-delivery-en-camino'
+  | 'pedido-delivery-entregado'
   | 'cuenta-pedida'
+  | 'cuenta-delivery-pagada'
   | 'cuenta-pagada';
 
 @Injectable({ providedIn: 'root' })

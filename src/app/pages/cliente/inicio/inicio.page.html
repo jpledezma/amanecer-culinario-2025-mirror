@@ -48,9 +48,21 @@
     </button>
     }
 
+    @if (botones.verPedidoDelivery) {
+    <button (click)="navegar('/cliente/pedido')" class="item-contenido ver-mi-pedido">
+      <h2>Estado de mi pedido</h2>
+    </button>
+    }
+
     @if (botones.verChatConsultas) {
     <button (click)="abrirChatCliente()" class="item-contenido ver-chat">
       <h2>Consultas al mozo</h2>
+    </button>
+    }
+
+    @if (botones.verChatConsultasDelivery) {
+    <button (click)="abrirChatClienteDelivery()" class="item-contenido ver-chat">
+      <h2>Consultas al repartidor</h2>
     </button>
     }
 

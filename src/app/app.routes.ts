@@ -162,21 +162,7 @@ export const routes: Routes = [
         path: 'delivery',
         loadComponent: () =>
           import('./pages/cliente/delivery/delivery.page').then(
-            (m) => m.DeliveryPage
-          ),
-      },
-      {
-        path: 'estado-delivery',
-        loadComponent: () =>
-          import(
-            './pages/cliente/verpedido-delivery/verpedido-delivery.component'
-          ).then((m) => m.VerpedidoDeliveryComponent),
-      },
-      {
-        path: 'pago-delivery',
-        loadComponent: () =>
-          import('./pages/cliente/pago-delivery/pago-delivery.component').then(
-            (m) => m.PagoDeliveryComponent
+            (m) => m.DeliveryClientePage
           ),
       },
     ],

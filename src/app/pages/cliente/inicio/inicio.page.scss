@@ -38,7 +38,8 @@
 
 .ver-cuenta::before {
   background-image: url(../../../../assets/images/pago.jpg);
-  background-position: 0% 16px !important;
+  background-size: cover !important;
+  background-position: 0 10px !important;
 }
 
 .lista-espera::before {
