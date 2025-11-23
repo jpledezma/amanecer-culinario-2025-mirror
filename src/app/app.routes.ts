@@ -152,6 +152,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'pedido-delivery',
+        loadComponent: () =>
+          import('./pages/cliente/pedido-delivery/pedido-delivery.page').then(
+            (m) => m.PedidoDeliveryPage
+          ),
+      },
+      {
         path: 'cuenta',
         loadComponent: () =>
           import('./pages/cliente/cuenta/cuenta.page').then(

@@ -1,0 +1,67 @@
+.pedido {
+  margin: 48px 20px;
+  padding: 16px;
+  border: 1px solid var(--ion-color-secondary);
+  border-radius: 10px;
+  background: linear-gradient(to right, #101010, #1c1c1c);
+  box-shadow: 0 0 7px var(--ion-color-secondary);
+}
+
+.header {
+  h2 {
+    margin: 0;
+    text-align: center;
+    color: var(--ion-color-primary);
+    font-size: 32px;
+  }
+  ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+  }
+}
+
+ion-item {
+  --background: transparent;
+  font-size: 18px;
+  --border-color: rgb(102, 71, 0);
+}
+
+ion-list {
+  background-color: rgba(248, 191, 57, 0.075);
+  border-radius: 10px;
+  ion-list-header {
+    font-size: 22px;
+    color: var(--ion-color-secondary);
+  }
+  & > ion-item:last-child {
+    --border-style: none;
+  }
+}
+
+.texto-info {
+  text-align: center;
+  font-size: 24px;
+}
+
+.estado-sectores {
+  margin: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  color: var(--ion-color-light);
+  ion-icon {
+    font-size: 32px;
+  }
+  ion-icon[name="close"] {
+    color: var(--ion-color-danger);
+  }
+  ion-icon[name="checkmark"] {
+    color: var(--ion-color-success);
+  }
+}
+
+ion-button {
+  margin-top: 30px;
+  margin-bottom: 16px;
+}

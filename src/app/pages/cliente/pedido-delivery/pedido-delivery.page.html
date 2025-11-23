@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Pedido</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (this.pedidoActual) {
+  <div class="pedido">
+    <div class="header">
+      <h2>Mi pedido</h2>
+      <ion-item lines="none">
+        <p>Hora: {{pedidoActual.created_at | date: "hh:mm a"}}</p>
+        <ion-toggle slot="end" (ionChange)="this.toggleDetalle($event)" [checked]="true">Ver detalles</ion-toggle>
+      </ion-item>
+    </div>
+
+    @if (this.mostrarDetallePedido) {
+    <div class="detalles">
+      <ion-list>
+        <ion-list-header>
+          <ion-label>Platos</ion-label>
+        </ion-list-header>
+        @for (plato of this.pedidoActual.productos.cocina; track $index) {
+        <ion-item>
+          <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
+        </ion-item>
+        }
+        <ion-list-header>
+          <ion-label>Bebidas</ion-label>
+        </ion-list-header>
+        @for (bebida of pedidoActual.productos.bar; track $index) {
+        <ion-item>
+          <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
+        </ion-item>
+        }
+      </ion-list>
+    </div>
+    }
+
+    @switch (this.estadoCliente) {
+    @case ("pedido-delivery-realizado") {
+    <ion-text color="secondary" class="texto-info">
+      <p>En espera de aprobación</p>
+    </ion-text>
+    }
+    @case ("pedido-delivery-confirmado") {
+    <ion-text color="secondary" class="texto-info">
+      <div class="estado-sectores">
+        Platos listos
+        <ion-icon slot="start" [name]="pedidoActual.cocina_listo ? 'checkmark' : 'close'"></ion-icon>
+      </div>
+      <div class="estado-sectores">
+        Bebidas listas
+        <ion-icon slot="start" [name]="pedidoActual.bar_listo ? 'checkmark' : 'close'"></ion-icon>
+      </div>
+    </ion-text>
+    @if (pedidoActual.cocina_listo && pedidoActual.bar_listo) {
+    <ion-text color="secondary" class="texto-info">
+      <p>En espera del repartidor</p>
+    </ion-text>
+    }
+    @else {
+    <ion-text color="secondary" class="texto-info">
+      <p>En preparación</p>
+    </ion-text>
+    }
+    }
+    @case ("pedido-delivery-en-camino") {
+    <ion-text color="secondary" class="texto-info">
+      <p>En camino</p>
+    </ion-text>
+    <ion-button (click)="confirmarEntrega()" expand="block" shape="round" color="success" fill="outline" size="large">
+      Confirmar entrega
+    </ion-button>
+    }
+    @case ("pedido-delivery-entregado") {
+    <ion-text color="secondary" class="texto-info">
+      <p>Entregado</p>
+    </ion-text>
+    <ion-button (click)="navegar('/cliente/cuenta')" expand="block" shape="round" color="success" fill="outline"
+      size="large">
+      Ver la cuenta
+    </ion-button>
+    }
+    }
+  </div>
+  }
+  @else {
+  <h2>No hay ningún pedido</h2>
+  }
+
+  @if (this.mostrarSpinner) {
+  <app-spinner></app-spinner>
+  }

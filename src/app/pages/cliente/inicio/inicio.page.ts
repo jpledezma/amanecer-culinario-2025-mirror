@@ -232,7 +232,7 @@ export class InicioClientePage implements OnInit {
             verMenu: false,
             verChatConsultas: false,
             verChatConsultasDelivery: false,
-            verPedidoDelivery: false,
+            verPedidoDelivery: true,
             verJuegos: false,
             verCuenta: true,
           };

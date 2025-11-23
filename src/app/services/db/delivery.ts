@@ -78,4 +78,22 @@ export class DeliveryService {
 
     return error;
   }
+
+  async confirmarEntregaPedido(idPedido: number) {
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ entregado: true })
+      .eq('id', idPedido);
+
+    return error;
+  }
+
+  async buscarTokensRepartidores() {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('token_push')
+      .eq('perfil', 'delivery');
+
+    return { data, error };
+  }
 }

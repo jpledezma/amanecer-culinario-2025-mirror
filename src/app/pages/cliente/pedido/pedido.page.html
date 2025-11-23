@@ -15,7 +15,7 @@
       <h2>Mi pedido</h2>
       <ion-item lines="none">
         <p>Hora: {{pedidoActual.created_at | date: "hh:mm a"}}</p>
-        <ion-toggle slot="end" (ionChange)="this.toggleDetalle($event)">Ver detalles</ion-toggle>
+        <ion-toggle slot="end" (ionChange)="this.toggleDetalle($event)" [checked]="true">Ver detalles</ion-toggle>
       </ion-item>
     </div>
 

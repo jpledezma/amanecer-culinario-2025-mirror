@@ -67,7 +67,7 @@ export class PedidoPage implements OnInit {
 
   pedidoActual?: Pedido;
   estadoCliente: EstadoCliente = 'mesa-ocupada';
-  mostrarDetallePedido = false;
+  mostrarDetallePedido = true;
   mostrarSpinner = false;
 
   constructor() {
@@ -136,7 +136,7 @@ export class PedidoPage implements OnInit {
       this.ui.mostrarToast('Ocurrió un error inesperado', 'error');
     }
     this.clientState.setEstado('pedido-entregado');
-    this.ui.mostrarToast('Se confirmo la recepcion del pedido', 'exito');
+    this.ui.mostrarToast('Se confirmo la recepción del pedido', 'exito');
     this.router.navigateByUrl('/');
   }
 
