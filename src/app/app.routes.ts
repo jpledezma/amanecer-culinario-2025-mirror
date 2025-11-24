@@ -277,25 +277,11 @@ export const routes: Routes = [
             (m) => m.PedidoComponent
           ),
       },
-      {
-        path: 'mapa-entrega',
-        loadComponent: () =>
-          import('./pages/delivery/mapa-entrega/mapa-entrega.component').then(
-            (m) => m.MapaEntregaComponent
-          ),
-      },
       // {
       //   path: 'chat',
       //   loadComponent: () =>
       //     import('./pages/delivery/chat/chat.component').then(
       //       (m) => m.ChatComponent
-      //     ),
-      // },
-      // {
-      //   path: 'pago',
-      //   loadComponent: () =>
-      //     import('./pages/delivery/pago/pago.component').then(
-      //       (m) => m.ConfirmacionPagoPage
       //     ),
       // },
     ],

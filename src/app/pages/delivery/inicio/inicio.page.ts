@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -8,12 +8,11 @@ import {
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
-import { AuthService } from 'src/app/services/auth';
 
 @Component({
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
-  styleUrls: ['./inicio.page.scss'],
+  styleUrls: ['./inicio.page.scss', '../../inicio.scss'],
   standalone: true,
   imports: [
     IonContent,
@@ -24,14 +23,10 @@ import { AuthService } from 'src/app/services/auth';
     FormsModule,
   ],
 })
-export class InicioPage implements OnInit {
-  authService = inject(AuthService);
+export class InicioPage {
   router = inject(Router);
   constructor() {}
 
-  ngOnInit() {
-    console.log(this.authService.userId);
-  }
   navegar(ruta: string) {
     this.router.navigateByUrl(ruta);
   }

@@ -11,7 +11,6 @@ import { MensajeChat } from '../interfaces/mensaje-chat';
 import { Usuario } from '../interfaces/usuario';
 import { Pedido } from '../interfaces/pedido';
 import { Reserva } from '../interfaces/reserva';
-// import { Delivery } from '../interfaces/pedidoDelivery';
 
 @Injectable({
   providedIn: 'root',
@@ -106,37 +105,6 @@ export class DbService {
     return error;
   }
 
-  async agregarPedidoDelivery(
-    userId: string,
-    productos: ProductosPedido,
-    subtotal: number,
-    direccion: [string, number, number]
-  ) {
-    const { error } = await this.supabase.from('delivery').insert([
-      {
-        id_usuario: userId,
-        productos,
-        subtotal,
-        direccion,
-      },
-    ]);
-    return error;
-  }
-
-  async actualizarPedidoDeliveryPago(
-    pedidoId: number,
-    pago: boolean,
-    propina: number = 0
-  ) {
-    console.log('soy elpedido id' + pedidoId);
-    const { error } = await this.supabase
-      .from('delivery')
-      .update({ pago, propina })
-      .eq('id', pedidoId);
-
-    return error;
-  }
-
   async modificarPedido(
     idPedido: number,
     productos: ProductosPedido,
@@ -145,20 +113,6 @@ export class DbService {
     const { error } = await this.supabase
       .from('pedidos')
       .update({ productos, subtotal, aprobacion_mozo: null })
-      .eq('id', idPedido);
-
-    return error;
-  }
-
-  async modificarPedidoDelivery(
-    idPedido: number,
-    productos: ProductosPedido,
-    subtotal: number,
-    direccion: [string, number, number]
-  ) {
-    const { error } = await this.supabase
-      .from('delivery')
-      .update({ productos, subtotal, aprobacion_mozo: null, direccion })
       .eq('id', idPedido);
 
     return error;
@@ -220,15 +174,6 @@ export class DbService {
       .eq('usuario_id', userId)
       .order('created_at', { ascending: false });
     return { data: data as Pedido[] | null, error };
-  }
-
-  async traerDeliveryUsuario(userId: string) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select('*')
-      .eq('id_usuario', userId)
-      .order('created_at', { ascending: false });
-    return { data, error };
   }
 
   async agregarListaEspera(usuario_id: string) {
@@ -398,17 +343,7 @@ export class DbService {
     const { error } = await this.supabase
       .from('pedidos')
       .update({ entregado: true })
-      .eq('id', idPedido)
-      .select();
-
-    return error;
-  }
-  async confirmarEntregaDelivery(idDelivery: number) {
-    const { error } = await this.supabase
-      .from('delivery')
-      .update({ entregado: true })
-      .eq('id', idDelivery)
-      .select();
+      .eq('id', idPedido);
 
     return error;
   }
@@ -434,393 +369,6 @@ export class DbService {
     );
 
     return { error, data: data as Pedido[] | null };
-  }
-
-  async AprobacionPedidoDelivery(id: number, estado: boolean, tiempo: number) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ aprobado_duenio: estado, tiempo: tiempo, probado_mozo: true })
-      .eq('id', id);
-
-    return error;
-  }
-
-  async AprobacionPedidoDeliveryMozo(id: number, estado: boolean) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ probado_mozo: estado })
-      .eq('id', id);
-
-    return error;
-  }
-
-  async AprobacionPedidoDeliveryBarTender(id: number, estado: boolean) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ bar_listo: estado })
-      .eq('id', id);
-
-    return error;
-  }
-  async AprobacionPedidoDeliveryCocina(id: number, estado: boolean) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ cocina_listo: estado })
-      .eq('id', id);
-
-    return error;
-  }
-
-  async AprobacionPedidoDeliveryListo(id: number, estado: boolean) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ delivery_listo: estado })
-      .eq('id', id);
-
-    return error;
-  }
-
-  async traerPedidosPorTipoDelivery(tipo: number) {
-    let campo = '';
-
-    switch (tipo) {
-      case 0:
-        campo = 'cocina_listo';
-        break;
-      case 1:
-        campo = 'bar_listo';
-        break;
-      default:
-        throw new Error('Tipo inválido');
-    }
-
-    const query = this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .eq('aprobado_duenio', true)
-      .or(`${campo}.is.null,${campo}.eq.false`)
-      .order('created_at', { ascending: false });
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('Error al traer pedidos:', error.message);
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async traerPedidosPendientesDePago() {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .eq('aprobado_duenio', true)
-      .eq('cocina_listo', true)
-      .eq('bar_listo', true)
-      .eq('delivery_listo', true)
-      .eq('entregado', true)
-      .in('pago', [false, null])
-
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error al traer pedidos:', error.message);
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async traerPedidosPendientesDeConfirmacionPago() {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      propina,descuento,
-      propina
-    `
-      )
-      .eq('aprobado_duenio', true)
-      .eq('cocina_listo', true)
-      .eq('bar_listo', true)
-      .eq('delivery_listo', true)
-      .eq('entregado', true)
-      .eq('pago', true)
-      .or('confirmacion_pago.is.null,confirmacion_pago.eq.false')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error al traer pedidos:', error.message);
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async confirmarPagoPedidoDelivery(id: number) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .update({ confirmacion_pago: true })
-      .eq('id', id)
-      .select();
-
-    if (error) {
-      console.error('Error al confirmar pago del pedido:', error.message);
-      return { error, data: null };
-    }
-
-    return { error: null, data };
-  }
-
-  async traerPedidosPendientesDuenio() {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .or('aprobado_duenio.is.null,aprobado_duenio.eq.false')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error(
-        'Error al traer pedidos pendientes de aprobación del dueño:',
-        error.message
-      );
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async traerPedidosPorUsuario(idUsuario: string) {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .eq('id_usuario', idUsuario)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error al traer pedidos por usuario:', error.message);
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async traerPedidosPendientesDelivery() {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .eq('aprobado_duenio', true)
-      .eq('cocina_listo', true)
-      .eq('bar_listo', true)
-      .eq('probado_mozo', true)
-      .or('delivery_listo.is.null,delivery_listo.eq.false')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error(
-        'Error al traer pedidos listos para delivery:',
-        error.message
-      );
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
-  }
-
-  async traerPedidosParaEntregar() {
-    const { data, error } = await this.supabase
-      .from('delivery')
-      .select(
-        `
-      id,
-      created_at,
-      id_usuario,
-      direccion,
-      productos,
-      subtotal,
-      aprobado_duenio,
-      cocina_listo,
-      bar_listo,
-      delivery_listo,
-      entregado,
-      pago,
-      confirmacion_pago,
-      probado_mozo
-    `
-      )
-      .eq('aprobado_duenio', true)
-      .eq('cocina_listo', true)
-      .eq('bar_listo', true)
-      .eq('probado_mozo', true)
-      .eq('delivery_listo', true)
-      .or('entregado.is.null,entregado.eq.false')
-      .order('created_at', { ascending: false })
-      .limit(1);
-
-    if (error) {
-      console.error(
-        'Error al traer pedidos listos para delivery:',
-        error.message
-      );
-      return { error, data: null };
-    }
-
-    const pedidos = (data ?? []).map((p) => ({
-      ...p,
-      direccion:
-        typeof p.direccion === 'string' ? JSON.parse(p.direccion) : p.direccion,
-      productos:
-        typeof p.productos === 'string' ? JSON.parse(p.productos) : p.productos,
-    }));
-
-    return { error: null, data: pedidos };
   }
 
   async confirmarPagoMozo(pedido: Pedido) {
@@ -879,51 +427,9 @@ export class DbService {
     return data || [];
   }
 
-  async leerMensajesChatDelivery(): Promise<MensajeChat[]> {
-    console.log('Estoy andando leer mensajes');
-    const { data, error } = await this.supabase
-      .from('chat_delivery')
-      .select(
-        `
-        id,
-        created_at,
-        id_usuario,
-        respuesta_id_cliente,
-        mensaje,
-        respondido,
-        usuario:usuarios(*)
-        `
-      )
-      .order('created_at', { ascending: true });
-    console.log('data:', data);
-    console.log('error:', error);
-
-    return data || [];
-  }
-
   async leerMensajesChatCliente(id: string): Promise<MensajeChat[]> {
     const { data, error } = await this.supabase
       .from('chat')
-      .select(
-        `
-        id,
-        created_at,
-        id_usuario,
-        respuesta_id_cliente,
-        mensaje,
-        respondido,
-        usuario:usuarios(*)
-        `
-      )
-      .or(`id_usuario.eq."${id}",respuesta_id_cliente.eq."${id}"`)
-      .order('created_at', { ascending: true });
-
-    return data || [];
-  }
-
-  async leerMensajesChatClienteDelivery(id: string): Promise<MensajeChat[]> {
-    const { data, error } = await this.supabase
-      .from('chat_delivery')
       .select(
         `
         id,
@@ -949,34 +455,10 @@ export class DbService {
     return error;
   }
 
-  async enviarMensajeClienteDelivery(idCliente: string, mensaje: string) {
-    const { error } = await this.supabase
-      .from('chat_delivery')
-      .insert([{ id_usuario: idCliente, mensaje: mensaje }]);
-
-    return error;
-  }
-
   async enviarMensajeMozo(idMozo: string, idCliente: string, mensaje: string) {
     const { error } = await this.supabase.from('chat').insert([
       {
         id_usuario: idMozo,
-        mensaje: mensaje,
-        respuesta_id_cliente: idCliente,
-      },
-    ]);
-
-    return error;
-  }
-
-  async enviarMensajeDelivery(
-    idDelivery: string,
-    idCliente: string,
-    mensaje: string
-  ) {
-    const { error } = await this.supabase.from('chat_delivery').insert([
-      {
-        id_usuario: idDelivery,
         mensaje: mensaje,
         respuesta_id_cliente: idCliente,
       },
@@ -1009,15 +491,6 @@ export class DbService {
       .from('usuarios')
       .select('token_push')
       .eq('perfil', 'mozo');
-
-    return { data, error };
-  }
-
-  async buscarTokensDeliverys() {
-    const { data, error } = await this.supabase
-      .from('usuarios')
-      .select('token_push')
-      .eq('perfil', 'delivery');
 
     return { data, error };
   }

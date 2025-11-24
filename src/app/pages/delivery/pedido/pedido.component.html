@@ -1,69 +1,180 @@
 <ion-header>
-  <ion-toolbar color="dark">
-    <ion-title>Detalle del Pedido</ion-title>
+  <ion-toolbar>
+    <h1>Pedidos</h1>
   </ion-toolbar>
 </ion-header>
 
+<ion-header>
+  <ion-segment class="selector-vista" value="para-retirar">
+    <ion-segment-button value="para-retirar" content-id="para-retirar">
+      <ion-label>Para retirar</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="en-posesion" content-id="en-posesion">
+      <ion-label>En posesión</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="confirmar-pago" content-id="confirmar-pago">
+      <ion-label>Confirmar pago</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+</ion-header>
+
 <ion-content [fullscreen]="true">
-  <ion-segment-content id="delivery-aprobacion" class="seccion-pedidos">
-  <ion-text class="titulo">
-    <h2>Pedidos Repartidor pendientes</h2>
-  </ion-text>
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <ng-container *ngIf="pedidosDelivery.length > 0; else sinPedidos">
-    <ion-card *ngFor="let pedido of pedidosDelivery" class="pedido-card">
-      <ion-card-header>
-        <ion-card-title>Cliente: {{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-card-title>
-        <ion-card-subtitle>{{ pedido.created_at | date: 'dd/MM/yyyy - HH:mm' }}</ion-card-subtitle>
-      </ion-card-header>
-
-      <ion-card-content>
+  <ion-segment-view class="main-content">
+    <!-- Pedidos para retirar -->
+    <ion-segment-content id="para-retirar" class="seccion-pedidos">
+      @if (this.pedidosParaRetirar().length > 0) {
+      @for (pedido of this.pedidosParaRetirar(); track pedido.id) {
+      <div class="pedido">
+        <ion-label class="header-pedido">
+          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
+        </ion-label>
         <ion-list>
           <ion-list-header>
-            <ion-label>Dirección</ion-label>
+            <ion-label>Platos</ion-label>
           </ion-list-header>
+          @for (plato of pedido.productos.cocina; track $index) {
           <ion-item>
-            <ion-label>{{ pedido.direccion ?? 'No especificada' }}</ion-label>
+            <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
           </ion-item>
-
+          }
           <ion-list-header>
-            <ion-label>Productos</ion-label>
+            <ion-label>Bebidas</ion-label>
           </ion-list-header>
-          <ion-item *ngFor="let prod of pedido.productos">
-            <ion-label>
-              {{ prod.nombre }} × {{ prod.cantidad }}
-            </ion-label>
-          </ion-item>
-
-          <ion-list-header>
-            <ion-label>Subtotal</ion-label>
-          </ion-list-header>
+          @for (bebida of pedido.productos.bar; track $index) {
           <ion-item>
-            <ion-label>${{ pedido.subtotal | number:'1.2-2' }}</ion-label>
+            <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
           </ion-item>
-
+          }
           <ion-list-header>
-            <ion-label>Detalles del cliente</ion-label>
+            <ion-label>Detalles</ion-label>
           </ion-list-header>
           <ion-item lines="none">
-            <ion-label>{{ pedido.usuario?.nombre }} {{ pedido.usuario?.apellido }}</ion-label>
+            <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
           </ion-item>
         </ion-list>
-
-        <div class="acciones">
-          <ion-button (click)="aceptarPedido(pedido,'delivery/mapa-entrega')" color="success" expand="block" fill="solid">
-            Aprobar Delivery
+        <div class="contenedor-boton">
+          <ion-button (click)="retirarPedido(pedido)" color="success" expand="block" fill="clear">
+            Retirar pedido
           </ion-button>
         </div>
-      </ion-card-content>
-    </ion-card>
-  </ng-container>
+      </div>
+      }
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos listos para retirar</h2>
+      </ion-text>
+      }
+    </ion-segment-content>
 
-  <ng-template #sinPedidos>
-    <ion-text color="secondary" class="vacio">
-      <h2>No hay pedidos en este momento</h2>
-    </ion-text>
-  </ng-template>
-</ion-segment-content>
+    <!-- Pedidos en posesion -->
+    <ion-segment-content id="en-posesion" class="seccion-pedidos">
+      @if (this.pedidosEnPosesion().length > 0) {
+      @for (pedido of this.pedidosEnPosesion(); track pedido.id) {
+      <div class="pedido">
+        <ion-label class="header-pedido">
+          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
+        </ion-label>
+        <ion-list>
+          <ion-list-header>
+            <ion-label>Platos</ion-label>
+          </ion-list-header>
+          @for (plato of pedido.productos.cocina; track $index) {
+          <ion-item>
+            <ion-label>{{plato.nombre}} x {{plato.cantidad}}</ion-label>
+          </ion-item>
+          }
+          <ion-list-header>
+            <ion-label>Bebidas</ion-label>
+          </ion-list-header>
+          @for (bebida of pedido.productos.bar; track $index) {
+          <ion-item>
+            <ion-label>{{bebida.nombre}} x {{bebida.cantidad}}</ion-label>
+          </ion-item>
+          }
+          <ion-list-header>
+            <ion-label>Detalles</ion-label>
+          </ion-list-header>
+          <ion-item lines="none">
+            <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+          </ion-item>
+        </ion-list>
+        <div class="contenedor-boton">
+          <ion-button (click)="entregarPedido(pedido)" color="success" expand="block" fill="clear">
+            Entregar pedido
+          </ion-button>
+        </div>
+      </div>
+      }
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos en posesión para entregar</h2>
+      </ion-text>
+      }
+    </ion-segment-content>
+
+    <!-- Pedidos para confirmar pago -->
+    <ion-segment-content id="confirmar-pago" class="seccion-pedidos">
+      @if (this.pedidosParaConfirmarPago().length > 0) {
+      @for (pedido of this.pedidosParaConfirmarPago(); track pedido.id) {
+      <div class="pedido">
+        <ion-label class="header-pedido">
+          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
+        </ion-label>
+        <ion-list class="lista-confirmacion">
+          <ion-list-header>
+            <ion-label>Detalles</ion-label>
+          </ion-list-header>
+          <ion-item>
+            <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label>Subtotal: ${{pedido.subtotal}}</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label>Descuento: {{pedido.descuento}}% (${{pedido.descuento * pedido.subtotal / 100}})</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label>Propina: {{pedido.propina}}% (${{pedido.propina * pedido.subtotal / 100}})</ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-label color="secondary" style="font-size: 24px;">
+              Total: ${{pedido.subtotal -
+              pedido.subtotal * pedido.descuento / 100 +
+              pedido.subtotal * pedido.propina / 100}}
+            </ion-label>
+          </ion-item>
+        </ion-list>
+        <div class="contenedor-boton">
+          <ion-button (click)="confirmarPago(pedido)" color="success" expand="block" fill="clear">
+            Confirmar pago
+          </ion-button>
+        </div>
+      </div>
+      }
+      }
+      @else {
+      <ion-text color="secondary" class="vacio">
+        <h2>No hay pedidos pendientes de confirmación de pago</h2>
+      </ion-text>
+      }
+    </ion-segment-content>
+  </ion-segment-view>
 
 </ion-content>
+
+<ion-footer>
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}
