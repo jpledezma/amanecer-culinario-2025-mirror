@@ -182,6 +182,9 @@
         </ion-list>
       </div>
     </ion-content>
+    @if (this.mostrarSpinner) {
+    <app-spinner></app-spinner>
+    }
   </ng-template>
 </ion-modal>
 
@@ -195,12 +198,16 @@
       </ion-toolbar>
     </ion-header>
     <ion-content>
+      <div class="numero-casa">
+        <ion-input [(ngModel)]="numeroCasa" label="Número de casa:" type="number" fill="outline" required
+          placeholder="Inserte un número"></ion-input>
+      </div>
       <div id="mapDiv"></div>
       <div style="display: flex; justify-content: center">
         <ion-button (click)="confirmarUbicacion()" size="large" fill="outline" shape="round" color="success"
-          [disabled]="!this.latitud || !this.longitud || this.cargandoUbicacion">
+          [disabled]="!this.latitud || !this.longitud || this.numeroCasa == '' ||  this.cargandoUbicacion">
           @if(this.cargandoUbicacion){
-          Cargando <ion-icon name="reload" id="icon-cargando"></ion-icon>
+          Cargando... <ion-icon name="reload" id="icon-cargando"></ion-icon>
           }
           @else{
           Confirmar ubicación

@@ -29,10 +29,13 @@ import {
   IonIcon,
   IonSegmentContent,
   IonSegmentView,
+  IonInput,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { remove, add, trash, reload } from 'ionicons/icons';
 import { DeliveryService } from 'src/app/services/db/delivery';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 interface Producto {
   id: number;
@@ -46,6 +49,7 @@ interface Producto {
   styleUrls: ['./delivery.page.scss'],
   standalone: true,
   imports: [
+    IonInput,
     CommonModule,
     FormsModule,
     IonIcon,
@@ -76,6 +80,9 @@ export class DeliveryClientePage implements OnInit {
   private pushNotifications = inject(PushNotificationsService);
   private router = inject(Router);
   private clientState = inject(ClienteStateService);
+  private http = inject(HttpClient);
+  private apiKey =
+    'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjdlMDU3MzM5MWEzNjQ3MmViNDAxZjJkMjc2MjI1MGZiIiwiaCI6Im11cm11cjY0In0=';
 
   // ====== MAPA ======
   verMapa = false;
@@ -84,6 +91,7 @@ export class DeliveryClientePage implements OnInit {
   direccion?: { calle: string; latitud: number; longitud: number };
   latitud: number | null = null;
   longitud: number | null = null;
+  numeroCasa = '';
 
   // ====== PRODUCTOS ======
   platos: Plato[] = [];
@@ -180,20 +188,17 @@ export class DeliveryClientePage implements OnInit {
       const numero = data.address?.house_number || '';
       const ciudad =
         data.address?.city || data.address?.town || data.address?.village || '';
-      const direccionMapa = [calle, numero, ciudad].filter(Boolean).join(' ');
-
-      // 🧩 Concatenar con la dirección que escribió el usuario
-      const direccionCombinada = [direccionMapa, ''].filter(Boolean).join(', ');
+      const direccionMapa = `${calle}, ${ciudad}`;
 
       // Guardar todo junto
       this.direccion = {
-        calle: direccionCombinada,
+        calle: direccionMapa,
         latitud: this.latitud,
         longitud: this.longitud,
       };
 
       this.ui.mostrarToast(
-        'Dirección seleccionada exitosamente: ' + this.direccion.calle,
+        `Dirección seleccionada exitosamente: ${this.numeroCasa}, ${direccionMapa}`,
         'exito'
       );
       this.ocultarMapa();
@@ -324,11 +329,16 @@ export class DeliveryClientePage implements OnInit {
     };
 
     this.mostrarSpinner = true;
+    const { distanciaKm, tiempoMinutos } =
+      await this.calcularDistanciaYTiempo();
+
     const error = await this.delivery.crearPedido(
       this.auth.userDB()!.id,
       productos,
       this.calcularTotal(),
-      this.direccion!
+      { ...this.direccion!, numero: +this.numeroCasa },
+      distanciaKm,
+      tiempoMinutos
     );
     this.mostrarSpinner = false;
 
@@ -366,6 +376,27 @@ export class DeliveryClientePage implements OnInit {
           data: { tipo: TipoNotificacion.ClienteHacePedido },
         });
       }
+    }
+  }
+
+  async calcularDistanciaYTiempo(): Promise<{
+    distanciaKm: number;
+    tiempoMinutos: number;
+  }> {
+    // ubicacion del restaurante
+    const origen = [-34.66251759431584, -58.36466224011462];
+    const url = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${this.apiKey}&start=${origen[1]},${origen[0]}&end=${this.longitud},${this.latitud}`;
+
+    try {
+      const res: any = await firstValueFrom(this.http.get(url));
+      const segment = res.features[0].properties.segments[0];
+      const distanciaKm = +(segment.distance / 1000).toFixed(2);
+      const tiempoMinutos = Math.trunc(
+        +segment.duration / 60 + this.tiempoEstimado()
+      );
+      return { distanciaKm, tiempoMinutos };
+    } catch (_) {
+      return { distanciaKm: 0, tiempoMinutos: 0 };
     }
   }
 }

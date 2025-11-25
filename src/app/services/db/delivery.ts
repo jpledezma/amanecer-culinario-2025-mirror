@@ -3,7 +3,7 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { AuthService } from '../auth';
 import { MensajeChat } from 'src/app/interfaces/mensaje-chat';
 import { ProductosPedido } from 'src/app/interfaces/productos-pedido';
-import { PedidoDelivery } from 'src/app/interfaces/pedidoDelivery';
+import { PedidoDelivery } from 'src/app/interfaces/pedido-delivery';
 
 @Injectable({
   providedIn: 'root',
@@ -66,7 +66,14 @@ export class DeliveryService {
     idUsuario: string,
     productos: ProductosPedido,
     subtotal: number,
-    direccion: { calle: string; latitud: number; longitud: number }
+    direccion: {
+      calle: string;
+      numero: number;
+      latitud: number;
+      longitud: number;
+    },
+    distanciaKm?: number,
+    tiempoMin?: number
   ) {
     const { error } = await this.supabase.from('delivery').insert([
       {
@@ -74,6 +81,8 @@ export class DeliveryService {
         productos,
         subtotal,
         direccion,
+        distancia: distanciaKm || 0,
+        tiempo: tiempoMin || 0,
       },
     ]);
 

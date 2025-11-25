@@ -25,7 +25,7 @@ import {
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { ScanService } from 'src/app/services/scan';
-import { PedidoDelivery } from 'src/app/interfaces/pedidoDelivery';
+import { PedidoDelivery } from 'src/app/interfaces/pedido-delivery';
 import { DeliveryService } from 'src/app/services/db/delivery';
 
 interface Producto {

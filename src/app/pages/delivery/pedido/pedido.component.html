@@ -30,7 +30,7 @@
       @for (pedido of this.pedidosParaRetirar(); track pedido.id) {
       <div class="pedido">
         <ion-label class="header-pedido">
-          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="calle">{{pedido.direccion.numero}} - {{pedido.direccion.calle}}</p>
           <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
         </ion-label>
         <ion-list>
@@ -54,7 +54,11 @@
             <ion-label>Detalles</ion-label>
           </ion-list-header>
           <ion-item lines="none">
-            <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+            <div class="detalles">
+              <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+              <ion-label>Distancia: {{pedido.distancia}} kilómetros</ion-label>
+              <ion-label>Tiempo estimado: {{pedido.tiempo}} minutos</ion-label>
+            </div>
           </ion-item>
         </ion-list>
         <div class="contenedor-boton">
@@ -78,7 +82,7 @@
       @for (pedido of this.pedidosEnPosesion(); track pedido.id) {
       <div class="pedido">
         <ion-label class="header-pedido">
-          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="calle">{{pedido.direccion.numero}} - {{pedido.direccion.calle}}</p>
           <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
         </ion-label>
         <ion-list>
@@ -102,7 +106,11 @@
             <ion-label>Detalles</ion-label>
           </ion-list-header>
           <ion-item lines="none">
-            <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+            <div class="detalles">
+              <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
+              <ion-label>Distancia: {{pedido.distancia}} kilómetros</ion-label>
+              <ion-label>Tiempo estimado: {{pedido.tiempo}} minutos</ion-label>
+            </div>
           </ion-item>
         </ion-list>
         <div class="contenedor-boton">
@@ -126,7 +134,7 @@
       @for (pedido of this.pedidosParaConfirmarPago(); track pedido.id) {
       <div class="pedido">
         <ion-label class="header-pedido">
-          <p class="calle">{{pedido.direccion.calle}}</p>
+          <p class="calle">{{pedido.direccion.numero}} - {{pedido.direccion.calle}}</p>
           <p class="fecha"> {{pedido.created_at | date: "dd/MM/yyyy - hh:mm a"}} </p>
         </ion-label>
         <ion-list class="lista-confirmacion">

@@ -29,7 +29,7 @@ import {
   ClienteStateService,
   EstadoCliente,
 } from 'src/app/services/cliente-state';
-import { PedidoDelivery } from 'src/app/interfaces/pedidoDelivery';
+import { PedidoDelivery } from 'src/app/interfaces/pedido-delivery';
 
 @Component({
   selector: 'app-pedido-delivery',

@@ -59,6 +59,12 @@
   }
 }
 
+.pedido .detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .pedido .lista-confirmacion {
   ion-item {
     margin-bottom: 16px;

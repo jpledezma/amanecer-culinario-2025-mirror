@@ -19,7 +19,7 @@ import {
   IonSegmentView,
   RefresherCustomEvent,
 } from '@ionic/angular/standalone';
-import { PedidoDelivery } from 'src/app/interfaces/pedidoDelivery';
+import { PedidoDelivery } from 'src/app/interfaces/pedido-delivery';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
 import { PushNotificationsService } from 'src/app/services/push-notifications';

@@ -7,6 +7,7 @@ export interface PedidoDelivery {
   id_usuario: string;
   direccion: {
     calle: string;
+    numero: number;
     latitud: number;
     longitud: number;
   };
