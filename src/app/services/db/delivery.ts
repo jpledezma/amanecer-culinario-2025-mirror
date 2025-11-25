@@ -25,6 +25,43 @@ export class DeliveryService {
     return { error, data: data as PedidoDelivery[] | null };
   }
 
+  async traerProductosPedido(sector: 'bar' | 'cocina') {
+    const { data, error } = await this.supabase.from('delivery').select(
+      `
+      id,
+      created_at,
+      direccion,
+      ${sector}_listo,
+      productos->${sector}, 
+      usuario:usuarios(token_push)
+      `
+    );
+
+    return { data, error };
+  }
+
+  async verEstadoPedido(id: number) {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select('cocina_listo, bar_listo, entregado, pago')
+      .eq('id', id)
+      .single();
+    return { data, error };
+  }
+
+  async completarPedido(sector: 'bar' | 'cocina', idPedido: number) {
+    const key = `${sector}_listo`;
+    const sector_listo: any = {};
+    sector_listo[key] = true;
+
+    const { error } = await this.supabase
+      .from('delivery')
+      .update(sector_listo)
+      .eq('id', idPedido);
+
+    return error;
+  }
+
   async traerPedidosParaEntregar() {
     const { data, error } = await this.supabase
       .from('delivery')

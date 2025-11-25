@@ -13,15 +13,16 @@ import {
   IonRefresher,
   IonRefresherContent,
   RefresherCustomEvent,
-  CheckboxCustomEvent,
 } from '@ionic/angular/standalone';
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
+import { DeliveryService } from 'src/app/services/db/delivery';
 
 interface PedidoCocina {
+  // el id es "tipo-idReal" para el track; del @for de angular
   id: string;
   tipo: 'mesa' | 'delivery';
   created_at: string;
@@ -55,6 +56,7 @@ interface PedidoCocina {
 export class PedidosCocinaPage implements OnInit {
   dbService = inject(DbService);
   uiService = inject(UiService);
+  deliveryService = inject(DeliveryService);
   pushNotifications = inject(PushNotificationsService);
 
   mostrarSpinner = false;
@@ -74,16 +76,30 @@ export class PedidosCocinaPage implements OnInit {
   }
 
   async cargarPedidos() {
-    const { data: pedidosMesas, error: errorMesas } =
-      await this.dbService.traerProductosPedido('cocina');
+    const [
+      { data: pedidosMesas, error: errorMesas },
+      { data: pedidosDelivery, error: errorDelivery },
+    ] = await Promise.all([
+      this.dbService.traerProductosPedido('cocina'),
+      this.deliveryService.traerProductosPedido('cocina'),
+    ]);
+
     if (errorMesas) {
       this.pedidos = [];
       this.uiService.mostrarToast(
-        'Ocurrió un error inesperado. No se pudieron traer los pedidos',
+        'No se pudieron traer los pedidos de las mesas',
         'error'
       );
-      return;
     }
+
+    if (errorDelivery) {
+      this.pedidos = [];
+      this.uiService.mostrarToast(
+        'No se pudieron traer los pedidos a domicilio',
+        'error'
+      );
+    }
+
     this.pedidos = [];
     if (pedidosMesas) {
       for (const pedido of pedidosMesas) {
@@ -101,6 +117,24 @@ export class PedidosCocinaPage implements OnInit {
               // @ts-ignore
               mesa: pedido.usuario.mesa,
               // @ts-ignore
+              token_push: pedido.usuario.token_push,
+            },
+          });
+        }
+      }
+    }
+
+    if (pedidosDelivery) {
+      for (const pedido of pedidosDelivery as any[]) {
+        if (pedido.cocina_listo !== true) {
+          this.pedidos.push({
+            id: `delivery-${pedido.id}`,
+            tipo: 'delivery',
+            created_at: pedido.created_at,
+            completo: false,
+            productos: pedido.cocina,
+            usuario: {
+              direccion: pedido.direccion.calle,
               token_push: pedido.usuario.token_push,
             },
           });
@@ -131,8 +165,17 @@ export class PedidosCocinaPage implements OnInit {
 
     const [tipo, idReal] = pedido.id.split('-');
 
+    let completarPedido: Function;
+    if (tipo === 'mesa') {
+      completarPedido = this.dbService.completarPedido.bind(this.dbService);
+    } else {
+      completarPedido = this.deliveryService.completarPedido.bind(
+        this.deliveryService
+      );
+    }
+
     this.mostrarSpinner = true;
-    const error = await this.dbService.completarPedido('cocina', +idReal);
+    const error = await completarPedido('cocina', +idReal);
     this.mostrarSpinner = false;
     if (error) {
       this.uiService.mostrarToast(
@@ -143,28 +186,43 @@ export class PedidosCocinaPage implements OnInit {
     }
     this.cargarPedidos();
     this.uiService.mostrarToast('Se completó el pedido', 'exito');
-    this.enviarNotificacion(pedido);
+    this.enviarNotificaciones(pedido);
   }
 
-  async enviarNotificacion(pedido: PedidoCocina) {
+  async enviarNotificaciones(pedido: PedidoCocina) {
     const [tipo, idReal] = pedido.id.split('-');
-    const { data: dataPedido, error } = await this.dbService.verEstadoPedido(
-      +idReal
-    );
+
+    let consultarEstado: Function;
+    if (tipo === 'mesa') {
+      consultarEstado = this.dbService.verEstadoPedido.bind(this.dbService);
+    } else {
+      consultarEstado = this.deliveryService.verEstadoPedido.bind(
+        this.deliveryService
+      );
+    }
+
+    const { data: dataPedido } = await consultarEstado(+idReal);
 
     if (!dataPedido || !dataPedido.cocina_listo || !dataPedido.bar_listo) {
       return;
     }
 
-    if (pedido.usuario.token_push) {
-      this.pushNotifications.enviarNotificacion({
-        tokenDispositivo: pedido.usuario.token_push,
-        titulo: '¡Tu pedido está listo!',
-        cuerpo: 'En breve el mozo entregará tu pedido',
-        data: { tipo: TipoNotificacion.PedidoCompleto },
-      });
+    if (tipo === 'mesa') {
+      this.enviarNotificacionMozos(pedido);
+      if (pedido.usuario.token_push) {
+        this.pushNotifications.enviarNotificacion({
+          tokenDispositivo: pedido.usuario.token_push,
+          titulo: '¡Tu pedido está listo!',
+          cuerpo: 'En breve el mozo entregará tu pedido',
+          data: { tipo: TipoNotificacion.PedidoCompleto },
+        });
+      }
+    } else {
+      this.enviarNotificacionRepartidores(pedido);
     }
+  }
 
+  async enviarNotificacionMozos(pedido: PedidoCocina) {
     const { data: tokenMozos } = await this.dbService.buscarTokensMozos();
     if (!tokenMozos) {
       return;
@@ -181,6 +239,29 @@ export class PedidosCocinaPage implements OnInit {
           data: { tipo: TipoNotificacion.PedidoCompleto },
         });
       }
+    }
+  }
+
+  async enviarNotificacionRepartidores(pedido: PedidoCocina) {
+    const { data: tokensDelivery } =
+      await this.deliveryService.buscarTokensRepartidores();
+    if (!tokensDelivery) {
+      return;
+    }
+
+    const mensaje = `Nuevo pedido para entregar: ${
+      pedido.usuario?.direccion || 'dirección desconocida'
+    }`;
+
+    for (const repartidor of tokensDelivery) {
+      if (!repartidor.token_push) continue;
+
+      this.pushNotifications.enviarNotificacion({
+        titulo: 'Pedido completo',
+        cuerpo: mensaje,
+        tokenDispositivo: repartidor.token_push,
+        data: { tipo: TipoNotificacion.PedidoCompleto },
+      });
     }
   }
 }
