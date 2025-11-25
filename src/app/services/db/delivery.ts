@@ -126,6 +126,15 @@ export class DeliveryService {
     return error;
   }
 
+  async actualizarDescuento(pedidoId: number, descuento: number) {
+    const { error } = await this.supabase
+      .from('delivery')
+      .update({ descuento })
+      .eq('id', pedidoId);
+
+    return error;
+  }
+
   async pagarCuenta(pedidoId: number, propina: number = 0) {
     const { error } = await this.supabase
       .from('delivery')

@@ -13,9 +13,9 @@ import {
 import { DbService } from 'src/app/services/db';
 import { UiService } from 'src/app/services/ui';
 import { AuthService } from 'src/app/services/auth';
-import { Pedido } from 'src/app/interfaces/pedido';
 import { ClienteStateService } from 'src/app/services/cliente-state';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
+import { DeliveryService } from 'src/app/services/db/delivery';
 
 @Component({
   selector: 'app-mas-menos',
@@ -37,11 +37,12 @@ import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.com
 })
 export class MasMenosPage implements OnInit {
   db = inject(DbService);
+  delivery = inject(DeliveryService);
   ui = inject(UiService);
   auth = inject(AuthService);
   estadoCliente = inject(ClienteStateService);
 
-  pedido?: Pedido;
+  pedido?: { id: number; descuento: number; tipo: 'mesa' | 'delivery' };
 
   cartas = [
     '../../../../assets/images/cartas/1.png',
@@ -86,11 +87,33 @@ export class MasMenosPage implements OnInit {
     const idUsuario = this.auth.userDB()?.id;
     if (!idUsuario) return;
 
-    const { data: pedidos, error } = await this.db.traerPedidosUsuario(
+    const { data: pedidos } = await this.db.traerPedidosUsuario(idUsuario);
+
+    if (pedidos) {
+      const pedidoEncontrado = pedidos.find((p) => p.pago !== true);
+      if (pedidoEncontrado) {
+        this.pedido = {
+          id: pedidoEncontrado.id,
+          descuento: pedidoEncontrado.descuento,
+          tipo: 'mesa',
+        };
+        return;
+      }
+    }
+
+    const { data: pedidosDelivery } = await this.delivery.traerPedidosUsuario(
       idUsuario
     );
-    if (pedidos) {
-      this.pedido = pedidos.find((p) => p.pago !== true);
+
+    if (pedidosDelivery) {
+      const pedidoEncontrado = pedidosDelivery.find((p) => p.pago !== true);
+      if (pedidoEncontrado) {
+        this.pedido = {
+          id: pedidoEncontrado.id,
+          descuento: pedidoEncontrado.descuento,
+          tipo: 'delivery',
+        };
+      }
     }
   }
 
@@ -156,11 +179,16 @@ export class MasMenosPage implements OnInit {
     this.cartaAleatoria = this.obtenerCartaAleatoria();
   }
 
-  // Método para aplicar descuento genérico (solo una vez por sesión)
   async aplicarDescuento() {
     if (!this.pedido) return;
 
-    const error = await this.db.actualizarDescuento(this.pedido.id, 10);
+    let error;
+    if (this.pedido.tipo === 'mesa') {
+      error = await this.db.actualizarDescuento(this.pedido.id, 10);
+    } else {
+      error = await this.delivery.actualizarDescuento(this.pedido.id, 10);
+    }
+
     if (error) {
       this.ui.mostrarToast(
         'No se pudo aplicar el descuento. Ocurrió un error inesperado',
