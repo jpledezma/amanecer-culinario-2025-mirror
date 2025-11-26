@@ -123,7 +123,6 @@ export class ChatMozoPage implements OnInit, OnDestroy {
       }
     );
     this.suscripcionRealTime.subscribe();
-    console.log(this.mensajes());
   }
 
   ngOnDestroy() {

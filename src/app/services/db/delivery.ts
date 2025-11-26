@@ -182,7 +182,7 @@ export class DeliveryService {
 
   async leerMensajesChat(): Promise<MensajeChat[]> {
     const { data } = await this.supabase
-      .from('chat')
+      .from('chat_delivery')
       .select(
         `
         id,
@@ -235,5 +235,43 @@ export class DeliveryService {
     ]);
 
     return error;
+  }
+
+  async enviarMensajeDelivery(
+    idDelivery: string,
+    idCliente: string,
+    mensaje: string
+  ) {
+    const { error } = await this.supabase.from('chat_delivery').insert([
+      {
+        id_usuario: idDelivery,
+        mensaje: mensaje,
+        respuesta_id_cliente: idCliente,
+      },
+    ]);
+
+    return error;
+  }
+
+  async actualizarConsultasRespondidas(idCliente: string) {
+    const { error } = await this.supabase
+      .from('chat_delivery')
+      .update({ respondido: true })
+      .eq('id_usuario', idCliente);
+
+    return error;
+  }
+
+  async buscarPedidoPorId(idPedido: number): Promise<PedidoDelivery | null> {
+    const { data, error } = await this.supabase
+      .from('delivery')
+      .select('*')
+      .eq('id', idPedido);
+
+    if (!data || data.length == 0) {
+      return null;
+    }
+
+    return data[0] as PedidoDelivery;
   }
 }

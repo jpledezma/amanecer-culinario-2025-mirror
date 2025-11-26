@@ -277,13 +277,20 @@ export const routes: Routes = [
             (m) => m.PedidoComponent
           ),
       },
-      // {
-      //   path: 'chat',
-      //   loadComponent: () =>
-      //     import('./pages/delivery/chat/chat.component').then(
-      //       (m) => m.ChatComponent
-      //     ),
-      // },
+      {
+        path: 'chats',
+        loadComponent: () =>
+          import('./pages/delivery/chats/chats.page').then(
+            (m) => m.ChatsDeliveryPage
+          ),
+      },
+      {
+        path: 'chat/:id',
+        loadComponent: () =>
+          import('./pages/delivery/chat-individual/chat-individual.page').then(
+            (m) => m.ChatDeliveryPage
+          ),
+      },
     ],
   },
 ];

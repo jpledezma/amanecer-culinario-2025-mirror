@@ -120,9 +120,7 @@ export class ChatClienteDeliveryComponent implements OnDestroy {
       this.mensajeParaEnviar,
       this.clientState.getPedido()?.id
     );
-    setTimeout(() => {
-      this.enviandoMensaje = false;
-    }, 1000);
+    this.enviandoMensaje = false;
 
     if (error) {
       this.uiService.mostrarToast('No se pudo enviar el mensaje', 'error');

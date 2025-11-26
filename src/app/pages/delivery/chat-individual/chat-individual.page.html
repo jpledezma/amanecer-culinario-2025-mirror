@@ -1,0 +1,68 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>&nbsp;</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <h2 class="direccion">
+      @if (this.pedido) {
+      {{this.pedido.direccion.numero}} - {{this.pedido.direccion.calle}}
+      }
+      @else {
+      Dirección desconocida
+      }
+    </h2>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="main-content">
+    <div class="mensajes">
+      <ion-grid>
+        @for (mensaje of this.mensajes(); track mensaje) {
+        <ion-row>
+          @if (mensaje.id_usuario === this.auth.userDB()!.id) {
+          <ion-col offset="3" size="9" class="mensaje mensaje-cliente">
+            <p>{{ mensaje.mensaje }}</p>
+            <div class="footer-mensaje">
+              <span class="fecha">{{ mensaje.created_at | date:'dd/MM HH:mm' }}</span>
+            </div>
+          </ion-col>
+          }
+          @else {
+          <ion-col size="9" class="mensaje mensaje-mozo">
+            <div class="header-mensaje">
+              <img [src]="mensaje.usuario.url_foto" alt="">
+              <span class="nombre-usuario">
+                {{ mensaje.usuario.nombre }} {{ mensaje.usuario.apellido }}:
+              </span>
+            </div>
+            <p>{{ mensaje.mensaje }}</p>
+            <div class="footer-mensaje">
+              <span class="fecha">{{ mensaje.created_at | date:'dd/MM - HH:mm' }}</span>
+            </div>
+          </ion-col>
+          }
+        </ion-row>
+        }
+      </ion-grid>
+    </div>
+
+    <div class="footer">
+      <div class="controles">
+        <ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu respuesta aquí"></ion-textarea>
+        <ion-button shape="round" fill="outline" color="success" (click)="enviarMensaje()"
+          [disabled]="!this.mensajeParaEnviar">
+          <ion-icon slot="icon-only" name="send"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner){
+<app-spinner></app-spinner>
+}

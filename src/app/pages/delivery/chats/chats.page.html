@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="recargarPagina($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="main-content">
+    <ion-text>
+      <h1>Consultas pendientes</h1>
+    </ion-text>
+
+    @if (this.mensajes().length > 0) {
+    <div class="mensajes">
+      <div class="fila tabla-header">
+        <div class="celda">Cliente</div>
+        <div class="celda">Ver consultas</div>
+      </div>
+      @for (mensaje of this.mensajesPorPedido(); track $index) {
+      <div class="fila">
+        <div class="celda cliente">
+          <span class="nombre">{{mensaje.cliente.nombre}} {{mensaje.cliente.apellido}} </span>
+          ({{mensaje.pedido.direccion.numero}} - {{mensaje.pedido.direccion.calle}})
+        </div>
+        <div class="celda accion">
+          <ion-button (click)="verChat(mensaje.cliente.id, mensaje.pedido.id)" fill="outline" shape="round">
+            <ion-icon slot="icon-only" name="arrow-redo"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      }
+    </div>
+    }
+    @else {
+    <ion-text color="secondary">
+      <h2 class="vacio">No hay consultas pendientes</h2>
+    </ion-text>
+    }
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <p>&nbsp;</p>
+</ion-footer>
+
+@if (this.mostrarSpinner) {
+<app-spinner></app-spinner>
+}

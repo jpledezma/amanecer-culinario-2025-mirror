@@ -1,3 +1,4 @@
+import { PedidoDelivery } from './pedido-delivery';
 import { Usuario } from './usuario';
 
 export interface MensajeChat {
@@ -9,4 +10,5 @@ export interface MensajeChat {
   mensaje: string;
   respondido: boolean;
   usuario: Usuario | any;
+  pedido?: PedidoDelivery | any;
 }
