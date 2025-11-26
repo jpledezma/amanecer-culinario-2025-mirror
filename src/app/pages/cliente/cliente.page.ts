@@ -3,10 +3,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
-import {
-  ClienteStateService,
-  EstadoCliente,
-} from '../../services/cliente-state';
+import { ClienteStateService } from '../../services/cliente-state';
 import {
   IonContent,
   IonHeader,
@@ -22,6 +19,7 @@ import {
 } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import { ChatClienteComponent } from 'src/app/components/chat-cliente/chat-cliente.component';
+import { ChatClienteDeliveryComponent } from 'src/app/components/chat-cliente-delivery/chat-cliente-delivery.component';
 import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
 
 @Component({
@@ -44,6 +42,7 @@ import { ComunicacionComponentesService } from 'src/app/services/comunicacion-co
     IonMenuButton,
     IonRouterOutlet,
     ChatClienteComponent,
+    ChatClienteDeliveryComponent,
   ],
 })
 export class ClientePage {
@@ -144,5 +143,13 @@ export class ClientePage {
 
   cerrarChatCliente() {
     this.comunicacionService.setChatClienteAbierto(false);
+  }
+
+  abrirChatClienteDelivery() {
+    this.comunicacionService.setChatClienteDeliveryAbierto(true);
+  }
+
+  cerrarChatClienteDelivery() {
+    this.comunicacionService.setChatClienteDeliveryAbierto(false);
   }
 }

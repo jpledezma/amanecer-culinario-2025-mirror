@@ -64,6 +64,6 @@ export class ComunicacionComponentesService {
   }
 
   setChatClienteDeliveryAbierto(valor: boolean) {
-    this.ChatClienteAbierto.set(valor);
+    this.ChatClienteDeliveryAbierto.set(valor);
   }
 }

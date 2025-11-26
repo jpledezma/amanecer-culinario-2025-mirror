@@ -83,3 +83,19 @@
     </ion-content>
   </ng-template>
 </ion-modal>
+
+<!-- Sala de chat del cliente-delivery -->
+<ion-modal [isOpen]="this.comunicacionService.getChatClienteDeliveryAbierto()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Sala de consultas</ion-title>
+        <ion-button (click)="cerrarChatClienteDelivery()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <app-chat-cliente-delivery></app-chat-cliente-delivery>
+    </ion-content>
+  </ng-template>
+</ion-modal>

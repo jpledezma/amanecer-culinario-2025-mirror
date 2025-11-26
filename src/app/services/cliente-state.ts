@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { PedidoDelivery } from '../interfaces/pedido-delivery';
 
 export type EstadoCliente =
   | 'inicio-sesion'
@@ -22,6 +23,7 @@ export class ClienteStateService {
   private estado$ = new BehaviorSubject<EstadoCliente>('inicio-sesion');
   private _puedeAplicarDescuento = true;
   private _puedeAgregarOpinion = true;
+  private pedido?: PedidoDelivery;
 
   getEstado() {
     return this.estado$.asObservable();
@@ -29,6 +31,14 @@ export class ClienteStateService {
 
   setEstado(estado: EstadoCliente) {
     this.estado$.next(estado);
+  }
+
+  getPedido() {
+    return this.pedido;
+  }
+
+  setPedido(pedido: PedidoDelivery) {
+    this.pedido = pedido;
   }
 
   leerEstado() {

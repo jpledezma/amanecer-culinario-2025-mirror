@@ -470,6 +470,7 @@ export class InicioClientePage implements OnInit {
       return pedidoDelivery;
     }
 
+    this.clienteState.setPedido(pedidoActual);
     pedidoDelivery.realizado = true;
     pedidoDelivery.aprobado = pedidoActual.aprobado ?? false;
     pedidoDelivery.enCamino = pedidoActual.delivery_listo;

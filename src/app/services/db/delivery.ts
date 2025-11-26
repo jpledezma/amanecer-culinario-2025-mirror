@@ -179,4 +179,61 @@ export class DeliveryService {
 
     return { data, error };
   }
+
+  async leerMensajesChat(): Promise<MensajeChat[]> {
+    const { data } = await this.supabase
+      .from('chat')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        id_pedido,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*),
+        pedido:delivery(*)
+        `
+      )
+      .order('created_at', { ascending: true });
+
+    return data || [];
+  }
+
+  async leerMensajesChatCliente(id: string): Promise<MensajeChat[]> {
+    const { data } = await this.supabase
+      .from('chat_delivery')
+      .select(
+        `
+        id,
+        created_at,
+        id_usuario,
+        respuesta_id_cliente,
+        mensaje,
+        respondido,
+        usuario:usuarios(*)
+        `
+      )
+      .or(`id_usuario.eq."${id}",respuesta_id_cliente.eq."${id}"`)
+      .order('created_at', { ascending: true });
+
+    return data || [];
+  }
+
+  async enviarMensajeCliente(
+    idCliente: string,
+    mensaje: string,
+    idPedido?: number
+  ) {
+    const { error } = await this.supabase.from('chat_delivery').insert([
+      {
+        id_usuario: idCliente,
+        mensaje: mensaje,
+        id_pedido: idPedido || null,
+      },
+    ]);
+
+    return error;
+  }
 }
