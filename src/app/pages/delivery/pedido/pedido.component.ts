@@ -263,7 +263,7 @@ export class PedidoComponent implements OnInit {
 
     const { error, url } = await this.storageService.guardarPDF(
       pdf,
-      `factura_pedido-${pedido.id}.pdf`,
+      `factura_pedido_delivery-${pedido.id}.pdf`,
       'facturas'
     );
 

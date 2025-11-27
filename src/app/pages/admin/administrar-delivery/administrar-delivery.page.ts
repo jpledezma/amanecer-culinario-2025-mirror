@@ -135,15 +135,43 @@ export class AdministrarDeliveryPage implements OnInit {
     this.mostrarSpinner = false;
   }
 
+  calcularTiempoElaboración(pedido: PedidoDelivery) {
+    let tiempoMaximo = 0;
+    const bebidasPedido = pedido.productos.bar;
+    const platosPedido = pedido.productos.cocina;
+    for (const bebidaPedido of bebidasPedido) {
+      const datosBebida = this.bebidas.find(
+        (bebida) => bebida.id === bebidaPedido.id
+      );
+      if (datosBebida && datosBebida?.tiempo_elaboracion > tiempoMaximo) {
+        tiempoMaximo = datosBebida.tiempo_elaboracion;
+      }
+    }
+
+    for (const platoPedido of platosPedido) {
+      const datosPlato = this.platos.find(
+        (plato) => plato.id === platoPedido.id
+      );
+      if (datosPlato && datosPlato?.tiempo_elaboracion > tiempoMaximo) {
+        tiempoMaximo = datosPlato.tiempo_elaboracion;
+      }
+    }
+
+    return tiempoMaximo;
+  }
+
   async enviarNotificacionCliente(pedido: PedidoDelivery) {
     if (!pedido.usuario.token_push) {
       return;
     }
+    const tiempoElaboracion = this.calcularTiempoElaboración(pedido);
 
     this.pushNotifications.enviarNotificacion({
       tokenDispositivo: pedido.usuario.token_push,
       titulo: 'Pedido aprobado',
-      cuerpo: `Tu pedido a domicilio fue aprobado. Llegará en aproximadamente ${pedido.tiempo} minutos`,
+      cuerpo: `Tu pedido a domicilio fue aprobado. Llegará en aproximadamente ${
+        pedido.tiempo + tiempoElaboracion
+      } minutos`,
     });
   }
 
