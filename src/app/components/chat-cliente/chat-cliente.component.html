@@ -35,7 +35,8 @@
       <ion-textarea [(ngModel)]="mensajeParaEnviar" placeholder="Escribe tu consulta aquí"></ion-textarea>
       <ion-button shape="round" fill="outline" color="success" (click)="enviarMensaje()"
         [disabled]="!this.mensajeParaEnviar">
-        <ion-icon slot="icon-only" name="send"></ion-icon>
+        <ion-icon slot="icon-only" [name]="enviandoMensaje? 'reload':'send'"
+          [className]="enviandoMensaje? 'cargando':''"></ion-icon>
       </ion-button>
     </div>
     <ion-footer>

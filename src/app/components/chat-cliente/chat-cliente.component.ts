@@ -14,7 +14,7 @@ import {
   IonFooter,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { send } from 'ionicons/icons';
+import { send, reload } from 'ionicons/icons';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PushNotificationsService } from 'src/app/services/push-notifications';
 import { TipoNotificacion } from 'src/app/enums/tipo-notificacion';
@@ -46,11 +46,12 @@ export class ChatClienteComponent implements OnDestroy {
   mensajes = signal<MensajeChat[]>([]);
   suscripcion: RealtimeChannel;
 
+  enviandoMensaje = false;
   mensajeParaEnviar = '';
   cliente = computed(() => this.authService.userDB());
 
   constructor() {
-    addIcons({ send });
+    addIcons({ send, reload });
     this.dbService.leerMensajesChatCliente(this.cliente()!.id).then((data) => {
       this.mensajes.set([...data]);
       this.irAbajo();
@@ -107,10 +108,12 @@ export class ChatClienteComponent implements OnDestroy {
   }
 
   async enviarMensaje() {
+    this.enviandoMensaje = true;
     const error = await this.dbService.enviarMensajeCliente(
       this.cliente()!.id,
       this.mensajeParaEnviar
     );
+    this.enviandoMensaje = false;
 
     if (error) {
       this.uiService.mostrarToast('No se pudo enviar el mensaje', 'error');

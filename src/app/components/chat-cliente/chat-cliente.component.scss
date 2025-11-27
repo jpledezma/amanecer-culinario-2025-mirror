@@ -67,3 +67,16 @@
   gap: 10px;
   background-color: #1c1c20;
 }
+
+.cargando {
+  animation: cargando 1s linear infinite;
+}
+
+@keyframes cargando {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
