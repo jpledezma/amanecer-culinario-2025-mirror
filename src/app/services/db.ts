@@ -586,4 +586,18 @@ export class DbService {
 
     return error;
   }
+
+  async buscarMesasReservadas() {
+    const _45_MINUTOS = 1000 * 60 * 45;
+    const hace45Minutos = new Date(Date.now() - _45_MINUTOS);
+    const dentroDe45Minutos = new Date(Date.now() + _45_MINUTOS);
+    const { data, error } = await this.supabase
+      .from('reservas')
+      .select('id_mesa')
+      .eq('confirmada', true)
+      .gte('fecha', hace45Minutos.toISOString())
+      .lte('fecha', dentroDe45Minutos.toISOString());
+
+    return { data, error };
+  }
 }

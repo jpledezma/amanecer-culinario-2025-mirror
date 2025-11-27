@@ -112,14 +112,23 @@ export class ListaEsperaComponent implements OnInit {
   }
 
   async cargarMesas() {
-    const { data, error } = await this.db.traerMesas();
-    if (error || !data) {
+    const [{ data: mesas }, { data: mesasReservadas }] = await Promise.all([
+      this.db.traerMesas(),
+      this.db.buscarMesasReservadas(),
+    ]);
+
+    if (!mesas || !mesasReservadas) {
       this.ui.mostrarToast('No se pudieron obtener las mesas', 'error');
       return;
     }
 
-    this.mesasLibres = data.filter(
-      (mesa) => mesa.ocupada === false && mesa.usuario_asignado === null
+    const idsMesasReservadas = mesasReservadas.map((mesa) => mesa.id_mesa);
+
+    this.mesasLibres = mesas.filter(
+      (mesa) =>
+        mesa.ocupada === false &&
+        mesa.usuario_asignado === null &&
+        !idsMesasReservadas.includes(mesa.id!)
     );
   }
 
