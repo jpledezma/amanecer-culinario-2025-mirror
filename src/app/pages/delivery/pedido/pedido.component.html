@@ -56,13 +56,16 @@
           <ion-item lines="none">
             <div class="detalles">
               <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
-              <ion-label>Distancia: {{pedido.distancia}} kilómetros</ion-label>
+              <ion-label>Distancia al restaurante: {{pedido.distancia}} kilómetros</ion-label>
               <ion-label>Tiempo estimado: {{pedido.tiempo}} minutos</ion-label>
             </div>
           </ion-item>
         </ion-list>
         <div class="contenedor-boton">
-          <ion-button (click)="retirarPedido(pedido)" color="success" expand="block" fill="clear">
+          <ion-button (click)="mostrarMapa(pedido)" color="secondary" fill="clear">
+            Ver en el mapa
+          </ion-button>
+          <ion-button (click)="retirarPedido(pedido)" color="success" fill="clear">
             Retirar pedido
           </ion-button>
         </div>
@@ -108,13 +111,14 @@
           <ion-item lines="none">
             <div class="detalles">
               <ion-label>Cliente: {{pedido.usuario.nombre}} {{pedido.usuario.apellido}}</ion-label>
-              <ion-label>Distancia: {{pedido.distancia}} kilómetros</ion-label>
-              <ion-label>Tiempo estimado: {{pedido.tiempo}} minutos</ion-label>
             </div>
           </ion-item>
         </ion-list>
         <div class="contenedor-boton">
-          <ion-button (click)="entregarPedido(pedido)" color="success" expand="block" fill="clear">
+          <ion-button (click)="mostrarMapa(pedido)" color="secondary" fill="clear">
+            Ver en el mapa
+          </ion-button>
+          <ion-button (click)="entregarPedido(pedido)" color="success" fill="clear">
             Entregar pedido
           </ion-button>
         </div>
@@ -182,6 +186,23 @@
 <ion-footer>
   <p>&nbsp;</p>
 </ion-footer>
+
+<ion-modal [isOpen]="this.comunicacionComponentes.getModalVerMapaAbierto()">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Mapa del pedido</ion-title>
+        <ion-button (click)="cerrarMapa()" fill="clear" color="danger" slot="end">Cerrar</ion-button>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <div class="form-wrapper">
+        <app-ver-mapa [longitudPedido]="this.longitudPedido" [latitudPedido]="this.latitudPedido"></app-ver-mapa>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
 
 @if (this.mostrarSpinner) {
 <app-spinner></app-spinner>

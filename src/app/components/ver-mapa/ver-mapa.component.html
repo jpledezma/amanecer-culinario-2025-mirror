@@ -1,0 +1,14 @@
+<ion-content [fullscreen]="true">
+
+  @if (!this.mostrarSpinner) {
+  <div id="map"></div>
+  <div class="info">
+    <p>Distancia: {{ distanciaKm }} km</p>
+    <p>Tiempo estimado: {{ tiempoMinutos }} min</p>
+  </div>
+  }
+</ion-content>
+
+@if (mostrarSpinner) {
+<app-spinner></app-spinner>
+}

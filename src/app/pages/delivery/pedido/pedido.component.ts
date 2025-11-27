@@ -18,6 +18,8 @@ import {
   IonSegmentContent,
   IonSegmentView,
   RefresherCustomEvent,
+  IonModal,
+  IonTitle,
 } from '@ionic/angular/standalone';
 import { PedidoDelivery } from 'src/app/interfaces/pedido-delivery';
 import { SpinnerComponent } from 'src/app/components/spinner/spinner/spinner.component';
@@ -30,12 +32,16 @@ import { DatosFactura } from 'src/app/interfaces/datos-factura';
 import { StorageService } from 'src/app/services/storage';
 import { crearFacturaPDF } from 'src/app/utils/factura';
 import { EmailService } from 'src/app/services/email';
+import { ComunicacionComponentesService } from 'src/app/services/comunicacion-componentes';
+import { VerMapaComponent } from 'src/app/components/ver-mapa/ver-mapa.component';
 
 @Component({
   selector: 'app-pedido',
   templateUrl: './pedido.component.html',
   styleUrls: ['./pedido.component.scss'],
   imports: [
+    IonTitle,
+    IonModal,
     IonText,
     IonButton,
     IonItem,
@@ -54,6 +60,7 @@ import { EmailService } from 'src/app/services/email';
     IonSegment,
     IonSegmentContent,
     IonSegmentView,
+    VerMapaComponent,
   ],
 })
 export class PedidoComponent implements OnInit {
@@ -63,6 +70,7 @@ export class PedidoComponent implements OnInit {
   private pushNotifications = inject(PushNotificationsService);
   private storageService = inject(StorageService);
   private emailService = inject(EmailService);
+  comunicacionComponentes = inject(ComunicacionComponentesService);
 
   pedidos = signal<PedidoDelivery[]>([]);
   pedidosParaRetirar = computed(() =>
@@ -77,6 +85,9 @@ export class PedidoComponent implements OnInit {
     this.pedidos().filter((p) => p.pago && !p.pago_confirmacion)
   );
 
+  latitudPedido = 0;
+  longitudPedido = 0;
+
   mostrarSpinner = false;
 
   constructor() {}
@@ -90,6 +101,18 @@ export class PedidoComponent implements OnInit {
   async recargarPagina(event: RefresherCustomEvent) {
     await this.cargarPedidosDelivery();
     event.target.complete();
+  }
+
+  mostrarMapa(pedido: PedidoDelivery) {
+    this.latitudPedido = pedido.direccion.latitud;
+    this.longitudPedido = pedido.direccion.longitud;
+    this.comunicacionComponentes.setModalVerMapaAbierto(true);
+  }
+
+  cerrarMapa() {
+    this.comunicacionComponentes.setModalVerMapaAbierto(false);
+    this.latitudPedido = 0;
+    this.longitudPedido = 0;
   }
 
   async cargarPedidosDelivery() {
