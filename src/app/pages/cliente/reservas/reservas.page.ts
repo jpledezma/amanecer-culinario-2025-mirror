@@ -20,6 +20,7 @@ import {
   IonButton,
   IonInput,
 } from '@ionic/angular/standalone';
+import { PushNotificationsService } from 'src/app/services/push-notifications';
 
 @Component({
   selector: 'app-reserva-cliente',
@@ -43,6 +44,7 @@ export class ReservasClientePage implements OnInit {
   uiService = inject(UiService);
   dbService = inject(DbService);
   router = inject(Router);
+  pushNotifications = inject(PushNotificationsService);
 
   form: FormGroup;
   minFecha: string = '';
@@ -116,11 +118,29 @@ export class ReservasClientePage implements OnInit {
       return;
     }
 
+    this.enviarNotificaciones();
+
     this.uiService.mostrarToast(
       'Se hizo el pedido de reserva. Recibirá un correo electrónico cuando sea confirmada o rechazada.',
       'exito'
     );
     this.navegar('/');
+  }
+
+  async enviarNotificaciones() {
+    const { data, error } = await this.dbService.buscarTokensSupervisores();
+    if (error || !data) return;
+
+    for (const supervisor of data) {
+      if (!supervisor.token_push) {
+        continue;
+      }
+      this.pushNotifications.enviarNotificacion({
+        titulo: 'Nueva reserva pendiente',
+        cuerpo: `Hay una reserva esperando confirmación`,
+        tokenDispositivo: supervisor.token_push,
+      });
+    }
   }
 
   navegar(ruta: string) {
