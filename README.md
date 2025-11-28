@@ -336,3 +336,43 @@ Punto 30 - Confirmacion de entrega y acceso a encuestas
 29. (Listo para enviar 🎞️) El delivery confirma la recepcion del pedido >> Asignado a Aaron
 30. (Listo para enviar 🎞️) El delivery entrega el pedido
 31. (Listo para enviar 🎞️) Adaptación del menú para que: (acelerómetro y giroscopio) >> Asignado a Juan
+
+
+## Estado al 28/11
+
+1. (Corregido ✅) Agregar un empleado >> Diego 
+2. (Corregido ✅) Agregar un nuevo plato >> Juan
+3. (Corregido ✅) Agregar una nueva bebida >> Juan
+4. (Corregido ✅) Agregar una mesa >> Aaron
+5. (Corregido ✅) Crear un cliente >> Juan , Aaron y Diego
+6. (Corregido ✅) Ver clientes pendientes de aprobacion >> Juan
+7. (Corregido ✅) Rechazar un cliente >> Juan
+8. (Corregido ✅) Aprobar un cliente  >> Juan
+9. (Corregido ✅) Ingresar como cliente anonimo  >> Diego
+   9A. (Corregido ✅) Ingreso del cliente registrado/anonimo al local >> Asignado a Diego
+10. (Corregido ✅) El maitre asigna una mesa al cliente >> Asignado a Aaron
+11. (Corregido ✅ ) El cliente carga el qr de la mesa y ve el menú >> Asignado a Diego
+12. (Corregido ✅) El cliente hace el pedido >> Asignado a Diego
+13. (Corregido ✅) El mozo rechaza el pedido, el cliente lo modifica >> Asignado a Aaron
+14. (Corregido ✅ ) El mozo confirma el pedido y se envia a la sección correspondiente >> Asignado a Aaron
+15. (Corregido ✅) El cliente accede a los juegos en busca de descuentos >> Asignado a Diego
+16. (Corregido ✅) La cocina recibe el pedido >> Juan
+17. (Corregido ✅) El bar recibe el pedido >> Juan
+18. (Corregido ✅) La cocina y bar avisan cuando estén listos los pedidos >> Juan
+19. (Corregido ✅) El mozo entrega el pedido >> Asignado a Aaron
+20. (Corregido ✅) El cliente accede a las encuesetas >> Asignado a Diego
+21. (Corregido ✅) El cliente solicita la cuenta >> Asignado a Diego
+22. (Corregido ✅) El mozo confirma el pago y se libera la mesa >> Asignado a Aaron
+    22Extra (Corregido ✅) Elaboracion de factura. >> Asignado a Juan
+23. (Enviado 🚧) Inicio de sesion mediante redes sociales >> Asignado a Juan
+24. (Enviado 🚧) Hacer dos reservas mediante un cliente registrado >> Asignado a Diego
+25. (Enviado 🚧) Confirmacion o rechazo de reservas >> Asignado a Diego
+26. (Enviado 🚧) Asigancion exclusiva de mesa y periodo de 45 min >> Asignado a Diego
+27. (Enviado 🚧) Realizar un pedido por delivery >> Asignado a Aaron
+28. (Enviado 🚧) Confirmar o rechazar el pedido por delivery >> Asignado a Aaron
+29. (Enviado 🚧) El delivery confirma la recepcion del pedido >> Asignado a Aaron
+30. (Enviado 🚧) El delivery entrega el pedido
+31. (Enviado 🚧) Adaptación del menú para que: (acelerómetro y giroscopio) >> Asignado a Juan
+    31Extra (Enviado 🚧) Juego extra >> Asignado a Juan, Aaron, Diego
+
+    
