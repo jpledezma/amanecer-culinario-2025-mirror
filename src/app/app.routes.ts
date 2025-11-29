@@ -145,6 +145,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'carrera-pedidos',
+        loadComponent: () =>
+          import(
+            './pages/cliente/juegos/carrera-pedidos/carrera-pedidos.page'
+          ).then((m) => m.CarreraPedidosPage),
+      },
+      {
         path: 'pedido',
         loadComponent: () =>
           import('./pages/cliente/pedido/pedido.page').then(
