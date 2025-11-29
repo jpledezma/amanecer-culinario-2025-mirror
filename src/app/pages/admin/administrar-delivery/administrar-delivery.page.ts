@@ -95,10 +95,10 @@ export class AdministrarDeliveryPage implements OnInit {
 
     this.mostrarSpinner = true;
     const errorDb = await this.delivery.rechazarPedido(pedido.id);
-    this.mostrarSpinner = false;
 
     if (errorDb) {
       this.ui.mostrarToast('No se pudo rechazar el pedido', 'error');
+      this.mostrarSpinner = false;
       return;
     }
 
@@ -107,6 +107,9 @@ export class AdministrarDeliveryPage implements OnInit {
       titulo: 'Pedido rechazado',
       cuerpo: 'Tu pedido a domicilio fue rechazado',
     });
+
+    await this.cargarPedidosDelivery();
+    this.mostrarSpinner = false;
   }
 
   async aprobarPedido(pedido: PedidoDelivery) {

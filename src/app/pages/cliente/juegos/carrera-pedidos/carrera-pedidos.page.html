@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Carrera de pedidos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <div class="main-container">
+    <div class="piso"></div>
+
+    @if(jugando){
+    <div class="area-juego" #areaJuego>
+      <!-- Mozo -->
+      <div class="mozo" #mozo>
+        <img src="../../../../../assets/images/icons/mozo.png" class="w-20 h-20" />
+      </div>
+
+
+      <!-- Mesa -->
+      <div class="mesa borde-magico" #mesa>
+        <img src="../../../../../assets/images/icons/mesa.png" class="w-20 h-20" />
+      </div>
+
+      <!-- Obstáculos -->
+      @for (obs of obstacles; track obs.tipo) {
+      <div class="obstaculo" [style.left.px]="obs.x" [style.top.px]="obs.y">
+        <img [src]="pathImagenes[obs.tipo]" />
+      </div>
+      }
+
+    </div>
+    }
+    @else {
+    <div class="overlay">
+      <div class="bienvenida">
+        <h2>Instrucciones</h2>
+        <p class="instrucciones">
+          Ayuda al mozo a llegar a la mesa esquivando los obstáculos. Si chocas con uno, o con los bordes de la
+          pantalla, perderás.
+        </p>
+
+        <ion-button (click)="iniciarJuego()" fill="outline" shape="round" size="large">
+          Comenzar juego
+        </ion-button>
+      </div>
+    </div>
+    }
+
+    @if (juegoTerminado) {
+    <div class="overlay">
+      <div class="resultado">
+        <p class="mensaje">
+          {{ mensaje }}
+        </p>
+
+        <ion-button (click)="reiniciarJuego()" fill="outline" shape="round" size="large">
+          Reiniciar
+        </ion-button>
+      </div>
+    </div>
+    }
+  </div>
+
+</ion-content>
+
+<ion-footer>
+  <p>&nbsp;</p>
+</ion-footer>

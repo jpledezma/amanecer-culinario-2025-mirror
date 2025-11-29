@@ -85,7 +85,6 @@ export class OpinionesPage implements OnInit {
       this.apto_agregar_opinion = pedidos.some(
         (p) => p.entregado === true && p.pago !== true
       );
-      return;
     }
 
     if (pedidosDelivery) {
